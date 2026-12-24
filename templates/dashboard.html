@@ -1,0 +1,155 @@
+﻿<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autonomous DB Tuner · v0.10</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<style>
+body{background:#090f1b;color:#edf3ff;font:14px system-ui}
+article,section{background:#101a2a;border:1px solid #243247;border-radius:16px;padding:20px}
+article{color:#9facbf}strong{display:block;color:white;font-size:24px;margin-top:10px;overflow-wrap:anywhere}
+h2{font-size:17px!important;font-weight:600!important}
+td,th{padding:13px 10px;text-align:right;border-bottom:1px solid #233045;white-space:nowrap}
+th{color:#94a3b8;font-weight:500}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+td:first-child{color:#62e5cf}td:nth-child(2){font-family:monospace}
+</style>
+</head>
+<body>
+<main class="max-w-7xl mx-auto p-5 md:p-9 space-y-5">
+<header class="flex items-center justify-between border-b border-slate-800 pb-5 gap-4">
+<div class="flex items-center gap-3 font-semibold">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#5eead4" stroke-width="2"><ellipse cx="16" cy="7" rx="12" ry="5"/><path d="M4 7v18a12 5 0 0 0 24 0V7M4 16a12 5 0 0 0 24 0"/></svg>
+Autonomous DB Tuner <span class="text-xs text-slate-400">v0.10</span></div>
+<span id="status" class="text-xs text-teal-300">Bağlantı kontrol ediliyor…</span>
+</header>
+<div class="flex flex-wrap justify-between gap-3 items-center">
+<h1 class="text-2xl font-semibold tracking-tight">Sorgu performansı</h1>
+<button id="run" disabled class="bg-teal-300 hover:bg-teal-200 disabled:opacity-50 rounded-lg px-5 py-3 text-slate-950 font-semibold">▶ &nbsp; Analizi Çalıştır</button>
+</div>
+<p id="message" role="status" class="text-amber-300 empty:hidden"></p>
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<article>Toplam Analiz<strong id="total">—</strong></article>
+<article>Ortalama Gerçek Kazanç (%)<strong id="avg" class="text-teal-300">—</strong></article>
+<article>Aktif Anomali Sayısı<strong id="count">—</strong></article>
+<article>En İyi ML Modeli<strong id="model" class="text-xl">—</strong>
+<small class="text-slate-400">GroupKFold MAE <span id="gmae">—</span> · R² <span id="gr2">—</span></small></article>
+</div>
+<details id="warnings" hidden class="text-amber-300"><summary class="cursor-pointer">Anomali ayrıntıları</summary><ul class="space-y-2 mt-3"></ul></details>
+<section>
+<h2>HypoPG Tahmini Kazanç (%) vs Gerçek Kazanç (%)</h2>
+<p class="text-slate-400 text-xs mt-1">Her sorgu için son doğrulama</p>
+<div class="relative h-64 mt-4"><canvas id="chart"></canvas><p id="empty" class="absolute inset-0 grid place-items-center text-slate-400">Veri bekleniyor</p></div>
+</section>
+<section>
+<h2>Bütçe &amp; Konfigürasyon</h2>
+<p class="mt-1 text-xs text-slate-400">Öneriler kalıcı olarak uygulanmaz.</p>
+<div class="grid md:grid-cols-2 gap-5 mt-4">
+<form id="budget">
+<label>Disk bütçesi (MB) <input class="bg-slate-800 rounded p-2 w-20" id="mb" type="number" required min="0" max="1048576" step="any" value="5"></label>
+<button class="rounded-lg bg-teal-300 text-slate-950 font-semibold px-3 py-2 disabled:opacity-50">İndeks seç</button>
+<output class="block mt-3 whitespace-pre-line text-teal-200"></output>
+</form>
+<form id="config">
+<label>Deneme sayısı <input class="bg-slate-800 rounded p-2 w-20" id="trials" type="number" required min="1" max="15" value="10"></label>
+<button class="rounded-lg bg-teal-300 text-slate-950 font-semibold px-3 py-2 disabled:opacity-50">Ayarları dene</button>
+<output class="block mt-3 whitespace-pre-line text-teal-200"></output>
+</form>
+</div>
+</section>
+<section>
+<h2>Analiz geçmişi</h2>
+<div class="overflow-auto max-h-96 mt-3">
+<table class="w-full text-sm tabular-nums">
+<thead class="sticky top-0 bg-slate-900"><tr><th>query_template</th><th>suggested_index</th><th>ml_pred_after_ms</th><th>actual_after_ms</th><th>actual_gain_pct</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const fmt = (n,d=2) => n == null ? '—' : n.toLocaleString('tr-TR',{maximumFractionDigits:d})
+let chart
+async function request(path,method='GET'){
+  const response=await fetch(path,{method})
+  if(!response.ok) throw Error((await response.json().catch(()=>({}))).detail || 'İstek başarısız.')
+  return response.json()
+}
+function render(rows,alerts){
+  $('total').textContent=fmt(rows.length)
+  $('avg').textContent=rows.length ? '%'+fmt(rows.reduce((s,r)=>s+r.actual_gain_pct,0)/rows.length) : '—'
+  $('count').textContent=fmt(alerts.length)
+  $('warnings').hidden=!alerts.length
+  document.querySelector('ul').replaceChildren(...alerts.reverse().map(a=>{
+    const li=document.createElement('li'); li.textContent=a; return li
+  }))
+  $('rows').replaceChildren()
+  const latest=new Map()
+  for(const r of rows){
+    if(!latest.has(r.query_template)) latest.set(r.query_template,r)
+    const tr=$('rows').insertRow()
+    for(const v of [r.query_template,r.suggested_index,r.ml_pred_after_ms == null ? '—' : r.ml_pred_after_ms.toFixed(3)+' ms',fmt(r.actual_after_ms,3),fmt(r.actual_gain_pct)+'%'])
+      tr.insertCell().textContent=v
+    tr.lastChild.style.color=r.actual_gain_pct<0?'#fb7185':'#5eead4'
+  }
+  chart?.destroy()
+  $('empty').textContent=!rows.length?'Henüz doğrulama yok.':window.Chart?'':'Chart.js yüklenemedi.'
+  $('empty').style.display=$('empty').textContent?'grid':'none'
+  if(!rows.length || !window.Chart)return
+  const data=[...latest.values()].reverse()
+  Chart.defaults.color='#a8b7cb'
+  chart=new Chart($('chart'),{type:'bar',data:{labels:data.map(r=>r.query_template),datasets:[
+    {label:'HypoPG tahmini (%)',data:data.map(r=>r.hypopg_gain_pct),backgroundColor:'#818cf8'},
+    {label:'Gerçek kazanç (%)',data:data.map(r=>r.actual_gain_pct),backgroundColor:'#5eead4'}
+  ]},options:{maintainAspectRatio:false,elements:{bar:{borderRadius:5}},datasets:{bar:{maxBarThickness:42}},
+    plugins:{legend:{labels:{usePointStyle:true,boxHeight:7,padding:18}}},
+    scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'#223147'},ticks:{callback:v=>v+'%'}}}}})
+}
+async function refresh(){
+  const h=await request('/health')
+  const missing=Object.keys(h.extensions).filter(k=>!h.extensions[k])
+  $('gmae').textContent=h.groupkfold_mae_ms == null ? '—' : fmt(h.groupkfold_mae_ms,3)+' ms'
+  $('gr2').textContent=fmt(h.groupkfold_r2,3)
+  $('model').textContent=h.best_model || 'Eğitilmedi'
+  $('status').textContent=!h.connected?'PostgreSQL çevrimdışı':missing.length?'Eksik eklenti · '+missing.join(', '):'● PostgreSQL bağlı'
+  $('run').disabled=!h.connected || !!missing.length
+  if(!h.connected){ $('empty').textContent='Veritabanına bağlanılamadı.'; return }
+  render(...await Promise.all([request('/history'),request('/anomalies')]))
+}
+function optimizer(id,path,input,describe){
+  $(id).onsubmit=async event=>{
+    event.preventDefault()
+    const out=$(id).querySelector('output')
+    const buttons=document.querySelectorAll('form button')
+    buttons.forEach(b=>b.disabled=true)
+    out.textContent='Hesaplanıyor…'
+    try{
+      out.textContent=describe(await request(path+encodeURIComponent($(input).value),'POST'))
+    }catch(e){out.textContent=e.message}
+    finally{buttons.forEach(b=>b.disabled=false)}
+  }
+}
+const mb=bytes=>(bytes/1048576).toFixed(3)+' MB'
+optimizer('budget','/optimize-budget?budget_mb=','mb',r=>[
+  mb(r.used_bytes)+' · Tahmini maliyet düşüşü '+fmt(r.total_cost_drop),
+  ...r.selected.map(i=>i.index+' · '+mb(i.size_bytes))
+].join('\n'))
+optimizer('config','/tune-config?trials=','trials',r=>[
+  (r.method==='optuna' ? 'Optuna':'Rastgele arama')+' · '+r.trials+' deneme',
+  'Ortalama süre '+r.baseline_ms.toFixed(3)+' ms → '+r.best_ms.toFixed(3)+' ms',
+  ...Object.entries(r.best_config).map(([key,value])=>key+' = '+value)
+].join('\n'))
+function error(e){$('message').textContent=e.message}
+$('run').onclick=async()=>{
+  $('run').disabled=true
+  $('message').textContent='İndeksler doğrulanıyor…'
+  try{
+    await request('/analyze?verify=true','POST')
+    $('message').textContent=''
+  }catch(e){error(e)}
+  await refresh().catch(error)
+}
+refresh().catch(error)
+</script>
+</body></html>
+

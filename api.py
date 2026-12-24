@@ -1,0 +1,134 @@
+"""Autonomous DB Tuner MVP v0.10"""
+from functools import lru_cache
+from pathlib import Path
+from types import SimpleNamespace
+
+import psycopg
+from concurrency_bench import benchmark
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.templating import Jinja2Templates
+
+from anomaly import detect_anomalies
+from budget_optimizer import optimize_budget
+from config_tuner import tune_config
+from history import ensure_history, history
+from ml_predictor import MODEL, load_predictor, read_model
+from index_auditor import audit_indexes
+from write_overhead import write_overhead
+from tuner_cli import DSN, analyze
+
+app = FastAPI(title="Autonomous DB Tuner", version="0.10")
+templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+FIELDS = ("query_template", "suggested_index", "hypopg_gain_pct",
+          "ml_pred_before_ms", "ml_pred_after_ms", "actual_before_ms",
+          "actual_after_ms", "actual_gain_pct")
+
+
+def connect():
+    return psycopg.connect(DSN, autocommit=True, prepare_threshold=None, connect_timeout=5)
+
+
+def database():
+    try:
+        with connect() as db:
+            yield db
+    except psycopg.Error as exc:
+        raise HTTPException(503, "PostgreSQL işlemi başarısız.") from exc
+
+
+@lru_cache(maxsize=1)
+def cached_model(modified):
+    return read_model()
+
+
+def model():
+    if MODEL.is_file():
+        return cached_model(MODEL.stat().st_mtime_ns)
+
+
+@app.get("/health")
+def health():
+    extensions = {"pg_stat_statements": False, "hypopg": False}
+    connected = False
+    try:
+        with connect() as db:
+            connected = True
+            for name, probe in (
+                ("pg_stat_statements", "SELECT 1 FROM public.pg_stat_statements LIMIT 1"),
+                ("hypopg", "SELECT public.hypopg_reset()"),
+            ):
+                try:
+                    db.execute(probe)
+                    extensions[name] = True
+                except psycopg.Error:
+                    pass
+    except psycopg.Error:
+        connected = False
+    bundle = model()
+    metadata = getattr(bundle[1], "metadata_", {}) if bundle else {}
+    grouped = metadata.get("scores", {}).get(metadata.get("best_model"), {}).get("GroupKFold", {})
+    return {"groupkfold_mae_ms": grouped.get("mae_ms"), "groupkfold_r2": grouped.get("r2"),
+            "connected": connected, "extensions": extensions,
+            "best_model": type(bundle[1]).__name__ if bundle else None}
+
+
+def exclusive_db(db=Depends(database)):
+    if not db.execute("SELECT pg_try_advisory_lock(603006)").fetchone()[0]:
+        raise HTTPException(409, "Analiz zaten çalışıyor.")
+    return db
+
+
+@app.get("/audit")
+def audit(db=Depends(database)):
+    return audit_indexes(db)
+
+
+@app.post("/write-overhead")
+def benchmark_writes(threshold: float = Query(30, ge=0), db=Depends(exclusive_db)):
+    return write_overhead(db, threshold)
+
+
+@app.post("/optimize-budget")
+def budget(budget_mb: float = Query(5, ge=0, le=1048576), db=Depends(exclusive_db)):
+    return optimize_budget(db, budget_mb)
+
+
+@app.post("/tune-config")
+def tune(trials: int = Query(10, ge=1, le=15), db=Depends(exclusive_db)):
+    return tune_config(db, trials)
+
+
+@app.post("/analyze")
+def run_analysis(verify: bool = False, db=Depends(exclusive_db)):
+    bundle = model()
+    args = SimpleNamespace(verify=verify, full=False, predict=bool(bundle))
+    rows = analyze(db, args, raw=True, predict=load_predictor(bundle) if bundle else None)
+    return [dict(zip(FIELDS, row, strict=True)) for row in rows]
+
+
+def records(db=Depends(database)):
+    ensure_history(db)
+    return history(db)
+
+
+@app.get("/history")
+def get_history(rows=Depends(records)):
+    return [dict(zip(("id", "created_at", *FIELDS), row, strict=True)) for row in rows]
+
+
+@app.get("/anomalies")
+def anomalies(rows=Depends(records)):
+    return detect_anomalies(rows)
+
+
+@app.get("/")
+def dashboard(request: Request):
+    return templates.TemplateResponse(request=request, name="dashboard.html")
+
+
+@app.post("/benchmark/concurrency")
+def concurrency(workers: int = Query(4, ge=1, le=8),
+                iterations: int | None = Query(None, ge=1, le=100000),
+                duration: float | None = Query(None, gt=0, le=300),
+                db=Depends(exclusive_db)):
+    return benchmark(db, connect, workers, iterations, duration)
