@@ -47,7 +47,7 @@ Autonomous DB Tuner <span class="text-xs text-slate-400">v3.1</span></div>
 <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
 <article>Toplam Analiz<strong id="total">—</strong></article>
 <article>Ortalama Gerçek Kazanç (%)<strong id="avg" class="text-teal-300">—</strong></article>
-<article>Aktif Anomali Sayısı<strong id="count">—</strong></article>
+<article>Tespit Edilen Anomaliler<strong id="count">—</strong></article>
 <article>En İyi ML Modeli<strong id="model" class="text-xl">—</strong>
 <small class="text-slate-400">Planner GroupKFold MAE <span id="gmae">—</span> · R² <span id="gr2">—</span></small></article>
 </div>
@@ -106,9 +106,9 @@ Autonomous DB Tuner <span class="text-xs text-slate-400">v3.1</span></div>
 <p id="diffStatus" role="status" class="my-3"></p>
 <div id="tree"></div>
 </section>
-<section class="bg-white rounded-xl p-5 shadow-sm">
+<section class="bg-slate-900 text-slate-100 border border-slate-700 rounded-xl p-5 shadow-sm">
 <h2 class="font-semibold">Contextual Bandit</h2>
-<button id="agentState" class="text-blue-700 my-2">Aksiyon istatistiklerini getir</button>
+<button id="agentState" class="text-teal-300 my-2">Aksiyon istatistiklerini getir</button>
 <pre id="agentOutput" aria-live="polite" class="overflow-auto text-sm"></pre>
 </section>
 <section class="rounded-xl border border-slate-700 bg-slate-900 p-5 space-y-3">
@@ -169,7 +169,8 @@ function render(rows,alerts){
   $('rows').replaceChildren()
   const latest=new Map()
   for(const r of rows){
-    if(!latest.has(r.query_template)) latest.set(r.query_template,r)
+    const key=JSON.stringify([r.query_template,r.suggested_index])
+    if(!latest.has(key)) latest.set(key,r)
     const tr=$('rows').insertRow()
     for(const v of [r.query_template,r.suggested_index,r.ml_pred_after_ms == null ? '—' : r.ml_pred_after_ms.toFixed(3)+' ms',fmt(r.actual_after_ms,3),fmt(r.actual_gain_pct)+'%'])
       tr.insertCell().textContent=v
@@ -181,7 +182,7 @@ function render(rows,alerts){
   if(!rows.length || !window.Chart)return
   const data=[...latest.values()].reverse()
   Chart.defaults.color='#a8b7cb'
-  chart=new Chart($('chart'),{type:'bar',data:{labels:data.map(r=>r.query_template),datasets:[
+  chart=new Chart($('chart'),{type:'bar',data:{labels:data.map(r=>[r.query_template,r.suggested_index]),datasets:[
     {label:'HypoPG tahmini (%)',data:data.map(r=>r.hypopg_gain_pct),backgroundColor:'#818cf8'},
     {label:'Gerçek kazanç (%)',data:data.map(r=>r.actual_gain_pct),backgroundColor:'#5eead4'}
   ]},options:{maintainAspectRatio:false,elements:{bar:{borderRadius:5}},datasets:{bar:{maxBarThickness:42}},

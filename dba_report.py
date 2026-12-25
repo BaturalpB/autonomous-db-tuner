@@ -1,12 +1,32 @@
 ﻿"""Render the same bounded snapshot as JSON or Markdown."""
+from datetime import datetime, timedelta, timezone
+
+from cardinality_analyzer import read_session
+from history import period_history
 from health_score import health_score
 from root_cause import root_cause
 
 
-def dba_report(db):
-    analysis = root_cause(db)
-    health = health_score(db)
-    return build_report(analysis, health)
+def utc(value):
+    if isinstance(value, str):
+        value = datetime.fromisoformat(value)
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
+def dba_report(db, days: int = 7, since=None, until=None):
+    if type(days) is not int or days < 1:
+        raise ValueError("days must be positive")
+    end = utc(until) if until is not None else datetime.now(timezone.utc)
+    start = utc(since) if since is not None else end - timedelta(days=days)
+    if start >= end:
+        raise ValueError("since must precede until")
+    with read_session(db):
+        rows = period_history(db, start, end)
+    report = build_report(root_cause(db, rows=rows), health_score(db, rows=rows))
+    report.update(since=start.isoformat(), until=end.isoformat())
+    return report
 
 
 def build_report(analysis, health):
@@ -42,6 +62,8 @@ def markdown(report):
              f"- Ortalama kazanç **{value}**",
              f"- Olay sayısı **{report['incident_count']}**",
              f"- Bulgu sayısı **{report['issue_count']}**"]
+    if "since" in report:
+        lines.insert(3, f"Dönem [{report['since']}, {report['until']}) · Sağlık ve planlar güncel.\n")
     for title, key in [("Sorgular", "queries"), ("Bulgular", "issues"), ("Analiz eksikleri", "coverage_gaps")]:
         lines.extend(["", "## " + title, ""])
         lines.extend("- " + " ".join(item.splitlines()) for item in report[key] or ["Yok"])

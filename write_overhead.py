@@ -7,7 +7,7 @@ from schema_seed import WORKLOAD, seed
 from simulator import gain, optimization_session, runtime
 
 
-def measure(db, table, columns, threshold=30):
+def measure(db, table, columns, threshold=30, *, spec=None):
     target = sql.Identifier("tuner_v03", table)
     with optimization_session(db):
         db.execute("SET LOCAL maintenance_work_mem = '16MB'")
@@ -30,7 +30,7 @@ def measure(db, table, columns, threshold=30):
                     db.execute(sql.SQL("CREATE TEMP TABLE tuner_copy (LIKE {} INCLUDING INDEXES)").format(target))
                     db.execute("INSERT INTO pg_temp.tuner_copy SELECT * FROM pg_temp.tuner_sample ORDER BY id LIMIT 1000")
                     if indexed:
-                        db.execute(sql.SQL("CREATE INDEX ON pg_temp.tuner_copy ({})").format(
+                        db.execute(spec.ddl(temporary=True) if spec else sql.SQL("CREATE INDEX ON pg_temp.tuner_copy ({})").format(
                             sql.SQL(", ").join(map(sql.Identifier, columns))))
                     db.execute("ANALYZE pg_temp.tuner_copy")
                     values.append(runtime(db, query, rollback=True))
@@ -39,7 +39,7 @@ def measure(db, table, columns, threshold=30):
             timings[operation] = dict(before_ms=before, after_ms=after, delta_ms=round(after-before, 6),
                                       slowdown_pct=round(pct, 2), warning=pct > threshold)
         return dict(table=table, columns=columns, batch_rows=100, threshold_pct=threshold,
-                    operations=timings, **index_ddl(table, columns))
+                    operations=timings, **({} if spec else index_ddl(table, columns)))
 
 
 def write_overhead(db, threshold=30):

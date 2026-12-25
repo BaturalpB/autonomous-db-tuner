@@ -1,11 +1,11 @@
 """Equal-weight diagnostics from cumulative counters and recent verifications."""
-from anomaly import detect_anomalies
+from anomaly import detect_ml_anomalies
 from cardinality_analyzer import read_session
 from history import recent_history
 from index_auditor import audit_indexes
 
 
-def health_score(db):
+def health_score(db, rows=None):
     with read_session(db):
         hits, reads, deadlocks, transactions = db.execute("""
             SELECT blks_hit, blks_read, deadlocks, xact_commit+xact_rollback
@@ -24,9 +24,11 @@ def health_score(db):
         """).fetchone()[0]
         indexes = db.execute("SELECT count(*) FROM pg_stat_user_indexes").fetchone()[0]
         flagged = len(audit_indexes(db))
-        rows = recent_history(db)
+        if rows is None:
+            rows = recent_history(db)
 
-    alerts = len(detect_anomalies(rows))
+    events = detect_ml_anomalies(rows)
+    alerts = len(events)
     parts = []
 
     def add(name, penalty, reason):
@@ -43,4 +45,4 @@ def health_score(db):
         f"{live} canlı, {dead} ölü satır (tahmini)")
     add("Maintenance", 100*stale/max(1, populated),
         f"{populated} aktif tabloda {stale} eksik veya eski istatistik")
-    return {"score": round(sum(p["score"] for p in parts)/len(parts)), "breakdown": parts}
+    return {"score": round(sum(p["score"] for p in parts)/len(parts)), "breakdown": parts, "alerts": events}

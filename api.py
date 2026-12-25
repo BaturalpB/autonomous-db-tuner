@@ -1,4 +1,5 @@
-"""Autonomous DB Tuner v3.1"""
+"""Autonomous DB Tuner v3.3"""
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
@@ -26,6 +27,7 @@ from plan_diff import plan_diff
 from feedback_analyzer import feedback_summary
 from anomaly import detect_ml_anomalies
 from budget_optimizer import optimize_budget
+from orchestrator import run_cycle
 from config_tuner import tune_config
 from history import history
 from ml_predictor import MODEL, load_predictor, read_model
@@ -33,7 +35,7 @@ from index_auditor import audit_indexes
 from write_overhead import write_overhead
 from tuner_cli import DSN, analyze
 
-app = FastAPI(title="Autonomous DB Tuner", version="3.1")
+app = FastAPI(title="Autonomous DB Tuner", version="3.3")
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 FIELDS = ("query_template", "suggested_index", "hypopg_gain_pct",
           "ml_pred_before_ms", "ml_pred_after_ms", "actual_before_ms",
@@ -93,8 +95,13 @@ def incidents(db=Depends(database)):
 
 
 @app.get("/reports/dba")
-def performance_report(format: Literal["json", "markdown"] = "json", db=Depends(database)):
-    report = dba_report(db)
+def performance_report(format: Literal["json", "markdown"] = "json",
+                       days: int = Query(7, ge=1), since: datetime | None = None,
+                       until: datetime | None = None, db=Depends(database)):
+    try:
+        report = dba_report(db, days=days, since=since, until=until)
+    except (ValueError, OverflowError) as exc:
+        raise HTTPException(422, "Invalid report interval") from exc
     if format == "markdown":
         return PlainTextResponse(markdown(report), media_type="text/markdown")
     return report
@@ -174,6 +181,13 @@ def require_demo(db):
         FROM unnest(ARRAY['customers','products','orders','order_items']) AS t(name)
     """).fetchone()[0]:
         raise HTTPException(409, "Demo schema not initialized; run POST /analyze first")
+
+
+@app.post("/orchestrate/run")
+def orchestrate(verify: bool = True, budget_bytes: int = Query(5 * 1024**2, ge=0, le=2**40),
+                db=Depends(exclusive_db)):
+    require_demo(db)
+    return run_cycle(db, verify, budget_bytes)
 
 
 @app.post("/optimize-budget")

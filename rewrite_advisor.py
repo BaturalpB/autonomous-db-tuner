@@ -44,18 +44,52 @@ def measurable(tree):
     return True
 
 
-def inspect_query(tree):
+def projected_key(db, table, projections):
+    # Offline advice is limited to keys declared in schema_seed.
+    if db is None:
+        if table.db not in ("", "tuner_v03") or table.name not in {
+                "customers", "orders", "products", "order_items"}:
+            return False
+        keys = [["id"]]
+        if table.name == "customers":
+            keys.append(["email"])
+    else:
+        with read_session(db):
+            rows = db.execute("""
+                SELECT array_agg(a.attname::text)
+                FROM pg_constraint c
+                JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY(c.conkey)
+                WHERE c.conrelid = to_regclass(format('%%I.%%I', %s::text, %s::text))
+                  AND c.contype IN ('p','u') AND NOT c.condeferrable
+                GROUP BY c.oid HAVING bool_and(a.attnotnull)
+            """, (table.db or "tuner_v03", table.name)).fetchall()
+            keys = [row[0] for row in rows]
+    columns = {c.name for c in projections}
+    return any("*" in columns or set(key) <= columns for key in keys)
+
+
+def equivalent_results(db, original, alternative):
+    # One MVCC snapshot. EXCEPT ALL retains duplicate multiplicities and handles NULL.
+    return db.execute(f"""
+        WITH lhs AS ({original}), rhs AS ({alternative})
+        SELECT NOT EXISTS (
+            (SELECT * FROM lhs EXCEPT ALL SELECT * FROM rhs)
+            UNION ALL
+            (SELECT * FROM rhs EXCEPT ALL SELECT * FROM lhs)
+        )
+    """).fetchone()[0] is True
+
+
+def inspect_query(tree, db=None):
     issues = {}
     table = single_table(tree)
     distinct = tree.args.get("distinct")
-    if table is not None and distinct and not distinct.args.get("on"):
-        columns = {item.unalias().name for item in tree.expressions
-                   if isinstance(item.unalias(), exp.Column)}
-        if "id" in columns or any(item.is_star for item in tree.expressions) or (
-                table.name == "customers" and "email" in columns):
-            issues["redundant_distinct"] = (
-                "Remove DISTINCT if the projection includes a non-null unique key "
-                "(id on demo tables or customers.email) and no function expands rows.")
+    projections = [item.unalias() for item in tree.expressions]
+    if (table is not None and not table.catalog and distinct and not distinct.args.get("on")
+            and not tree.args.get("group") and not table.args.get("only")
+            and all(isinstance(c, (exp.Column, exp.Star)) for c in projections)
+            and projected_key(db, table, projections)):
+        issues["redundant_distinct"] = "Projection contains a non-null unique key."
     rewritten = tree.copy()
     for node in list(rewritten.walk()):
         if isinstance(node, exp.Select) and any(c.is_star for c in node.expressions):
@@ -105,7 +139,7 @@ def advise(query, db=None, *, rewrite=True, cardinality=False):
     result = {"query": query}
     alternative = None
     if rewrite:
-        issues, alternative = inspect_query(tree)
+        issues, alternative = inspect_query(tree, db)
         indexes = []
         if measurable(tree) and len(list(tree.find_all(exp.Select))) == 1:
             for table, keys in candidates(original):
@@ -122,6 +156,10 @@ def advise(query, db=None, *, rewrite=True, cardinality=False):
                 plan = db.execute("EXPLAIN (ANALYZE, TIMING OFF, FORMAT JSON) " + original).fetchone()[0][0]
                 result["cardinality"] = analyze_plan(plan["Plan"])
             if alternative:
+                result["equivalent"] = equivalent_results(db, original, alternative)
+                if not result["equivalent"]:
+                    result.update(rewritten_sql=None, skipped="Rewrite results differ.")
+                    return result
                 before = runtime(db, original, samples=3)
                 after = runtime(db, alternative, samples=3)
                 result["timing"] = dict(original_ms=before, rewritten_ms=after,

@@ -163,6 +163,8 @@ class BanditAgent:
         added = []
         with self.store() as db:
             for row in sorted(rows, key=lambda r: r[0]):
+                if row[3].startswith("cycle:"):
+                    continue
                 identity = (db_id, row[0], str(row[1]))
                 if db.execute("SELECT 1 FROM imported WHERE db_id=? AND id=? AND created_at=?",
                               identity).fetchone():

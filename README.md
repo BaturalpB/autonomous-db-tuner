@@ -1,4 +1,21 @@
-# Autonomous DB Tuner · v3.1
+# Autonomous DB Tuner · v3.3
+
+## v3.3
+
+`GET /reports/dba?days=7` varsayılan olarak son haftayı kapsar. ISO 8601 ile
+`since` dahil, `until` hariçtir. Saat dilimi belirtilmezse UTC kullanılır.
+Sağlık sayaçları ve planlar günceldir. `/history` son 100 kaydı döndürür.
+Rewrite ölçümü öncesinde aynı veri anında çift yönlü `EXCEPT ALL` uygulanır.
+
+## v3.2
+
+`python tuner_cli.py --orchestrate --verify --budget-bytes 5242880`
+
+`POST /orchestrate/run?verify=true&budget_bytes=5242880`
+
+Demo tablolarını önce `POST /analyze` ile hazırlayın. CLI, `--verify` olmadan
+yalnızca analiz ve simülasyon yapar. API varsayılan olarak doğrulama yapar.
+Deneme işlemleri geri alınır. Ödül ve ölçümler `tuning_history.cycle_metrics` alanına yazılır.
 
 ## v3.1 — DBA Assistant
 

@@ -3,7 +3,9 @@ from statistics import median
 from uuid import uuid4
 
 from psycopg import sql
-from analyzer import LowerKey
+import psycopg
+import sqlglot
+from analyzer import LowerKey, IndexSpec, advanced_indexes, candidates
 
 
 def gain(before, after):
@@ -27,10 +29,12 @@ def runtime(db, query, *, rollback=False, samples=5):
 
 
 def index_target(table, columns):
-    return sql.SQL("{} ({})").format(
-        sql.Identifier("tuner_v03", table),
-        sql.SQL(", ").join(sql.SQL("LOWER({})").format(sql.Identifier(c.column))
-                           if isinstance(c, LowerKey) else sql.Identifier(c) for c in columns))
+    return sql.SQL("{} ({})").format(sql.Identifier("tuner_v03", table), index_keys(columns))
+
+
+def index_keys(columns):
+    return sql.SQL(", ").join(sql.SQL("LOWER({})").format(sql.Identifier(c.column))
+                           if isinstance(c, LowerKey) else sql.Identifier(c) for c in columns)
 
 
 def simulate(db, query, table, columns, verify, predict=None, on_verified=None, *, raw=False):
@@ -77,3 +81,37 @@ def optimization_session(db):
         db.execute("SET LOCAL statement_timeout = '30s'")
         db.execute("SET LOCAL lock_timeout = '5s'")
         yield
+
+
+def index_options(query):
+    for table, columns in candidates(query):
+        keys = index_keys(columns).as_string()
+        yield IndexSpec(table, "btree", f"({keys})")
+    yield from advanced_indexes(sqlglot.parse_one(query, read="postgres"), structured=True)
+
+
+def simulate_options(db, queries):
+    """Isolate unsupported HypoPG methods and compare against one clean baseline."""
+    options = dict.fromkeys(spec for query in queries for spec in index_options(query))
+
+    def cost():
+        return sum(explain(db, query)["Total Cost"] for query in queries)
+
+    db.execute("SELECT public.hypopg_reset()")
+    baseline = cost()
+    for spec in options:
+        try:
+            with db.transaction(force_rollback=True):
+                oid = db.execute("SELECT indexrelid FROM public.hypopg_create_index(%s)",
+                                 (spec.ddl(),)).fetchone()[0]
+                size = db.execute("SELECT public.hypopg_relation_size(%s::oid)", (oid,)).fetchone()[0]
+                after = cost()
+        except psycopg.Error as exc:
+            if exc.sqlstate in ("57014", "55P03") or db.closed:
+                raise
+            continue
+        finally:
+            db.execute("SELECT public.hypopg_reset()")
+        if size and size > 0:
+            yield spec, dict(index=spec.ddl(), type=spec.kind, size_bytes=size,
+                             cost_drop=round(baseline-after, 4), gain_pct=gain(baseline, after))

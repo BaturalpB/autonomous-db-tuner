@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 import psycopg
 from sqlglot.errors import SqlglotError
 
-from anomaly import detect_anomalies
+from anomaly import detect_ml_anomalies
 from cardinality_analyzer import analyze_plan, read_session
 from complex_workload import WORKLOAD as COMPLEX
 from history import recent_history
@@ -45,7 +45,7 @@ def root_cause(db, rows=None):
     if rows is None:
         with read_session(db):
             rows = recent_history(db)
-    alerts = detect_anomalies(rows, grouped=True)
+    alerts = detect_ml_anomalies(rows, grouped=True)
     observations = {label: observe(db, label) for label in dict.fromkeys(r[2] for r in rows)}
     timeline = []
     incidents = []
@@ -65,7 +65,7 @@ def root_cause(db, rows=None):
             if evidence["rewrite"]:
                 causes.append("Sorgu kalıpları ek tarama maliyeti yaratmış olabilir.")
             incidents.append(dict(type="INCIDENT", at=event["at"], query=label,
-                                  measurement_id=ident, previous_id=previous.get(key),
+                                  alerts=event["alerts"], measurement_id=ident, previous_id=previous.get(key),
                                   conclusion="Olası nedenler" if causes else "Yetersiz kanıt",
                                   possible_causes=causes))
         previous[key] = ident

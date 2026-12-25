@@ -1,4 +1,7 @@
 ﻿from collections import defaultdict
+from dataclasses import dataclass
+
+from psycopg import sql
 
 import sqlglot
 from sqlglot import exp
@@ -54,8 +57,21 @@ def single_table(tree):
         return tables[0]
 
 
-def advanced_indexes(tree):
-    """Advisory SQL only. Keep simulator B-tree candidates unchanged."""
+@dataclass(frozen=True)
+class IndexSpec:
+    table: str
+    kind: str
+    suffix: str
+
+    def ddl(self, name=None, *, temporary=False):
+        target = ("pg_temp", "tuner_copy") if temporary else ("tuner_v03", self.table)
+        prefix = sql.SQL("CREATE INDEX")
+        if name:
+            prefix += sql.SQL(" ") + sql.Identifier(name)
+        return (prefix + sql.SQL(" ON ") + sql.Identifier(*target)).as_string() + " " + self.suffix
+
+
+def advanced_indexes(tree, *, structured=False):
     table = single_table(tree)
     where = tree.args.get("where")
     if table is None or not where:
@@ -86,6 +102,9 @@ def advanced_indexes(tree):
     projected = [column(t.unalias()) for t in tree.expressions]
 
     def suggest(kind, suffix, reason):
+        if structured:
+            suggestions.append(IndexSpec(table.name, kind, suffix))
+            return
         suggestions.append(dict(type=kind, sql=f"CREATE INDEX ON {name} {suffix};", reason=reason))
 
     for col, value in filters:

@@ -1,4 +1,4 @@
-"""Autonomous DB Tuner v3.1"""
+"""Autonomous DB Tuner v3.2"""
 
 import argparse
 import json
@@ -23,7 +23,7 @@ from bandit_agent import BanditAgent, Context, Recommendation
 from cardinality_analyzer import read_session
 from simulator import explain
 from history import ensure_history, history
-from anomaly import detect_anomalies
+from anomaly import detect_ml_anomalies
 from functools import partial
 from schema_seed import WORKLOAD, run_workload, seed
 
@@ -51,7 +51,7 @@ def analyze(db, args, *, raw=False, predict=None):
 
 
 def report(rows, predict=False):
-    print("Autonomous DB Tuner v3.1")
+    print("Autonomous DB Tuner v3.2")
     header = ["Sorgu", "Önerilen indeks", "HypoPG", "Önce ms", "Sonra ms", "Kazanç ms", "Gerçek %"]
     if predict:
         header.extend(['Tahmin önce ms', 'Tahmin sonra ms'])
@@ -63,6 +63,8 @@ def report(rows, predict=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--orchestrate", action="store_true", help="Run one cycle; add --verify to learn")
+    parser.add_argument("--budget-bytes", type=int, default=5 * 1024**2)
     parser.add_argument("--agent", action="store_true", help="Recommend actions without executing them")
     parser.add_argument("--warm-start", action="store_true", help="Import tuning_history for --agent")
     parser.add_argument("--strategy", choices=["ucb1", "epsilon_greedy"], default="ucb1")
@@ -128,6 +130,14 @@ if __name__ == "__main__":
     try:
         with psycopg.connect(DSN, autocommit=True, prepare_threshold=None,
                              connect_timeout=5) as connection:
+            if with_args.orchestrate:
+                from orchestrator import run_cycle
+                if not 0 <= with_args.budget_bytes <= 2**40:
+                    parser.error("Invalid --budget-bytes")
+                if not connection.execute("SELECT pg_try_advisory_lock(603006)").fetchone()[0]:
+                    sys.exit("Benchmark already running")
+                print(json.dumps(run_cycle(connection, with_args.verify, with_args.budget_bytes), indent=2))
+                sys.exit(0)
             if with_args.collect:
                 print(json.dumps(workload_collector.collect(connection), indent=2))
                 sys.exit(0)
@@ -175,7 +185,7 @@ if __name__ == "__main__":
                         print(" | ".join("-" if v is None else f"{v:.3f}" if isinstance(v, float)
                                          else str(v) for v in row))
                 if with_args.anomalies:
-                    for alert in detect_anomalies(rows) or ["Anomali bulunamadı."]:
+                    for alert in detect_ml_anomalies(rows) or ["Anomali bulunamadı."]:
                         print(alert)
     except psycopg.Error as error:
         sys.exit(f"PostgreSQL: {error}")

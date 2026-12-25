@@ -3,11 +3,9 @@ import argparse
 import json
 
 import psycopg
-from psycopg import sql
 
-from analyzer import candidates
 from schema_seed import WORKLOAD
-from simulator import explain, index_target, optimization_session
+from simulator import simulate_options, optimization_session
 from tuner_cli import DSN
 
 
@@ -28,27 +26,8 @@ def knapsack(items, capacity):
 def optimize_budget(db, budget_mb=5):
     if not 0 <= budget_mb <= 1048576:
         raise ValueError("Geçersiz disk bütçesi")
-    items = []
-    targets = dict.fromkeys(pair for q in WORKLOAD.values() for pair in candidates(q))
     with optimization_session(db):
-        db.execute("SELECT public.hypopg_reset()")
-
-        def cost():
-            return sum(explain(db, q)["Total Cost"] for q in WORKLOAD.values())
-
-        baseline = cost()
-        for table, columns in targets:
-            ddl = sql.SQL("CREATE INDEX ON {}").format(index_target(table, columns))
-            try:
-                oid = db.execute("SELECT indexrelid FROM public.hypopg_create_index(%s)",
-                                 (ddl.as_string(db),)).fetchone()[0]
-                size = db.execute("SELECT public.hypopg_relation_size(%s::oid)", (oid,)).fetchone()[0]
-                if not size or size < 0:
-                    raise ValueError("HypoPG indeks boyutunu hesaplayamadı.")
-                items.append({"index": f"{table} ({', '.join(columns)})",
-                              "size_bytes": size, "cost_drop": round(baseline - cost(), 2)})
-            finally:
-                db.execute("SELECT public.hypopg_reset()")
+        items = [item for _, item in simulate_options(db, WORKLOAD.values())]
     return {"budget_mb": budget_mb, "candidates": items,
             **knapsack(items, int(budget_mb * 1024**2))}
 

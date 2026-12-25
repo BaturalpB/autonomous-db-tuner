@@ -41,7 +41,7 @@ def test_legacy_metrics_are_not_planner_scores(client, monkeypatch):
     ("/reports/dba", "dba_report", {"issue_count": 0}),
 ])
 def test_report_routes(client, monkeypatch, path, service, payload):
-    monkeypatch.setattr(api, service, lambda db: payload)
+    monkeypatch.setattr(api, service, lambda db, **kwargs: payload)
     response = client.get(path)
     assert response.status_code == 200
     assert response.json() == payload
