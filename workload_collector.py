@@ -40,7 +40,7 @@ def collect(db):
                 queries.append(dict(queryid=str(qid), userid=user, toplevel=top, query=query,
                                     calls_delta=delta, total_exec_time_delta=total-old[1],
                                     rows_delta=rows-old[2], mean_exec_time=mean,
-                                    weighted_cost_ms=delta * mean))
+                                    weighted_cost_ms=total-old[1]))
         queries.sort(key=lambda item: item["weighted_cost_ms"], reverse=True)
         report = dict(captured_at=datetime.now(timezone.utc).isoformat(), baseline=baseline,
                       sampled=len(counters), queries=queries[:100])

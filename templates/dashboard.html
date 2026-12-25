@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Autonomous DB Tuner · v2.0</title>
+<title>Autonomous DB Tuner · v3.1</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
 <style>
@@ -30,7 +30,7 @@ td:first-child{color:#62e5cf}td:nth-child(2){font-family:monospace}
 <header class="flex items-center justify-between border-b border-slate-800 pb-5 gap-4">
 <div class="flex items-center gap-3 font-semibold">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#5eead4" stroke-width="2"><ellipse cx="16" cy="7" rx="12" ry="5"/><path d="M4 7v18a12 5 0 0 0 24 0V7M4 16a12 5 0 0 0 24 0"/></svg>
-Autonomous DB Tuner <span class="text-xs text-slate-400">v2.0</span></div>
+Autonomous DB Tuner <span class="text-xs text-slate-400">v3.1</span></div>
 <span id="status" class="text-xs text-teal-300">Bağlantı kontrol ediliyor…</span>
 </header>
 <section class="flex flex-col md:flex-row gap-6 md:items-center">
@@ -106,10 +106,52 @@ Autonomous DB Tuner <span class="text-xs text-slate-400">v2.0</span></div>
 <p id="diffStatus" role="status" class="my-3"></p>
 <div id="tree"></div>
 </section>
+<section class="bg-white rounded-xl p-5 shadow-sm">
+<h2 class="font-semibold">Contextual Bandit</h2>
+<button id="agentState" class="text-blue-700 my-2">Aksiyon istatistiklerini getir</button>
+<pre id="agentOutput" aria-live="polite" class="overflow-auto text-sm"></pre>
+</section>
+<section class="rounded-xl border border-slate-700 bg-slate-900 p-5 space-y-3">
+<h2 class="font-semibold">DBA Assistant</h2>
+<form id="askForm" class="flex gap-2">
+<input id="question" required maxlength="2000" aria-label="DBA sorusu" placeholder="Son olayların olası nedenleri neler?" class="min-w-0 flex-1 rounded-lg p-2 text-slate-950">
+<button id="askButton" class="rounded-lg px-4 bg-teal-300 text-slate-950 disabled:opacity-50">Sor</button>
+</form>
+<p id="answer" role="status" class="whitespace-pre-wrap"></p>
+<details><summary class="cursor-pointer text-teal-300">Kanıtlar</summary>
+<pre id="evidence" class="overflow-auto text-sm max-h-80"></pre></details>
+</section>
 </main>
 <script>
 const $ = id => document.getElementById(id)
 const fmt = (n,d=2) => n == null ? '—' : n.toLocaleString('tr-TR',{maximumFractionDigits:d})
+$('askForm').onsubmit=async event=>{
+  event.preventDefault()
+  const question=$('question').value.trim()
+  if(!question) return
+  $('askButton').disabled=true
+  $('answer').textContent='Kanıtlar toplanıyor…'
+  $('evidence').textContent=''
+  try {
+    const response=await fetch('/assistant/ask',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({question})})
+    if(!response.ok) throw new Error()
+    const data=await response.json()
+    $('answer').textContent=data.mode+' · '+data.answer
+    $('evidence').textContent=JSON.stringify(data.evidence,null,2)
+  } catch {
+    $('answer').textContent='Yanıt alınamadı. Tekrar deneyin.'
+  } finally {
+    $('askButton').disabled=false
+  }
+}
+$('agentState').onclick=async()=>{
+  try {
+    const {arms}=await request('/agent/state')
+    $('agentOutput').textContent=Object.entries(arms).map(([name,a])=>
+      name+' · '+a.count+' gözlem · ortalama ödül '+fmt(a.mean_reward,3)).join('\n')
+  } catch(e){error(e)}
+}
 let chart
 async function request(path,method='GET'){
   const response=await fetch(path,{method})

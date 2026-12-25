@@ -15,6 +15,19 @@ from schema_seed import seed
 from simulator import index_target
 
 
+def cleanup_bench_indexes(db):
+    """Caller holds the benchmark session lock. Only drop generated demo indexes."""
+    names = db.execute("""
+        SELECT indexname FROM pg_indexes
+        WHERE schemaname = 'tuner_v03'
+          AND tablename IN ('customers', 'orders', 'products', 'order_items')
+          AND indexname ~ '^(idx_)?tuner_bench_[0-9a-f]{32}$'
+    """).fetchall()
+    if names:
+        db.execute(sql.SQL("DROP INDEX IF EXISTS {}").format(
+            sql.SQL(", ").join(sql.Identifier("tuner_v03", name) for name, in names)))
+
+
 def measure(connections, iterations, duration):
     queries = tuple(WORKLOAD.values())
     start = None
@@ -60,7 +73,7 @@ def benchmark(db, connect, workers=4, iterations=None, duration=None, full=False
         iterations = 10
 
     targets = dict.fromkeys(pair for q in WORKLOAD.values() for pair in candidates(q))
-    names = ["tuner_bench_" + uuid4().hex for _ in targets]
+    names = ["idx_tuner_bench_" + uuid4().hex for _ in targets]
     with ExitStack() as stack:
         connections = [db] + [stack.enter_context(connect()) for _ in range(workers-1)]
         for conn in connections:
@@ -69,6 +82,10 @@ def benchmark(db, connect, workers=4, iterations=None, duration=None, full=False
             conn.execute("SET lock_timeout = '5s'")
             conn.execute("SET max_parallel_workers_per_gather = 0")
             conn.execute("SET work_mem = '4MB'")
+        if not db.execute("SELECT pg_try_advisory_lock(732008)").fetchone()[0]:
+            raise RuntimeError("Another benchmark is running")
+        stack.callback(db.execute, "SELECT pg_advisory_unlock(732008)")
+        cleanup_bench_indexes(db)
         seed(db, full)
 
         def phase():
@@ -85,8 +102,7 @@ def benchmark(db, connect, workers=4, iterations=None, duration=None, full=False
                         sql.Identifier(name), index_target(table, columns)))
             after = phase()
         finally:
-            db.execute(sql.SQL("DROP INDEX IF EXISTS {}").format(
-                sql.SQL(", ").join(sql.Identifier("tuner_v03", n) for n in names)))
+            cleanup_bench_indexes(db)
     return dict(workers=workers, iterations=iterations, duration=duration,
                 before=before, after=after,
                 delta={k: after[k]-before[k] for k in ("tps", "avg_ms", "p95_ms", "p99_ms")})

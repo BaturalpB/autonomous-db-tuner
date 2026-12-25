@@ -1,4 +1,24 @@
-# Autonomous DB Tuner · v2.0
+# Autonomous DB Tuner · v3.1
+
+## v3.1 — DBA Assistant
+
+Dashboard üzerinden soru sorun veya aşağıdaki komutları kullanın.
+
+```bash
+python tuner_cli.py --ask "Başarı oranı ve MAE nedir?"
+curl -X POST http://localhost:8000/assistant/ask -H "Content-Type: application/json" -d '{"question":"Son olayların olası nedenleri neler?"}'
+```
+
+Yanıt JSON olarak `answer`, `mode` ve `evidence` alanlarını içerir.
+Sağlık puanı, son 200 doğrulamadaki INCIDENT kayıtları, tahmin hatası,
+başarı oranı, son ölçüm için bandit önerisi ve güncel DBA raporu kullanılır.
+Öneriler otomatik uygulanmaz.
+
+`GEMINI_API_KEY` boşsa veya Gemini isteği başarısız olursa yerel kurallar
+çalışır (`fallback`). Anahtarı ortamda veya yerel `.env` dosyasında tanımlarsanız
+Gemini'ye yalnızca yerelde belirlenen soru konuları ve filtrelenmiş kanıtlar
+gider (`llm`). Ham soru, SQL ve bağlantı bilgileri gönderilmez.
+PostgreSQL erişilemezse asistan kanıt eksikliğini bildirir.
 
 ## v2.0 özellikleri
 
@@ -47,7 +67,8 @@ Autonomous DB Tuner recommends composite indexes for a PostgreSQL commerce workl
 
 | Result | Interpretation |
 | --- | --- |
-| **95.5% average gain** | Mean verified runtime reduction across five fixed demo queries (Q1–Q5). No pg_stat_statements snapshots or deltas are collected. Results depend on data distribution, hardware and cache state. |
+| **95.5% average gain** | Mean verified runtime reduction across five fixed demo queries (Q1–Q5). The complex set (C1–C5) averages about 20% gain. Both benchmarks use fixed demo queries. The collector separately captures real `pg_stat_statements` snapshots and computes interval deltas. Results depend on data distribution, hardware and cache state. |
+| **R² 0.739 · MAE 6.247 ms** | Planner-only runtime model, evaluated with GroupKFold using only features available before execution. |
 | **R² 0.704 · MAE 7.028 ms** | Full-model XGBoost runtime prediction (includes execution counters) on 1,000 observations. Five-fold GroupKFold keeps each query template entirely in training or validation within a fold. |
 | **5 MB default budget** | A 0/1 knapsack solver maximizes the sum of estimated planner cost reductions within the index size limit. Combined indexes can interact, so verify the selected set. |
 
@@ -72,7 +93,8 @@ Autonomous DB Tuner, PostgreSQL üzerinde e-ticaret sorgularına uygun bileşik 
 
 ### Öne çıkan sonuçlar
 
-- **%95,5**, beş sabit demo sorgusunun (Q1–Q5) doğrulama sırasında ölçülen süre kazançlarının aritmetik ortalamasıdır. Bu sürüm gerçek pg_stat_statements snapshot veya delta verisi toplamaz. Veri dağılımı, donanım ve önbellek durumu sonucu etkileyebilir.
+- **%95,5**, beş sabit demo sorgusunun (Q1–Q5) doğrulama sırasında ölçülen süre kazançlarının aritmetik ortalamasıdır. Karmaşık sorgularda (C1–C5) ortalama kazanç yaklaşık %20’dir. Her iki ölçüm de sabit demo sorgularına dayanır. Collector ayrıca gerçek `pg_stat_statements` snapshot verilerini toplar ve aralık deltalarını hesaplar. Veri dağılımı, donanım ve önbellek durumu sonucu etkileyebilir.
+- Yalnızca planlayıcı verilerini kullanan modelin GroupKFold sonuçları **R² 0,739 ve MAE 6,247 ms**.
 - Çalışma zamanı sayaçlarını kullanan tam XGBoost modeli, 1.000 gözlem üzerinde beş katlı GroupKFold doğrulamasında **R² 0,704 ve MAE 7,028 ms** elde etti. Her turda aynı sorgu şablonuna ait örnekler tek grupta tutuldu.
 - 0/1 Knapsack algoritması, varsayılan **5 MB** sınırı içinde tahmini plan maliyetini toplamda en çok düşüren indeksleri seçer. İndeksler birbirini etkileyebildiği için seçilen kümenin performansı ayrıca ölçülmelidir.
 
@@ -108,7 +130,7 @@ python -m venv .venv
 # macOS / Linux
 # source .venv/bin/activate
 
-python -m pip install -r requirements.txt pytest
+python -m pip install -r requirements.txt
 python -m pytest -q
 docker compose up -d --build
 docker compose exec postgres pg_isready -U tuner -d tunerdb
@@ -137,6 +159,14 @@ python ml_predictor.py
 python tuner_cli.py --verify --predict
 python tuner_cli.py --history --anomalies
 python tuner_cli.py --complex
+
+# Run twice with workload in between / İki çalıştırma arasında sorgu çalıştırın
+python tuner_cli.py --collect
+# Initialize demo tables first / Önce POST /analyze ile demo tablolarını oluşturun
+python tuner_cli.py --agent
+python tuner_cli.py --agent --warm-start
+python tuner_cli.py --agent --strategy epsilon_greedy
+python tuner_cli.py --ask "Sağlık puanı nedir?"
 python tuner_cli.py --concurrency --workers 4 --iterations 20
 python tuner_cli.py --audit
 python tuner_cli.py --write-overhead

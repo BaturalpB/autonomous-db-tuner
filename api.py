@@ -1,4 +1,4 @@
-"""Autonomous DB Tuner v2.2"""
+"""Autonomous DB Tuner v3.1"""
 from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,7 +11,9 @@ from concurrency_bench import benchmark
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.templating import Jinja2Templates
 
+import dba_assistant
 from analyzer import candidates
+from bandit_agent import BanditAgent, Feedback, Recommendation
 from cardinality_analyzer import read_session
 from schema_seed import WORKLOAD
 from simulator import explain
@@ -25,17 +27,42 @@ from feedback_analyzer import feedback_summary
 from anomaly import detect_ml_anomalies
 from budget_optimizer import optimize_budget
 from config_tuner import tune_config
-from history import ensure_history, history
+from history import history
 from ml_predictor import MODEL, load_predictor, read_model
 from index_auditor import audit_indexes
 from write_overhead import write_overhead
 from tuner_cli import DSN, analyze
 
-app = FastAPI(title="Autonomous DB Tuner", version="2.2")
+app = FastAPI(title="Autonomous DB Tuner", version="3.1")
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 FIELDS = ("query_template", "suggested_index", "hypopg_gain_pct",
           "ml_pred_before_ms", "ml_pred_after_ms", "actual_before_ms",
           "actual_after_ms", "actual_gain_pct")
+
+
+agent = BanditAgent()
+
+
+@app.post("/assistant/ask")
+def assistant_ask(question: str = Body(..., embed=True, min_length=1, max_length=2000)):
+    if not question.strip():
+        raise HTTPException(422, "Soru boş olamaz.")
+    return dba_assistant.ask(question)
+
+
+@app.post("/agent/recommend")
+def agent_recommend(payload: Recommendation):
+    return agent.recommend(payload)
+
+
+@app.post("/agent/feedback")
+def agent_feedback(payload: Feedback):
+    return {"reward": agent.feedback(payload)}
+
+
+@app.get("/agent/state")
+def agent_state():
+    return agent.state()
 
 
 def connect():
@@ -141,13 +168,23 @@ def benchmark_writes(threshold: float = Query(30, ge=0), db=Depends(exclusive_db
     return write_overhead(db, threshold)
 
 
+def require_demo(db):
+    if not db.execute("""
+        SELECT bool_and(to_regclass('tuner_v03.' || name) IS NOT NULL)
+        FROM unnest(ARRAY['customers','products','orders','order_items']) AS t(name)
+    """).fetchone()[0]:
+        raise HTTPException(409, "Demo schema not initialized; run POST /analyze first")
+
+
 @app.post("/optimize-budget")
 def budget(budget_mb: float = Query(5, ge=0, le=1048576), db=Depends(exclusive_db)):
+    require_demo(db)
     return optimize_budget(db, budget_mb)
 
 
 @app.post("/tune-config")
 def tune(trials: int = Query(10, ge=1, le=15), db=Depends(exclusive_db)):
+    require_demo(db)
     return tune_config(db, trials)
 
 
@@ -169,7 +206,6 @@ def run_analysis(verify: bool = False, db=Depends(exclusive_db)):
 
 
 def records(db=Depends(database)):
-    ensure_history(db)
     return history(db)
 
 

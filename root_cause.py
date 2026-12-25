@@ -34,15 +34,17 @@ def observe(db, label):
         with read_session(db):
             db.execute("SET LOCAL statement_timeout = '1200ms'")
             plan = db.execute("EXPLAIN (ANALYZE, TIMING OFF, FORMAT JSON) " + query).fetchone()[0][0]
+            result["planner_cost"] = plan["Plan"]["Total Cost"]
             result["cardinality"] = [n for n in analyze_plan(plan["Plan"]) if n["advice"]]
     except psycopg.Error as exc:
         result.update(status="unavailable", sqlstate=exc.sqlstate)
     return result
 
 
-def root_cause(db):
-    with read_session(db):
-        rows = recent_history(db)
+def root_cause(db, rows=None):
+    if rows is None:
+        with read_session(db):
+            rows = recent_history(db)
     alerts = detect_anomalies(rows, grouped=True)
     observations = {label: observe(db, label) for label in dict.fromkeys(r[2] for r in rows)}
     timeline = []

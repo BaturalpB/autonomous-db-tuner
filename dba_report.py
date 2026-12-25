@@ -6,6 +6,10 @@ from root_cause import root_cause
 def dba_report(db):
     analysis = root_cause(db)
     health = health_score(db)
+    return build_report(analysis, health)
+
+
+def build_report(analysis, health):
     rows = analysis["timeline"]
     issues = []
     gaps = []

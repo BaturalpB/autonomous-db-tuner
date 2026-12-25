@@ -1,4 +1,4 @@
-"""Autonomous DB Tuner v2.1"""
+"""Autonomous DB Tuner v3.1"""
 
 import argparse
 import json
@@ -12,13 +12,16 @@ import sys
 
 import psycopg
 from dba_report import dba_report, markdown
-from root_cause import root_cause
+from root_cause import QUERIES, root_cause
 import workload_collector
-from rewrite_advisor import advise
+from rewrite_advisor import advise, parse_query
 from sqlglot.errors import SqlglotError
 from concurrency_bench import benchmark
 
 from complex_workload import evaluate, run_complex
+from bandit_agent import BanditAgent, Context, Recommendation
+from cardinality_analyzer import read_session
+from simulator import explain
 from history import ensure_history, history
 from anomaly import detect_anomalies
 from functools import partial
@@ -48,7 +51,7 @@ def analyze(db, args, *, raw=False, predict=None):
 
 
 def report(rows, predict=False):
-    print("Autonomous DB Tuner v2.1")
+    print("Autonomous DB Tuner v3.1")
     header = ["Sorgu", "Önerilen indeks", "HypoPG", "Önce ms", "Sonra ms", "Kazanç ms", "Gerçek %"]
     if predict:
         header.extend(['Tahmin önce ms', 'Tahmin sonra ms'])
@@ -60,6 +63,9 @@ def report(rows, predict=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--agent", action="store_true", help="Recommend actions without executing them")
+    parser.add_argument("--warm-start", action="store_true", help="Import tuning_history for --agent")
+    parser.add_argument("--strategy", choices=["ucb1", "epsilon_greedy"], default="ucb1")
     parser.add_argument("--collect", action="store_true", help="Collect workload deltas and exit")
     parser.add_argument("--verify", action="store_true", help="Gerçek indeksle süreleri ölç")
     parser.add_argument("--full", action="store_true", help="Sipariş kalemlerini 100.000'e tamamla")
@@ -75,11 +81,48 @@ if __name__ == "__main__":
     parser.add_argument("--duration", type=float, help="Seconds per phase")
     parser.add_argument("--rewrite", action="store_true")
     parser.add_argument("--cardinality", action="store_true")
-    parser.add_argument("--query", help="Single SELECT for --rewrite or --cardinality")
+    parser.add_argument("--query", help="Single SELECT for --agent, --rewrite or --cardinality")
     reports = parser.add_mutually_exclusive_group()
     reports.add_argument("--rca", action="store_true", help="Incident timeline (JSON)")
     reports.add_argument("--report", nargs="?", choices=["markdown", "json"], const="markdown")
+    reports.add_argument("--ask", metavar="SORU", help="DBA Assistant")
     with_args = parser.parse_args()
+    if with_args.ask is not None:
+        from dba_assistant import ask
+        if not with_args.ask.strip() or len(with_args.ask) > 2000:
+            parser.error("--ask: 1-2000 karakter girin")
+        sys.stdout.reconfigure(encoding="utf-8")
+        print(json.dumps(ask(with_args.ask), ensure_ascii=False, indent=2))
+        sys.exit(0)
+    if with_args.warm_start and not with_args.agent:
+        parser.error("--warm-start requires --agent")
+    if with_args.agent:
+        agent = BanditAgent()
+        queries = {"custom": with_args.query} if with_args.query is not None else QUERIES
+        try:
+            result = {}
+            with psycopg.connect(DSN, autocommit=True, connect_timeout=5) as db, read_session(db):
+                plans = {**QUERIES, **queries} if with_args.warm_start else queries
+                costs = {}
+                for key, query in plans.items():
+                    if key == "custom":
+                        query = parse_query(query).sql(dialect="postgres")
+                    costs[key] = explain(db, query)["Total Cost"]
+                contexts = {key: Context.from_query(q, costs[key]) for key, q in queries.items()}
+                if with_args.warm_start:
+                    source = db.execute("""
+                        SELECT current_database(), oid, inet_server_addr()::text, inet_server_port()
+                        FROM pg_database WHERE datname = current_database()
+                    """).fetchone()
+                    result["imported"] = agent.warm_start(history(db), db_id=str(source), costs=costs)
+            result["recommendations"] = {
+                key: agent.recommend(Recommendation(context=ctx, strategy=with_args.strategy))
+                for key, ctx in contexts.items()
+            }
+            print(json.dumps(result, indent=2))
+        except (ValueError, SqlglotError, psycopg.Error) as exc:
+            parser.error(str(exc))
+        sys.exit(0)
     if with_args.query is not None and not (with_args.rewrite or with_args.cardinality):
         parser.error("--query requires --rewrite or --cardinality")
     try:

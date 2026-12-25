@@ -26,12 +26,12 @@ def record(db, template, index, metrics):
 
 
 def recent_history(db):
-    if db.execute("SELECT to_regclass('public.tuning_history') IS NOT NULL").fetchone()[0]:
-        return history(db, limit=200)
-    return []
+    return history(db, limit=200)
 
 
 def history(db, limit=None):
+    if not db.execute("SELECT to_regclass('public.tuning_history') IS NOT NULL").fetchone()[0]:
+        return []
     return db.execute("""
         SELECT id, created_at, query_template, suggested_index, hypopg_gain_pct,
                ml_pred_before_ms, ml_pred_after_ms, actual_before_ms,

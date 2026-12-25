@@ -6,5 +6,9 @@ __pycache__/
 models/*.joblib
 models/*.metadata.json
 data/*.csv
+data/*.csv.part
+models/*.joblib.tmp
+.env.local
 
 data/workload.sqlite3*
+data/bandit.sqlite3*
