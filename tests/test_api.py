@@ -45,3 +45,10 @@ def test_report_routes(client, monkeypatch, path, service, payload):
     response = client.get(path)
     assert response.status_code == 200
     assert response.json() == payload
+
+
+def test_feedback_endpoint(client, monkeypatch):
+    monkeypatch.setattr(api, "history", lambda db: [(1, None, "Q", "idx", 12, None, None, 100, 80, 20)])
+    response = client.get("/feedback/summary")
+    assert response.status_code == 200
+    assert response.json()["mean_error_pp"] == -8

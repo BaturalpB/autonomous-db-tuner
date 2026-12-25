@@ -6,3 +6,5 @@ __pycache__/
 models/*.joblib
 models/*.metadata.json
 data/*.csv
+
+data/workload.sqlite3*

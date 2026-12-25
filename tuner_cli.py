@@ -1,4 +1,4 @@
-"""Autonomous DB Tuner v2.0"""
+"""Autonomous DB Tuner v2.1"""
 
 import argparse
 import json
@@ -13,6 +13,7 @@ import sys
 import psycopg
 from dba_report import dba_report, markdown
 from root_cause import root_cause
+import workload_collector
 from rewrite_advisor import advise
 from sqlglot.errors import SqlglotError
 from concurrency_bench import benchmark
@@ -47,7 +48,7 @@ def analyze(db, args, *, raw=False, predict=None):
 
 
 def report(rows, predict=False):
-    print("Autonomous DB Tuner v2.0")
+    print("Autonomous DB Tuner v2.1")
     header = ["Sorgu", "Önerilen indeks", "HypoPG", "Önce ms", "Sonra ms", "Kazanç ms", "Gerçek %"]
     if predict:
         header.extend(['Tahmin önce ms', 'Tahmin sonra ms'])
@@ -59,6 +60,7 @@ def report(rows, predict=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--collect", action="store_true", help="Collect workload deltas and exit")
     parser.add_argument("--verify", action="store_true", help="Gerçek indeksle süreleri ölç")
     parser.add_argument("--full", action="store_true", help="Sipariş kalemlerini 100.000'e tamamla")
     parser.add_argument('--predict', action='store_true', help='Tahmini süreleri göster')
@@ -83,6 +85,9 @@ if __name__ == "__main__":
     try:
         with psycopg.connect(DSN, autocommit=True, prepare_threshold=None,
                              connect_timeout=5) as connection:
+            if with_args.collect:
+                print(json.dumps(workload_collector.collect(connection), indent=2))
+                sys.exit(0)
             if with_args.rca or with_args.report:
                 data = root_cause(connection) if with_args.rca else dba_report(connection)
                 output = markdown(data) if with_args.report == "markdown" else json.dumps(data, indent=2)

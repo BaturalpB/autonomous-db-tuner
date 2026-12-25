@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -51,6 +51,7 @@ Autonomous DB Tuner <span class="text-xs text-slate-400">v2.0</span></div>
 <article>En İyi ML Modeli<strong id="model" class="text-xl">—</strong>
 <small class="text-slate-400">Planner GroupKFold MAE <span id="gmae">—</span> · R² <span id="gr2">—</span></small></article>
 </div>
+<article id="feedback" hidden></article>
 <details id="warnings" hidden class="text-amber-300"><summary class="cursor-pointer">Anomali ayrıntıları</summary><ul class="space-y-2 mt-3"></ul></details>
 <section>
 <h2>HypoPG Tahmini Kazanç (%) vs Gerçek Kazanç (%)</h2>
@@ -241,7 +242,12 @@ async function refresh(){
   $('status').textContent=!h.connected?'PostgreSQL çevrimdışı':missing.length?'Eksik eklenti · '+missing.join(', '):'● PostgreSQL bağlı'
   $('run').disabled=!h.connected || !!missing.length
   if(!h.connected){ $('empty').textContent='Veritabanına bağlanılamadı.'; return }
-  render(...await Promise.all([request('/history'),request('/anomalies')]))
+  const [rows, alerts, f] = await Promise.all([
+    request('/history'), request('/anomalies'), request('/feedback/summary')
+  ])
+  render(rows, alerts)
+  $('feedback').hidden = !f.count
+  $('feedback').textContent = `HypoPG tahmini − gerçek kazanç · MAE ${fmt(f.mae_pp)} puan · Ortalama hata ${fmt(f.mean_error_pp)} puan · Başarılı (≥ %10) %${fmt(f.successful_pct)} · Zayıf (0–10 arası) %${fmt(f.weak_pct)} · Başarısız (≤ %0) %${fmt(f.failed_pct)}`
 }
 function optimizer(id,path,input,describe){
   $(id).onsubmit=async event=>{

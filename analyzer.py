@@ -44,3 +44,61 @@ def candidates(query):
         columns = tuple(dict.fromkeys(equal + ranges + ordering))
         if len(columns) >= 2 or any(isinstance(c, LowerKey) for c in columns):
             yield tables[alias], columns
+
+
+def single_table(tree):
+    tables = list(tree.find_all(exp.Table))
+    if (len(tables) == 1 and len(list(tree.find_all(exp.Select))) == 1
+            and not tree.args.get("joins") and not tree.args.get("with_")
+            and isinstance(tables[0].this, exp.Identifier)):
+        return tables[0]
+
+
+def advanced_indexes(tree):
+    """Advisory SQL only. Keep simulator B-tree candidates unchanged."""
+    table = single_table(tree)
+    where = tree.args.get("where")
+    if table is None or not where:
+        return []
+    target = table.copy()
+    target.set("alias", None)
+    name = target.sql(dialect="postgres", comments=False)
+    suggestions = []
+
+    def column(node):
+        if isinstance(node, exp.Column) and not node.is_star:
+            return node.this.sql(dialect="postgres", comments=False)
+
+    equal, ranges, filters = [], [], []
+    for term in where.this.flatten() if isinstance(where.this, exp.And) else [where.this]:
+        col = column(term.this)
+        if not col:
+            continue
+        if isinstance(term, exp.EQ) and not isinstance(term.expression, exp.Column):
+            equal.append(col)
+            if isinstance(term.expression, (exp.Literal, exp.Boolean)):
+                filters.append((col, term.expression.sql(dialect="postgres", comments=False)))
+        elif isinstance(term, (exp.GT, exp.GTE, exp.LT, exp.LTE, exp.Between)):
+            ranges.append(col)
+    order = tree.args.get("order")
+    ordered = [column(t.this) for t in order.expressions] if order else []
+    keys = list(dict.fromkeys(k for k in equal + ranges + ordered if k))
+    projected = [column(t.unalias()) for t in tree.expressions]
+
+    def suggest(kind, suffix, reason):
+        suggestions.append(dict(type=kind, sql=f"CREATE INDEX ON {name} {suffix};", reason=reason))
+
+    for col, value in filters:
+        remaining = [k for k in keys if k != col] or [col]
+        suggest("partial", f"({', '.join(remaining)}) WHERE {col} = {value}",
+                "If this fixed filter matches few rows, a partial index stores only that subset.")
+    extra = list(dict.fromkeys(c for c in projected if c not in keys))
+    if keys and all(projected) and 0 < len(extra) <= 4 and all(
+            column(c) in keys for c in where.find_all(exp.Column)):
+        suggest("covering", f"({', '.join(keys)}) INCLUDE ({', '.join(extra)})",
+                "Includes projected columns for an Index Only Scan when heap pages are all-visible.")
+    for col in dict.fromkeys(ranges):
+        if col.strip('"').lower().endswith(("_at", "date", "time", "timestamp", "_id", "sequence", "id")):
+            suggest("brin", f"USING BRIN ({col})",
+                    "On large tables physically ordered by this column, BRIN skips unrelated page ranges with little storage.")
+    return suggestions

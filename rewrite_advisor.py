@@ -3,7 +3,7 @@
 import sqlglot
 from sqlglot import exp
 
-from analyzer import LowerKey, candidates
+from analyzer import LowerKey, candidates, advanced_indexes, single_table
 from cardinality_analyzer import analyze_plan, read_session
 from simulator import index_target, runtime
 
@@ -46,6 +46,16 @@ def measurable(tree):
 
 def inspect_query(tree):
     issues = {}
+    table = single_table(tree)
+    distinct = tree.args.get("distinct")
+    if table is not None and distinct and not distinct.args.get("on"):
+        columns = {item.unalias().name for item in tree.expressions
+                   if isinstance(item.unalias(), exp.Column)}
+        if "id" in columns or any(item.is_star for item in tree.expressions) or (
+                table.name == "customers" and "email" in columns):
+            issues["redundant_distinct"] = (
+                "Remove DISTINCT if the projection includes a non-null unique key "
+                "(id on demo tables or customers.email) and no function expands rows.")
     rewritten = tree.copy()
     for node in list(rewritten.walk()):
         if isinstance(node, exp.Select) and any(c.is_star for c in node.expressions):
@@ -58,6 +68,18 @@ def inspect_query(tree):
                 issues["high_offset"] = "Use keyset pagination with a unique cursor, e.g. WHERE id > :last_id ORDER BY id."
         if isinstance(node, exp.Not) and isinstance(node.this, exp.In) and node.this.args.get("query"):
             issues["not_in"] = "Consider correlated NOT EXISTS (SELECT 1 FROM ... WHERE inner_key = outer_key). Check NULL semantics on both sides."
+        if node.find_ancestor(exp.Where, exp.Having, exp.Join) and node.find(exp.Column):
+            if isinstance(node, (exp.Lower, exp.Upper, exp.Coalesce)):
+                expr = node.sql(dialect="postgres", comments=False)
+                issues["non_sargable_" + node.key] = (
+                    f"Consider an expression index matching {expr} if immutable. "
+                    "Preserve NULL and collation semantics.")
+            if isinstance(node, (exp.Date, exp.TimestampTrunc, exp.DateTrunc, exp.Extract)) or (
+                    isinstance(node, exp.Cast) and node.is_type("date")):
+                expr = node.sql(dialect="postgres", comments=False)
+                issues["non_sargable_date"] = (
+                    f"For {expr}, use half-open bounds on the original column for a single "
+                    "calendar period, respecting time zones, or an immutable expression index.")
         if isinstance(node, exp.EQ):
             left, right = node.this, node.expression
             if isinstance(right, exp.Extract):
@@ -89,7 +111,7 @@ def advise(query, db=None, *, rewrite=True, cardinality=False):
             for table, keys in candidates(original):
                 if any(isinstance(k, LowerKey) for k in keys):
                     indexes.append("CREATE INDEX ON " + index_target(table, keys).as_string() + ";")
-        result.update(issues=issues, rewritten_sql=alternative, expression_indexes=indexes,
+        result.update(index_recommendations=advanced_indexes(tree), issues=issues, rewritten_sql=alternative, expression_indexes=indexes,
                       timing=None)
     if db is not None and (alternative or cardinality):
         if not measurable(tree):

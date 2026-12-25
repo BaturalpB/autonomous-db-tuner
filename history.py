@@ -39,3 +39,34 @@ def history(db, limit=None):
         FROM public.tuning_history ORDER BY id DESC
     LIMIT %s
     """, (limit,)).fetchall()
+
+# Keep only the latest workload baseline locally, separate from PostgreSQL writes.
+from contextlib import closing, contextmanager
+from pathlib import Path
+import json
+import sqlite3
+
+SNAPSHOT_FILE = Path(__file__).with_name("data") / "workload.sqlite3"
+
+
+@contextmanager
+def workload_history():
+    SNAPSHOT_FILE.parent.mkdir(exist_ok=True)
+    with closing(sqlite3.connect(SNAPSHOT_FILE, timeout=10)) as store, store:
+        store.execute("BEGIN IMMEDIATE")
+        store.execute("CREATE TABLE IF NOT EXISTS workload (id INTEGER PRIMARY KEY, payload TEXT)")
+        current = load_snapshot(store)
+        yield current
+        store.execute("INSERT OR REPLACE INTO workload VALUES (1, ?)", (json.dumps(current),))
+
+
+def load_snapshot(store=None):
+    if store is None:
+        if not SNAPSHOT_FILE.exists():
+            return {}
+        with closing(sqlite3.connect(SNAPSHOT_FILE.as_uri() + "?mode=ro", uri=True)) as reader:
+            if not reader.execute("SELECT 1 FROM sqlite_master WHERE name='workload'").fetchone():
+                return {}
+            return load_snapshot(reader)
+    row = store.execute("SELECT payload FROM workload WHERE id=1").fetchone()
+    return json.loads(row[0]) if row else {}

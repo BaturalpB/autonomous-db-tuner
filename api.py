@@ -1,9 +1,10 @@
-"""Autonomous DB Tuner v2.0"""
+"""Autonomous DB Tuner v2.2"""
 from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
 
 import psycopg
+import workload_collector
 from rewrite_advisor import advise
 from sqlglot.errors import SqlglotError
 from concurrency_bench import benchmark
@@ -20,7 +21,8 @@ from dba_report import dba_report, markdown
 from root_cause import root_cause
 from health_score import health_score
 from plan_diff import plan_diff
-from anomaly import detect_anomalies
+from feedback_analyzer import feedback_summary
+from anomaly import detect_ml_anomalies
 from budget_optimizer import optimize_budget
 from config_tuner import tune_config
 from history import ensure_history, history
@@ -29,7 +31,7 @@ from index_auditor import audit_indexes
 from write_overhead import write_overhead
 from tuner_cli import DSN, analyze
 
-app = FastAPI(title="Autonomous DB Tuner", version="2.0")
+app = FastAPI(title="Autonomous DB Tuner", version="2.2")
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 FIELDS = ("query_template", "suggested_index", "hypopg_gain_pct",
           "ml_pred_before_ms", "ml_pred_after_ms", "actual_before_ms",
@@ -176,9 +178,14 @@ def get_history(rows=Depends(records)):
     return [dict(zip(("id", "created_at", *FIELDS), row, strict=True)) for row in rows]
 
 
+@app.get("/feedback/summary")
+def feedback(rows=Depends(records)):
+    return feedback_summary(rows)
+
+
 @app.get("/anomalies")
 def anomalies(rows=Depends(records)):
-    return detect_anomalies(rows)
+    return detect_ml_anomalies(rows)
 
 
 @app.get("/")
@@ -192,3 +199,13 @@ def concurrency(workers: int = Query(4, ge=1, le=8),
                 duration: float | None = Query(None, gt=0, le=300),
                 db=Depends(exclusive_db)):
     return benchmark(db, connect, workers, iterations, duration)
+
+
+@app.get("/collector/snapshot")
+def collector_snapshot():
+    return workload_collector.snapshot()
+
+
+@app.post("/collector/collect")
+def collect_workload(db=Depends(database)):
+    return workload_collector.collect(db)
