@@ -1,4 +1,4 @@
-"""Autonomous DB Tuner MVP v0.10"""
+"""Autonomous DB Tuner v2.0"""
 
 import argparse
 import json
@@ -6,9 +6,15 @@ from index_auditor import audit_indexes
 from write_overhead import write_overhead
 
 import os
+from pathlib import Path
+from dotenv import load_dotenv
 import sys
 
 import psycopg
+from dba_report import dba_report, markdown
+from root_cause import root_cause
+from rewrite_advisor import advise
+from sqlglot.errors import SqlglotError
 from concurrency_bench import benchmark
 
 from complex_workload import evaluate, run_complex
@@ -17,7 +23,11 @@ from anomaly import detect_anomalies
 from functools import partial
 from schema_seed import WORKLOAD, run_workload, seed
 
-DSN = os.getenv("TUNER_DSN", "postgresql://tuner:tuner_dev@127.0.0.1:5432/tunerdb")
+load_dotenv(Path(__file__).with_name(".env"), interpolate=False)
+DSN = os.getenv("DATABASE_URL") or os.getenv("TUNER_DSN") or psycopg.conninfo.make_conninfo(
+    user="tuner", host="127.0.0.1", port=5432, dbname="tunerdb",
+    password=os.getenv("POSTGRES_PASSWORD"),
+)
 
 
 def analyze(db, args, *, raw=False, predict=None):
@@ -37,7 +47,7 @@ def analyze(db, args, *, raw=False, predict=None):
 
 
 def report(rows, predict=False):
-    print("Autonomous DB Tuner MVP v0.10")
+    print("Autonomous DB Tuner v2.0")
     header = ["Sorgu", "Önerilen indeks", "HypoPG", "Önce ms", "Sonra ms", "Kazanç ms", "Gerçek %"]
     if predict:
         header.extend(['Tahmin önce ms', 'Tahmin sonra ms'])
@@ -61,10 +71,33 @@ if __name__ == "__main__":
     parser.add_argument("--workers", type=int, choices=range(1, 9), default=4)
     parser.add_argument("--iterations", type=int, help="Queries per worker per phase")
     parser.add_argument("--duration", type=float, help="Seconds per phase")
+    parser.add_argument("--rewrite", action="store_true")
+    parser.add_argument("--cardinality", action="store_true")
+    parser.add_argument("--query", help="Single SELECT for --rewrite or --cardinality")
+    reports = parser.add_mutually_exclusive_group()
+    reports.add_argument("--rca", action="store_true", help="Incident timeline (JSON)")
+    reports.add_argument("--report", nargs="?", choices=["markdown", "json"], const="markdown")
     with_args = parser.parse_args()
+    if with_args.query is not None and not (with_args.rewrite or with_args.cardinality):
+        parser.error("--query requires --rewrite or --cardinality")
     try:
         with psycopg.connect(DSN, autocommit=True, prepare_threshold=None,
                              connect_timeout=5) as connection:
+            if with_args.rca or with_args.report:
+                data = root_cause(connection) if with_args.rca else dba_report(connection)
+                output = markdown(data) if with_args.report == "markdown" else json.dumps(data, indent=2)
+                sys.stdout.reconfigure(encoding="utf-8")
+                print(output)
+                sys.exit(0)
+            if with_args.rewrite or with_args.cardinality:
+                queries = {"custom": with_args.query} if with_args.query is not None else WORKLOAD
+                try:
+                    print(json.dumps({key: advise(q, connection, rewrite=with_args.rewrite,
+                                                  cardinality=with_args.cardinality)
+                                      for key, q in queries.items()}, indent=2))
+                except (ValueError, SqlglotError, RecursionError) as exc:
+                    parser.error(str(exc))
+                sys.exit(0)
             if with_args.complex or with_args.concurrency:
                 if not connection.execute("SELECT pg_try_advisory_lock(603006)").fetchone()[0]:
                     sys.exit("Benchmark already running")

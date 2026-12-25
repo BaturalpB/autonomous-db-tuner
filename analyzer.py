@@ -4,17 +4,27 @@ import sqlglot
 from sqlglot import exp
 
 
+class LowerKey(str):
+    def __new__(cls, column):
+        key = super().__new__(cls, f"LOWER({column})")
+        key.column = column
+        return key
+
+
 def candidates(query):
     tree = sqlglot.parse_one(query, read="postgres")
     tables = {t.alias_or_name: t.name for t in tree.find_all(exp.Table)}
     groups = defaultdict(lambda: [[], [], []])
 
     def add(col, kind):
+        lower = kind == 0 and isinstance(col, exp.Lower)
+        if lower:
+            col = col.this
         if not isinstance(col, exp.Column):
             return
         alias = col.table or (next(iter(tables)) if len(tables) == 1 else None)
         if alias in tables:
-            groups[alias][kind].append(col.name)
+            groups[alias][kind].append(LowerKey(col.name) if lower else col.name)
 
     where = tree.args.get("where")
     if where:
@@ -32,5 +42,5 @@ def candidates(query):
     for alias, (equal, ranges, ordering) in groups.items():
         # A B-tree can scan backwards for DESC.
         columns = tuple(dict.fromkeys(equal + ranges + ordering))
-        if len(columns) >= 2:
+        if len(columns) >= 2 or any(isinstance(c, LowerKey) for c in columns):
             yield tables[alias], columns

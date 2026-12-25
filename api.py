@@ -1,13 +1,25 @@
-"""Autonomous DB Tuner MVP v0.10"""
+"""Autonomous DB Tuner v2.0"""
 from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
 
 import psycopg
+from rewrite_advisor import advise
+from sqlglot.errors import SqlglotError
 from concurrency_bench import benchmark
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.templating import Jinja2Templates
 
+from analyzer import candidates
+from cardinality_analyzer import read_session
+from schema_seed import WORKLOAD
+from simulator import explain
+from typing import Literal
+from fastapi.responses import PlainTextResponse
+from dba_report import dba_report, markdown
+from root_cause import root_cause
+from health_score import health_score
+from plan_diff import plan_diff
 from anomaly import detect_anomalies
 from budget_optimizer import optimize_budget
 from config_tuner import tune_config
@@ -17,7 +29,7 @@ from index_auditor import audit_indexes
 from write_overhead import write_overhead
 from tuner_cli import DSN, analyze
 
-app = FastAPI(title="Autonomous DB Tuner", version="0.10")
+app = FastAPI(title="Autonomous DB Tuner", version="2.0")
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 FIELDS = ("query_template", "suggested_index", "hypopg_gain_pct",
           "ml_pred_before_ms", "ml_pred_after_ms", "actual_before_ms",
@@ -46,6 +58,44 @@ def model():
         return cached_model(MODEL.stat().st_mtime_ns)
 
 
+@app.get("/root-cause")
+def incidents(db=Depends(database)):
+    return root_cause(db)
+
+
+@app.get("/reports/dba")
+def performance_report(format: Literal["json", "markdown"] = "json", db=Depends(database)):
+    report = dba_report(db)
+    if format == "markdown":
+        return PlainTextResponse(markdown(report), media_type="text/markdown")
+    return report
+
+
+@app.get("/health-score")
+def database_score(db=Depends(database)):
+    return health_score(db)
+
+
+@app.get("/plan-diff/example")
+def example_plans(db=Depends(database)):
+    query = WORKLOAD["Q1"]
+    with read_session(db):
+        after = explain(db, query)
+        db.execute("SET LOCAL enable_indexscan = off")
+        db.execute("SET LOCAL enable_indexonlyscan = off")
+        db.execute("SET LOCAL enable_bitmapscan = off")
+        before = explain(db, query)
+    return dict(before=before, after=after, candidates=list(candidates(query)))
+
+
+@app.post("/plan-diff")
+def compare_plans(before: dict | list = Body(...), after: dict | list = Body(...)):
+    try:
+        return plan_diff(before, after)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
 @app.get("/health")
 def health():
     extensions = {"pg_stat_statements": False, "hypopg": False}
@@ -66,10 +116,11 @@ def health():
         connected = False
     bundle = model()
     metadata = getattr(bundle[1], "metadata_", {}) if bundle else {}
-    grouped = metadata.get("scores", {}).get(metadata.get("best_model"), {}).get("GroupKFold", {})
+    planner = getattr(bundle[1], "planner_model_", None) if bundle else None
+    grouped = metadata.get("planner_model", {}).get("GroupKFold", {}) if planner else {}
     return {"groupkfold_mae_ms": grouped.get("mae_ms"), "groupkfold_r2": grouped.get("r2"),
             "connected": connected, "extensions": extensions,
-            "best_model": type(bundle[1]).__name__ if bundle else None}
+            "best_model": type(planner[1]).__name__ if planner else None}
 
 
 def exclusive_db(db=Depends(database)):
@@ -96,6 +147,15 @@ def budget(budget_mb: float = Query(5, ge=0, le=1048576), db=Depends(exclusive_d
 @app.post("/tune-config")
 def tune(trials: int = Query(10, ge=1, le=15), db=Depends(exclusive_db)):
     return tune_config(db, trials)
+
+
+@app.post("/analyze/rewrite")
+def rewrite_query(query: str = Body(..., embed=True, min_length=1, max_length=8192),
+                  cardinality: bool = False, db=Depends(exclusive_db)):
+    try:
+        return advise(query, db, cardinality=cardinality)
+    except (ValueError, SqlglotError, RecursionError) as exc:
+        raise HTTPException(422, "Invalid or unsupported SELECT") from exc
 
 
 @app.post("/analyze")

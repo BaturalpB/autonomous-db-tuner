@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Autonomous DB Tuner · v0.10</title>
+<title>Autonomous DB Tuner · v2.0</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
 <style>
@@ -14,6 +14,15 @@ h2{font-size:17px!important;font-weight:600!important}
 td,th{padding:13px 10px;text-align:right;border-bottom:1px solid #233045;white-space:nowrap}
 th{color:#94a3b8;font-weight:500}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
 td:first-child{color:#62e5cf}td:nth-child(2){font-family:monospace}
+
+#scores{display:grid;gap:12px;flex:1}
+#scores label{display:grid;grid-template-columns:155px 1fr 35px;align-items:center;gap:8px}
+#scores progress{width:100%;accent-color:#5eead4;height:10px}
+#scores small{color:#9facbf;grid-column:1/-1}
+#diff textarea{display:block;width:100%;background:#090f1b;color:#dce7f7;border:1px solid #32445c;border-radius:8px;padding:12px;font:12px monospace;margin-top:8px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#tree>div{border-top:1px solid #243247;padding:10px 0;font:13px/1.6 monospace;overflow-wrap:anywhere}
+#tree small{display:block;color:#9facbf}
 </style>
 </head>
 <body>
@@ -21,9 +30,15 @@ td:first-child{color:#62e5cf}td:nth-child(2){font-family:monospace}
 <header class="flex items-center justify-between border-b border-slate-800 pb-5 gap-4">
 <div class="flex items-center gap-3 font-semibold">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#5eead4" stroke-width="2"><ellipse cx="16" cy="7" rx="12" ry="5"/><path d="M4 7v18a12 5 0 0 0 24 0V7M4 16a12 5 0 0 0 24 0"/></svg>
-Autonomous DB Tuner <span class="text-xs text-slate-400">v0.10</span></div>
+Autonomous DB Tuner <span class="text-xs text-slate-400">v2.0</span></div>
 <span id="status" class="text-xs text-teal-300">Bağlantı kontrol ediliyor…</span>
 </header>
+<section class="flex flex-col md:flex-row gap-6 md:items-center">
+<div><h2>Database Health Score</h2>
+<output id="score" class="text-4xl text-teal-300 font-semibold block my-3">—</output>
+<p class="text-xs text-slate-400">5 eşit ağırlıklı gösterge</p></div>
+<div id="scores" aria-live="polite"></div>
+</section>
 <div class="flex flex-wrap justify-between gap-3 items-center">
 <h1 class="text-2xl font-semibold tracking-tight">Sorgu performansı</h1>
 <button id="run" disabled class="bg-teal-300 hover:bg-teal-200 disabled:opacity-50 rounded-lg px-5 py-3 text-slate-950 font-semibold">▶ &nbsp; Analizi Çalıştır</button>
@@ -34,7 +49,7 @@ Autonomous DB Tuner <span class="text-xs text-slate-400">v0.10</span></div>
 <article>Ortalama Gerçek Kazanç (%)<strong id="avg" class="text-teal-300">—</strong></article>
 <article>Aktif Anomali Sayısı<strong id="count">—</strong></article>
 <article>En İyi ML Modeli<strong id="model" class="text-xl">—</strong>
-<small class="text-slate-400">GroupKFold MAE <span id="gmae">—</span> · R² <span id="gr2">—</span></small></article>
+<small class="text-slate-400">Planner GroupKFold MAE <span id="gmae">—</span> · R² <span id="gr2">—</span></small></article>
 </div>
 <details id="warnings" hidden class="text-amber-300"><summary class="cursor-pointer">Anomali ayrıntıları</summary><ul class="space-y-2 mt-3"></ul></details>
 <section>
@@ -64,6 +79,31 @@ Autonomous DB Tuner <span class="text-xs text-slate-400">v0.10</span></div>
 <table class="w-full text-sm tabular-nums">
 <thead class="sticky top-0 bg-slate-900"><tr><th>query_template</th><th>suggested_index</th><th>ml_pred_after_ms</th><th>actual_after_ms</th><th>actual_gain_pct</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
+</section>
+<section>
+<div class="flex flex-wrap justify-between gap-3">
+<h2>Root Cause Analysis</h2>
+<div class="flex flex-wrap gap-4 text-teal-300">
+<button id="rca">Olayları incele</button>
+<a href="/reports/dba?format=markdown" download="dba.md">DBA Raporu ↓ MD</a>
+<a href="/reports/dba" download="dba.json">↓ JSON</a>
+</div></div>
+<pre id="incidents" aria-live="polite" class="mt-3 text-sm whitespace-pre-wrap max-h-80 overflow-auto"></pre>
+</section>
+<section>
+<h2>Query Plan Diff Viewer</h2>
+<p class="text-slate-400 mt-1 text-sm">EXPLAIN (FORMAT JSON) çıktılarını yapıştırın. Maliyetler planlayıcı tahminidir.</p>
+<form id="diff">
+<div class="pair my-4">
+<label>BEFORE<textarea id="before" required rows="6" placeholder="İlk plan"></textarea></label>
+<label>AFTER<textarea id="after" required rows="6" placeholder="Yeni plan"></textarea></label>
+</div>
+<button class="bg-teal-300 rounded-lg px-4 py-2 font-semibold text-slate-950">Karşılaştır</button>
+<button type="button" id="example" class="ml-3 text-teal-300">Q1 örneğini yükle</button>
+<p id="exampleNote" class="mt-2 text-xs text-slate-400"></p>
+</form>
+<p id="diffStatus" role="status" class="my-3"></p>
+<div id="tree"></div>
 </section>
 </main>
 <script>
@@ -105,7 +145,94 @@ function render(rows,alerts){
     plugins:{legend:{labels:{usePointStyle:true,boxHeight:7,padding:18}}},
     scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'#223147'},ticks:{callback:v=>v+'%'}}}}})
 }
+$('rca').onclick=async()=>{
+  const panel=$('incidents')
+  $('rca').disabled=true
+  panel.textContent='Ölçümler inceleniyor…'
+  try{
+    const data=await request('/root-cause')
+    const events=new Map(data.timeline.map(e=>[e.id,e]))
+    const lines=data.incidents.map(i=>{
+      const e=events.get(i.measurement_id), obs=data.observations[i.query]
+      return ['INCIDENT #'+e.id+' · '+e.at+' · '+e.query, ...e.alerts,
+              i.conclusion,...i.possible_causes,
+              'Güncel analiz · '+obs.at+' · '+obs.status,
+              ...Object.values(obs.rewrite),...obs.cardinality.map(n=>n.node+' '+n.estimated+' → '+n.actual+' · '+n.advice)].join('\n')
+    })
+    panel.textContent=lines.length ? [data.note,...lines].join('\n\n') :
+      (events.size?'Anomali bulunamadı.':'Henüz doğrulama kaydı yok.')
+  }catch(e){panel.textContent=e.message}
+  finally{$('rca').disabled=false}
+}
+async function loadScore(){
+  $('scores').replaceChildren()
+  $('score').textContent='—'
+  try{
+    const health=await request('/health-score')
+    $('score').textContent=health.score+' / 100'
+    for(const part of health.breakdown){
+      const label=document.createElement('label'), bar=document.createElement('progress')
+      bar.max=100
+      bar.value=part.score
+      const reason=document.createElement('small')
+      reason.textContent=part.reason
+      label.append(part.name,bar,String(part.score),reason)
+      $('scores').append(label)
+    }
+  }catch(e){$('scores').textContent=e.message}
+}
+function drawPlan(node,depth=0){
+  const row=document.createElement('div')
+  row.className='pair'
+  for(const item of [node.before,node.after]){
+    const cell=document.createElement('div')
+    cell.style.paddingLeft=Math.min(depth*14,70)+'px'
+    cell.textContent=item ? (depth?'└ ':'')+[item.node_type,item.relation,item.index].filter(Boolean).join(' · ') : '—'
+    if(item){
+      const detail=document.createElement('small')
+      detail.textContent='Cost '+fmt(item.cost)
+      if(item===node.after && node.cost_drop!==null && node.cost_drop!==0){
+        detail.textContent+=' · '+(node.cost_drop>0?'↓ ':'↑ ')+fmt(Math.abs(node.cost_drop))
+        detail.style.color=node.cost_drop>0?'#5eead4':'#fb7185'
+      }
+      if(node.node_type_changed || node.status==='added' || node.status==='removed')
+        cell.style.color=item===node.before?'#fbbf24':'#5eead4'
+      cell.append(detail)
+    }
+    row.append(cell)
+  }
+  $('tree').append(row)
+  node.children.forEach(child=>drawPlan(child,depth+1))
+}
+$('diff').oninput=()=>{
+  $('tree').replaceChildren()
+  $('diffStatus').textContent=$('exampleNote').textContent=''
+}
+$('diff').onsubmit=async event=>{
+  event.preventDefault()
+  $('tree').replaceChildren()
+  $('diffStatus').textContent='Karşılaştırılıyor…'
+  try{
+    const body=JSON.stringify({before:JSON.parse($('before').value),after:JSON.parse($('after').value)})
+    const response=await fetch('/plan-diff',{method:'POST',headers:{'Content-Type':'application/json'},body})
+    if(!response.ok)throw Error('Geçersiz plan. Node Type ve Total Cost alanlarını kontrol edin.')
+    const diff=await response.json()
+    $('diffStatus').textContent='Toplam maliyet '+fmt(diff.before.cost)+' → '+fmt(diff.after.cost)+
+      (diff.cost_drop_pct==null?'':' · Değişim %'+fmt(-diff.cost_drop_pct))
+    drawPlan(diff)
+  }catch(e){$('diffStatus').textContent=e instanceof SyntaxError?'JSON biçimini kontrol edin.':e.message}
+}
+$('example').onclick=async()=>{
+  try{
+    const data=await request('/plan-diff/example')
+    for(const side of ['before','after'])$(side).value=JSON.stringify(data[side],null,2)
+    $('exampleNote').textContent='Q1 · Önce indeks taramaları caydırıldı, sonra varsayılan plan gösterildi. İndeks adayı: '+
+      data.candidates.map(([table,cols])=>table+' ('+cols.join(', ')+')').join(', ')
+    $('diff').requestSubmit()
+  }catch(e){$('diffStatus').textContent=e.message}
+}
 async function refresh(){
+  loadScore()
   const h=await request('/health')
   const missing=Object.keys(h.extensions).filter(k=>!h.extensions[k])
   $('gmae').textContent=h.groupkfold_mae_ms == null ? '—' : fmt(h.groupkfold_mae_ms,3)+' ms'

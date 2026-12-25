@@ -105,7 +105,7 @@ def train():
                                         n_repeats=5, random_state=42, n_jobs=1)
     weights = importance.importances_mean
     metadata = {
-        "version": "0.10", "rows": len(rows), "folds": folds,
+        "version": "2.0", "rows": len(rows), "folds": folds,
         "best_model": type(best).__name__, "selection": "GroupKFold MAE, then RMSE",
         "scores": results,
         "feature_importance": [{"feature": names[i], "mae_increase_ms": float(weights[i])}
@@ -113,7 +113,17 @@ def train():
     }
     counters = {"rows_removed_by_filter", "shared_hit_blocks", "shared_read_blocks", "temp_read_blocks"}
     static = [k for k in names if k not in counters]
-    best.planner_model_ = (static, clone(best).fit(x[:, [names.index(k) for k in static]], y))
+    planner_x = x[:, [names.index(k) for k in static]]
+    planner_pred = np.maximum(0, cross_val_predict(clone(best), planner_x, y, cv=template_cv))
+    metadata["planner_model"] = {
+        "model": type(best).__name__,
+        "features": static,
+        "GroupKFold": {
+            "mae_ms": float(mean_absolute_error(y, planner_pred)),
+            "r2": float(r2_score(y, planner_pred)),
+        },
+    }
+    best.planner_model_ = (static, clone(best).fit(planner_x, y))
     best.metadata_ = metadata
     tmp = MODEL.with_suffix(".joblib.tmp")
     joblib.dump((names, best), tmp, compress=3)

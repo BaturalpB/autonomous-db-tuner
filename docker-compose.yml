@@ -4,7 +4,7 @@ services:
     container_name: db-tuner-postgres
     environment:
       POSTGRES_USER: tuner
-      POSTGRES_PASSWORD: tuner_dev
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
       POSTGRES_DB: tunerdb
     ports:
       - "127.0.0.1:5432:5432"

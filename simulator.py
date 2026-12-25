@@ -3,6 +3,7 @@ from statistics import median
 from uuid import uuid4
 
 from psycopg import sql
+from analyzer import LowerKey
 
 
 def gain(before, after):
@@ -13,7 +14,7 @@ def explain(db, query):
     return db.execute("EXPLAIN (FORMAT JSON) " + query).fetchone()[0][0]["Plan"]
 
 
-def runtime(db, query, *, rollback=False):
+def runtime(db, query, *, rollback=False, samples=5):
     statement = "EXPLAIN (ANALYZE, TIMING OFF, FORMAT JSON) " + query
     def sample():
         if rollback:
@@ -22,13 +23,14 @@ def runtime(db, query, *, rollback=False):
         return db.execute(statement).fetchone()[0][0]["Execution Time"]
 
     sample()
-    return median(sample() for _ in range(5))
+    return median(sample() for _ in range(samples))
 
 
 def index_target(table, columns):
     return sql.SQL("{} ({})").format(
         sql.Identifier("tuner_v03", table),
-        sql.SQL(", ").join(map(sql.Identifier, columns)))
+        sql.SQL(", ").join(sql.SQL("LOWER({})").format(sql.Identifier(c.column))
+                           if isinstance(c, LowerKey) else sql.Identifier(c) for c in columns))
 
 
 def simulate(db, query, table, columns, verify, predict=None, on_verified=None, *, raw=False):

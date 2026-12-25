@@ -3,10 +3,11 @@ from collections import defaultdict, deque
 from statistics import mean, pstdev
 
 
-def detect_anomalies(rows):
+def detect_anomalies(rows, *, grouped=False):
     samples = defaultdict(lambda: deque(maxlen=30))
-    alerts = []
+    events = defaultdict(list)
     for ident, date, template, index, _, _, _, before, after, gain in reversed(rows):
+        alerts = events[ident]
         prefix = f"#{ident} {date} {template} {index}"
         if after > before * 1.1:
             alerts.append(f"{prefix} regresyon: {before:.3f} -> {after:.3f} ms")
@@ -19,4 +20,6 @@ def detect_anomalies(rows):
                     alerts.append(f"{prefix} gecikme ({stage}): {value:.3f} ms, "
                                   f"ortalama {avg:.3f} ms, {score}")
             baseline.append(value)
-    return alerts
+    if grouped:
+        return dict(events)
+    return [alert for group in events.values() for alert in group]
