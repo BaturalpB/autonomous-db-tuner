@@ -5,7 +5,8 @@ from sqlglot import exp
 
 from analyzer import LowerKey, candidates, advanced_indexes, single_table
 from cardinality_analyzer import analyze_plan, read_session
-from simulator import index_target, runtime
+from safety import index_ddl
+from simulator import runtime
 
 ALLOWED = set("""
 select from table identifier column tablealias alias star where and or not paren
@@ -45,7 +46,15 @@ def measurable(tree):
 
 
 def projected_key(db, table, projections):
-    # Offline advice is limited to keys declared in schema_seed.
+    alias = table.args.get("alias")
+    aliases = alias.args.get("columns") or [] if alias else []
+    if any(c.table and c.table != table.alias_or_name
+           for c in projections if isinstance(c, exp.Column)):
+        return False
+    columns = {c.name for c in projections if not c.is_star}
+    star = any(c.is_star for c in projections)
+    if aliases and db is None:
+        return False  # Positional renames need the actual relation layout.
     if db is None:
         if table.db not in ("", "tuner_v03") or table.name not in {
                 "customers", "orders", "products", "order_items"}:
@@ -55,6 +64,24 @@ def projected_key(db, table, projections):
             keys.append(["email"])
     else:
         with read_session(db):
+            relation = (table.db or "tuner_v03", table.name)
+            if aliases:
+                # PostgreSQL renames the first N visible attributes in attnum order.
+                physical = [row[0] for row in db.execute("""
+                    SELECT attname::text FROM pg_attribute
+                    WHERE attrelid = to_regclass(format('%%I.%%I', %s::text, %s::text))
+                      AND attnum > 0 AND NOT attisdropped ORDER BY attnum
+                """, relation).fetchall()]
+                names = [c.name if c.quoted else c.name.lower() for c in aliases]
+                visible = names + physical[len(names):]
+                if len(names) > len(physical) or len(set(visible)) != len(visible):
+                    return False
+                mapping = dict(zip(visible, physical))
+                references = [c.name if c.this.quoted else c.name.lower()
+                              for c in projections if not c.is_star]
+                if any(name not in mapping for name in references):
+                    return False
+                columns = {mapping[name] for name in references}
             rows = db.execute("""
                 SELECT array_agg(a.attname::text)
                 FROM pg_constraint c
@@ -62,20 +89,23 @@ def projected_key(db, table, projections):
                 WHERE c.conrelid = to_regclass(format('%%I.%%I', %s::text, %s::text))
                   AND c.contype IN ('p','u') AND NOT c.condeferrable
                 GROUP BY c.oid HAVING bool_and(a.attnotnull)
-            """, (table.db or "tuner_v03", table.name)).fetchall()
+            """, relation).fetchall()
             keys = [row[0] for row in rows]
-    columns = {c.name for c in projections}
-    return any("*" in columns or set(key) <= columns for key in keys)
+    return any(star or set(key) <= columns for key in keys)
 
 
 def equivalent_results(db, original, alternative):
-    # One MVCC snapshot. EXCEPT ALL retains duplicate multiplicities and handles NULL.
+    # Compare positions only when the outer query promises an ordering.
+    ordered = any(sqlglot.parse_one(q, read="postgres").args.get("order") is not None
+                  for q in (original, alternative))
+    prefix = "row_number() OVER (), " if ordered else ""
+    # Both sides share one snapshot. EXCEPT ALL preserves duplicates and NULLs.
     return db.execute(f"""
         WITH lhs AS ({original}), rhs AS ({alternative})
         SELECT NOT EXISTS (
-            (SELECT * FROM lhs EXCEPT ALL SELECT * FROM rhs)
+            (SELECT {prefix}* FROM lhs EXCEPT ALL SELECT {prefix}* FROM rhs)
             UNION ALL
-            (SELECT * FROM rhs EXCEPT ALL SELECT * FROM lhs)
+            (SELECT {prefix}* FROM rhs EXCEPT ALL SELECT {prefix}* FROM lhs)
         )
     """).fetchone()[0] is True
 
@@ -144,7 +174,7 @@ def advise(query, db=None, *, rewrite=True, cardinality=False):
         if measurable(tree) and len(list(tree.find_all(exp.Select))) == 1:
             for table, keys in candidates(original):
                 if any(isinstance(k, LowerKey) for k in keys):
-                    indexes.append("CREATE INDEX ON " + index_target(table, keys).as_string() + ";")
+                    indexes.append(index_ddl(table, keys)["create_sql"])
         result.update(index_recommendations=advanced_indexes(tree), issues=issues, rewritten_sql=alternative, expression_indexes=indexes,
                       timing=None)
     if db is not None and (alternative or cardinality):

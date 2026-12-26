@@ -1,0 +1,1 @@
+Bu projede her geliştirme, düzeltme ve deney için .agents/skills/tuner-learning/SKILL.md dosyasını oku ve uygula. Takvim için ROADMAP-v3.8.md içindeki kabul ölçütlerini kullan. Kullanıcının güncel isteği önceliklidir.

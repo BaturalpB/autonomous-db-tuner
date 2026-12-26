@@ -1,10 +1,17 @@
 """HypoPG estimate minus verified gain, in percentage points."""
 
 
+def is_index_measurement(index):
+    # Older plain records were exclusively simulator verifications.
+    return not index.startswith("cycle:") or index.split()[0] == "cycle:add_index"
+
+
 def feedback_summary(rows):
     count = successful = weak = 0
     signed = absolute = 0.0
     for row in rows:
+        if row[4] is None or not is_index_measurement(row[3]):
+            continue
         actual = row[9]
         error = row[4] - actual
         signed += error

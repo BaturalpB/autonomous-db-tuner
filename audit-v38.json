@@ -1,0 +1,249 @@
+{
+  "postgres": "16.16 (Debian 16.16-1.pgdg12+1)",
+  "python": "3.11.3",
+  "runs": [
+    {
+      "workers": 4,
+      "iterations": 50,
+      "duration": null,
+      "before": {
+        "transactions": 200,
+        "elapsed_s": 4.236423199996352,
+        "tps": 47.209636657681465,
+        "avg_ms": 83.59919100010302,
+        "p50_ms": 40.21110001485795,
+        "p95_ms": 283.07390003465116,
+        "p99_ms": 315.97570003941655,
+        "container": {
+          "memory_start_bytes": 219545600,
+          "memory_end_bytes": 225288192,
+          "cpu_us": 8357389,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      },
+      "after": {
+        "transactions": 200,
+        "elapsed_s": 3.470002599991858,
+        "tps": 57.63684442209619,
+        "avg_ms": 68.98220250674058,
+        "p50_ms": 27.879299945198,
+        "p95_ms": 246.69790000189096,
+        "p99_ms": 300.5921000149101,
+        "container": {
+          "memory_start_bytes": 231243776,
+          "memory_end_bytes": 231518208,
+          "cpu_us": 6872752,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      },
+      "delta": {
+        "tps": 10.427207764414725,
+        "avg_ms": -14.616988493362442,
+        "p50_ms": -12.331800069659948,
+        "p95_ms": -36.3760000327602,
+        "p99_ms": -15.38360002450645
+      }
+    },
+    {
+      "workers": 4,
+      "iterations": 50,
+      "duration": null,
+      "before": {
+        "transactions": 200,
+        "elapsed_s": 3.7770489000249654,
+        "tps": 52.95139281852508,
+        "avg_ms": 73.13136049779132,
+        "p50_ms": 35.36159999202937,
+        "p95_ms": 250.74440008029342,
+        "p99_ms": 277.193000074476,
+        "container": {
+          "memory_start_bytes": 219574272,
+          "memory_end_bytes": 225406976,
+          "cpu_us": 7379682,
+          "read_bytes": 0,
+          "write_bytes": 114688
+        }
+      },
+      "after": {
+        "transactions": 200,
+        "elapsed_s": 3.1870255999965593,
+        "tps": 62.75443786840492,
+        "avg_ms": 62.70674300030805,
+        "p50_ms": 24.34000000357628,
+        "p95_ms": 227.58109995629638,
+        "p99_ms": 268.35349993780255,
+        "container": {
+          "memory_start_bytes": 233267200,
+          "memory_end_bytes": 233467904,
+          "cpu_us": 6274329,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      },
+      "delta": {
+        "tps": 9.803045049879842,
+        "avg_ms": -10.424617497483268,
+        "p50_ms": -11.02159998845309,
+        "p95_ms": -23.163300123997033,
+        "p99_ms": -8.83950013667345
+      }
+    },
+    {
+      "workers": 4,
+      "iterations": 50,
+      "duration": null,
+      "before": {
+        "transactions": 200,
+        "elapsed_s": 3.5921784000238404,
+        "tps": 55.67652207882344,
+        "avg_ms": 70.72522400296293,
+        "p50_ms": 31.772100017406046,
+        "p95_ms": 232.29600000195205,
+        "p99_ms": 292.9332999046892,
+        "container": {
+          "memory_start_bytes": 221671424,
+          "memory_end_bytes": 227319808,
+          "cpu_us": 6928974,
+          "read_bytes": 0,
+          "write_bytes": 0
+        }
+      },
+      "after": {
+        "transactions": 200,
+        "elapsed_s": 3.1151593999238685,
+        "tps": 64.20217212797772,
+        "avg_ms": 61.630809499765746,
+        "p50_ms": 25.11449996381998,
+        "p95_ms": 222.49139996711165,
+        "p99_ms": 263.5020000161603,
+        "container": {
+          "memory_start_bytes": 233320448,
+          "memory_end_bytes": 233598976,
+          "cpu_us": 6165280,
+          "read_bytes": 0,
+          "write_bytes": 192512
+        }
+      },
+      "delta": {
+        "tps": 8.52565004915428,
+        "avg_ms": -9.094414503197186,
+        "p50_ms": -6.657600053586066,
+        "p95_ms": -9.804600034840405,
+        "p99_ms": -29.431299888528883
+      }
+    }
+  ],
+  "medians": {
+    "before": {
+      "tps": 52.95139281852508,
+      "avg_ms": 73.13136049779132,
+      "p50_ms": 35.36159999202937,
+      "p95_ms": 250.74440008029342,
+      "p99_ms": 292.9332999046892
+    },
+    "after": {
+      "tps": 62.75443786840492,
+      "avg_ms": 62.70674300030805,
+      "p50_ms": 25.11449996381998,
+      "p95_ms": 227.58109995629638,
+      "p99_ms": 268.35349993780255
+    }
+  },
+  "timestamp": "2026-12-26T10:08:24.171316+00:00",
+  "ml": {
+    "dataset_sha256": "eae8aacaa9656c4c78c36f9d3259c02226366a2a380717ed050375ba450d088c",
+    "version": "2.0",
+    "rows": 1000,
+    "folds": 5,
+    "best_model": "XGBRegressor",
+    "selection": "GroupKFold MAE, then RMSE",
+    "scores": {
+      "LinearRegression": {
+        "Random": {
+          "mae_ms": 3.8842669539312213,
+          "rmse_ms": 9.245955251070287,
+          "r2": 0.9011798475055767
+        },
+        "GroupKFold": {
+          "mae_ms": 9.859063825426722,
+          "rmse_ms": 19.371589848536363,
+          "r2": 0.5662170520999301
+        }
+      },
+      "RandomForestRegressor": {
+        "Random": {
+          "mae_ms": 2.2616403146823916,
+          "rmse_ms": 7.467963008329112,
+          "r2": 0.9355316935795805
+        },
+        "GroupKFold": {
+          "mae_ms": 8.086297642000629,
+          "rmse_ms": 17.649388404059927,
+          "r2": 0.6399181207345674
+        }
+      },
+      "XGBRegressor": {
+        "Random": {
+          "mae_ms": 2.4338388554809938,
+          "rmse_ms": 8.395590486410182,
+          "r2": 0.9185212347725846
+        },
+        "GroupKFold": {
+          "mae_ms": 7.0279998917548125,
+          "rmse_ms": 15.989603598294357,
+          "r2": 0.7044592713477557
+        }
+      }
+    },
+    "feature_importance": [
+      {
+        "feature": "startup_cost",
+        "mae_increase_ms": 10.755328295543588
+      },
+      {
+        "feature": "total_cost",
+        "mae_increase_ms": 8.980235050950753
+      },
+      {
+        "feature": "rows_removed_by_filter",
+        "mae_increase_ms": 2.3319361896277697
+      },
+      {
+        "feature": "plan_rows",
+        "mae_increase_ms": 1.6385710967122677
+      },
+      {
+        "feature": "shared_hit_blocks",
+        "mae_increase_ms": 1.0816532263366565
+      }
+    ],
+    "planner_model": {
+      "model": "XGBRegressor",
+      "features": [
+        "plan_depth",
+        "has_hash_join",
+        "has_nested_loop",
+        "has_merge_join",
+        "has_aggregate",
+        "total_cost",
+        "startup_cost",
+        "plan_rows",
+        "plan_width",
+        "has_seq_scan",
+        "has_index_scan",
+        "has_sort",
+        "has_join",
+        "has_limit",
+        "node_count",
+        "max_rows",
+        "max_cost"
+      ],
+      "GroupKFold": {
+        "mae_ms": 6.247007956068992,
+        "r2": 0.7386518578612515
+      }
+    }
+  }
+}

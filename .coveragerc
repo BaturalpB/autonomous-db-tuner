@@ -1,0 +1,14 @@
+[run]
+branch = True
+source = .
+omit =
+    */.venv/*
+    */tests/*
+    */test_*.py
+
+[report]
+show_missing = True
+omit =
+    */.venv/*
+    */tests/*
+    */test_*.py

@@ -1,4 +1,4 @@
-"""Autonomous DB Tuner v3.3"""
+"""Autonomous DB Tuner v3.8.7"""
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
@@ -10,9 +10,11 @@ from rewrite_advisor import advise
 from sqlglot.errors import SqlglotError
 from concurrency_bench import benchmark
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 import dba_assistant
+import query_assistant
 from analyzer import candidates
 from bandit_agent import BanditAgent, Feedback, Recommendation
 from cardinality_analyzer import read_session
@@ -29,13 +31,14 @@ from anomaly import detect_ml_anomalies
 from budget_optimizer import optimize_budget
 from orchestrator import run_cycle
 from config_tuner import tune_config
-from history import history
+from history import MAX_PAGE_SIZE, history, recent_history
 from ml_predictor import MODEL, load_predictor, read_model
 from index_auditor import audit_indexes
 from write_overhead import write_overhead
 from tuner_cli import DSN, analyze
 
-app = FastAPI(title="Autonomous DB Tuner", version="3.3")
+app = FastAPI(title="Autonomous DB Tuner", version="3.8.7")
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 FIELDS = ("query_template", "suggested_index", "hypopg_gain_pct",
           "ml_pred_before_ms", "ml_pred_after_ms", "actual_before_ms",
@@ -46,10 +49,11 @@ agent = BanditAgent()
 
 
 @app.post("/assistant/ask")
-def assistant_ask(question: str = Body(..., embed=True, min_length=1, max_length=2000)):
+def assistant_ask(question: str = Body(..., min_length=1, max_length=2000),
+                  previous: str | None = Body(None, pattern=r"^[CQ][1-5]$")):
     if not question.strip():
         raise HTTPException(422, "Soru boş olamaz.")
-    return dba_assistant.ask(question)
+    return dba_assistant.ask(question, previous=previous, dsn=DSN)
 
 
 @app.post("/agent/recommend")
@@ -183,6 +187,17 @@ def require_demo(db):
         raise HTTPException(409, "Demo schema not initialized; run POST /analyze first")
 
 
+@app.post("/assistant/recheck")
+def assistant_recheck(template: str = Body(..., pattern=r"^[CQ][1-5]$"),
+                      candidate: int = Body(..., ge=0, strict=True),
+                      db=Depends(exclusive_db)):
+    require_demo(db)
+    try:
+        return query_assistant.recheck(db, template, candidate)
+    except ValueError as exc:
+        raise HTTPException(422, "Geçersiz indeks adayı.") from exc
+
+
 @app.post("/orchestrate/run")
 def orchestrate(verify: bool = True, budget_bytes: int = Query(5 * 1024**2, ge=0, le=2**40),
                 db=Depends(exclusive_db)):
@@ -220,11 +235,13 @@ def run_analysis(verify: bool = False, db=Depends(exclusive_db)):
 
 
 def records(db=Depends(database)):
-    return history(db)
+    return recent_history(db)
 
 
 @app.get("/history")
-def get_history(rows=Depends(records)):
+def get_history(limit: int = Query(100, ge=1, le=MAX_PAGE_SIZE),
+                offset: int = Query(0, ge=0), db=Depends(database)):
+    rows = history(db, limit=limit, offset=offset)
     return [dict(zip(("id", "created_at", *FIELDS), row, strict=True)) for row in rows]
 
 

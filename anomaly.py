@@ -25,22 +25,19 @@ def detect_anomalies(rows, *, grouped=False):
     return [alert for group in events.values() for alert in group]
 
 def detect_ml_anomalies(rows, *, grouped=False):
-    """Keep historical Z-score alerts and score each candidate's newest run."""
+    """Score each observation against up to 30 strictly earlier candidate runs."""
     events = detect_anomalies(rows, grouped=True)
-    windows = defaultdict(list)
-    for row in rows:  # history() returns newest first
-        window = windows[row[2], row[3]]
-        if len(window) < 31:
-            window.append(row)
-
-    for window in windows.values():
-        latest, *baseline = window
+    windows = defaultdict(lambda: deque(maxlen=30))
+    for latest in reversed(rows):  # history() returns newest first
+        window = windows[latest[2], latest[3]]
+        baseline = list(window)
+        window.appendleft(latest[7:10])
         if len(baseline) < 15:
             continue
         from sklearn.ensemble import IsolationForest
 
         model = IsolationForest(n_estimators=32, n_jobs=1, random_state=42)
-        model.fit([row[7:10] for row in baseline])
+        model.fit(baseline)
         if model.predict([latest[7:10]])[0] == -1:
             ident, date, template, index = latest[:4]
             events[ident].append(

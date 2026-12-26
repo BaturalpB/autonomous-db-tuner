@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Autonomous DB Tuner · v3.1</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<title>Autonomous DB Tuner · v3.8.7</title>
+<link rel="stylesheet" href="/static/dashboard.css">
+<script src="/static/chart.umd.js"></script>
 <style>
 body{background:#090f1b;color:#edf3ff;font:14px system-ui}
 article,section{background:#101a2a;border:1px solid #243247;border-radius:16px;padding:20px}
@@ -23,6 +23,23 @@ td:first-child{color:#62e5cf}td:nth-child(2){font-family:monospace}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #tree>div{border-top:1px solid #243247;padding:10px 0;font:13px/1.6 monospace;overflow-wrap:anywhere}
 #tree small{display:block;color:#9facbf}
+.tool{color:#5eead4;font-weight:600;padding:8px 0}
+.tool:disabled{opacity:.5}
+.result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:16rem;overflow:auto;color:#bfcee3}
+.diagnosis{margin:14px 0;padding:16px;background:#0a1322;border:1px solid #304059;border-radius:12px;overflow-wrap:anywhere}
+.diagnosis h3{font-weight:650;font-size:18px}
+.diagnosis h4,.diagnosis summary{margin:14px 0 4px;color:#73e3d1;font-weight:600}
+.diagnosis summary{cursor:pointer}
+.diagnosis small{display:block;color:#b4c3d8;margin:4px 0}
+.diagnosis p{margin:6px 0;line-height:1.55}
+.diagnosis .loss{color:#ff93a6}
+.assistantMetrics,.assistantPlans{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));margin:12px 0}
+.assistantMetrics>div,.assistantPlans>div{background:#162338;border-radius:8px;padding:10px}
+.assistantMetrics b{font-size:17px}
+.assistantPlans{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));font:13px/1.6 monospace}
+.assistantPlans>div>div{border-top:1px solid #304059;margin-top:6px}
+.assistantControls{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.assistantControls select{flex:1;min-width:0;max-width:100%;background:#1c3047;padding:8px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -30,7 +47,7 @@ td:first-child{color:#62e5cf}td:nth-child(2){font-family:monospace}
 <header class="flex items-center justify-between border-b border-slate-800 pb-5 gap-4">
 <div class="flex items-center gap-3 font-semibold">
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#5eead4" stroke-width="2"><ellipse cx="16" cy="7" rx="12" ry="5"/><path d="M4 7v18a12 5 0 0 0 24 0V7M4 16a12 5 0 0 0 24 0"/></svg>
-Autonomous DB Tuner <span class="text-xs text-slate-400">v3.1</span></div>
+Autonomous DB Tuner <span class="text-xs text-slate-400">v3.8.7</span></div>
 <span id="status" class="text-xs text-teal-300">Bağlantı kontrol ediliyor…</span>
 </header>
 <section class="flex flex-col md:flex-row gap-6 md:items-center">
@@ -43,6 +60,11 @@ Autonomous DB Tuner <span class="text-xs text-slate-400">v3.1</span></div>
 <h1 class="text-2xl font-semibold tracking-tight">Sorgu performansı</h1>
 <button id="run" disabled class="bg-teal-300 hover:bg-teal-200 disabled:opacity-50 rounded-lg px-5 py-3 text-slate-950 font-semibold">▶ &nbsp; Analizi Çalıştır</button>
 </div>
+<section class="flex flex-wrap items-center gap-4">
+<button id="cycle" disabled class="bg-teal-300 hover:bg-teal-200 disabled:opacity-50 rounded-lg px-5 py-3 text-slate-950 font-semibold">Otonom Döngü</button>
+<label class="flex items-center gap-2"><input id="verify" type="checkbox" class="accent-teal-300"> Gerçek ölçüm yap ve politikayı güncelle</label>
+<output id="cycleResult" class="w-full text-sm" aria-live="polite">Doğrulama kapalıyken yalnızca planlar simüle edilir.</output>
+</section>
 <p id="message" role="status" class="text-amber-300 empty:hidden"></p>
 <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
 <article>Toplam Analiz<strong id="total">—</strong></article>
@@ -55,7 +77,7 @@ Autonomous DB Tuner <span class="text-xs text-slate-400">v3.1</span></div>
 <details id="warnings" hidden class="text-amber-300"><summary class="cursor-pointer">Anomali ayrıntıları</summary><ul class="space-y-2 mt-3"></ul></details>
 <section>
 <h2>HypoPG Tahmini Kazanç (%) vs Gerçek Kazanç (%)</h2>
-<p class="text-slate-400 text-xs mt-1">Her sorgu için son doğrulama</p>
+<p class="text-slate-400 text-xs mt-1">Her sorgu ve indeks çifti için son doğrulama</p>
 <div class="relative h-64 mt-4"><canvas id="chart"></canvas><p id="empty" class="absolute inset-0 grid place-items-center text-slate-400">Veri bekleniyor</p></div>
 </section>
 <section>
@@ -74,6 +96,26 @@ Autonomous DB Tuner <span class="text-xs text-slate-400">v3.1</span></div>
 </form>
 </div>
 </section>
+<div class="grid md:grid-cols-2 gap-5">
+<section>
+<h2>Workload Collector</h2>
+<button id="collect" class="tool">İş yükünü topla</button>
+<output id="snapshot" class="result block" aria-live="polite"></output>
+</section>
+<section>
+<h2>Index Auditor</h2>
+<button id="audit" class="tool">İndeksleri denetle</button>
+<output id="auditResult" class="result block" aria-live="polite"></output>
+</section>
+</div>
+<section>
+<h2>Query Rewrite</h2>
+<form id="rewrite">
+<textarea id="rewriteSql" required maxlength="8192" rows="3" aria-label="SQL sorgusu" class="block w-full mt-3 rounded-lg bg-slate-950 p-3 font-mono">SELECT id FROM customers WHERE LOWER(email) = 'user1@example.com'</textarea>
+<button class="tool">Sorguyu incele</button>
+<pre id="rewriteResult" class="result text-sm" aria-live="polite"></pre>
+</form>
+</section>
 <section>
 <h2>Analiz geçmişi</h2>
 <div class="overflow-auto max-h-96 mt-3">
@@ -86,8 +128,9 @@ Autonomous DB Tuner <span class="text-xs text-slate-400">v3.1</span></div>
 <h2>Root Cause Analysis</h2>
 <div class="flex flex-wrap gap-4 text-teal-300">
 <button id="rca">Olayları incele</button>
-<a href="/reports/dba?format=markdown" download="dba.md">DBA Raporu ↓ MD</a>
-<a href="/reports/dba" download="dba.json">↓ JSON</a>
+<label>Son <select id="days" class="bg-slate-800 rounded px-2"><option>1</option><option selected>7</option><option>14</option><option>30</option><option>90</option></select> gün</label>
+<a id="reportMd" href="/reports/dba?days=7&amp;format=markdown" download="dba.md">DBA Raporu ↓ MD</a>
+<a id="reportJson" href="/reports/dba?days=7" download="dba.json">↓ JSON</a>
 </div></div>
 <pre id="incidents" aria-live="polite" class="mt-3 text-sm whitespace-pre-wrap max-h-80 overflow-auto"></pre>
 </section>
@@ -108,16 +151,23 @@ Autonomous DB Tuner <span class="text-xs text-slate-400">v3.1</span></div>
 </section>
 <section class="bg-slate-900 text-slate-100 border border-slate-700 rounded-xl p-5 shadow-sm">
 <h2 class="font-semibold">Contextual Bandit</h2>
+<form id="recommend" class="flex flex-wrap items-center gap-4">
+<label>Plan maliyeti <input class="w-24 bg-slate-800 rounded p-2" id="agentCost" type="number" min="0" step="any" value="500" required></label>
+<label><input id="agentIndex" type="checkbox" checked> İndeks adayı var</label>
+<button class="tool">Öneriyi test et</button>
+</form>
+<output id="recommendResult" class="result block" aria-live="polite"></output>
 <button id="agentState" class="text-teal-300 my-2">Aksiyon istatistiklerini getir</button>
 <pre id="agentOutput" aria-live="polite" class="overflow-auto text-sm"></pre>
 </section>
 <section class="rounded-xl border border-slate-700 bg-slate-900 p-5 space-y-3">
 <h2 class="font-semibold">DBA Assistant</h2>
 <form id="askForm" class="flex gap-2">
-<input id="question" required maxlength="2000" aria-label="DBA sorusu" placeholder="Son olayların olası nedenleri neler?" class="min-w-0 flex-1 rounded-lg p-2 text-slate-950">
+<input id="question" required maxlength="2000" aria-label="DBA sorusu" placeholder="C3'teki gerçek kazanç neden düştü?" class="min-w-0 flex-1 rounded-lg p-2 text-slate-950">
 <button id="askButton" class="rounded-lg px-4 bg-teal-300 text-slate-950 disabled:opacity-50">Sor</button>
 </form>
-<p id="answer" role="status" class="whitespace-pre-wrap"></p>
+<small id="scopeHint" class="block text-slate-400">Q1–Q5 veya C1–C5 hakkında sorun. İki sorguyu karşılaştırmak için ikisini de yazın.</small>
+<button id="resetScope" hidden class="tool"></button><div id="answer" role="status"></div>
 <details><summary class="cursor-pointer text-teal-300">Kanıtlar</summary>
 <pre id="evidence" class="overflow-auto text-sm max-h-80"></pre></details>
 </section>
@@ -125,25 +175,121 @@ Autonomous DB Tuner <span class="text-xs text-slate-400">v3.1</span></div>
 <script>
 const $ = id => document.getElementById(id)
 const fmt = (n,d=2) => n == null ? '—' : n.toLocaleString('tr-TR',{maximumFractionDigits:d})
+const answerBox=$('answer')
+let previousTemplate=null
+function element(parent,tag,text,style){
+  const node=document.createElement(tag)
+  if(text!=null)node.textContent=text
+  if(style)node.className=style
+  parent.append(node)
+  return node
+}
+function planView(parent,label,plan){
+  const box=element(parent,'div')
+  element(box,'b',label+' · '+fmt(plan.cost))
+  for(const n of plan.nodes){
+    const line=element(box,'div',[n.node,n.relation,n.index].filter(Boolean).join(' '))
+    line.style.paddingLeft=n.depth*10+'px'
+    element(line,'small','Maliyet '+fmt(n.cost)+' · Satır tahmini '+fmt(n.rows,0)+
+      (n.actual_rows==null?'':' · Gerçek '+fmt(n.actual_rows,0)))
+  }
+}
+function drawPlans(parent,left,right,real=false){
+  const grid=element(parent,'div',null,'assistantPlans')
+  planView(grid,'Mevcut plan',left)
+  if(right) planView(grid,real?'Gerçek indeksle':'HypoPG ile',right)
+}
+function reportCard(r){
+  const box=element(answerBox,'div',null,'diagnosis')
+  const negative=r.gain_pct<0
+  const heading=r.id?(negative?'Süre arttı':r.gain_pct>0?'Süre azaldı':'Süre aynı'):'Ölçüm yok'
+  element(box,'h3',r.template+' · '+heading,negative?'loss':'')
+  if(r.id){
+    element(box,'small','#'+r.id+' · '+new Date(r.at).toLocaleString('tr-TR')+' · '+r.index)
+    const metrics=element(box,'div',null,'assistantMetrics')
+    for(const [label,value] of [
+      ['Önce',fmt(r.before_ms,3)+' ms'],['Sonra',fmt(r.after_ms,3)+' ms'],
+      ['Gerçek kazanç','%'+fmt(r.gain_pct)],['HypoPG tahmini','%'+fmt(r.estimated_pct)],
+      ['Mutlak fark',fmt(Math.abs(r.error_pp))+' puan']]){
+      const cell=element(metrics,'div')
+      element(cell,'small',label)
+      element(cell,'b',value,label==='Gerçek kazanç' && negative?'loss':'')
+    }
+  }else element(box,'p',r.summary)
+  element(box,'small','Kanıt düzeyi · '+r.confidence+(r.id?' · Aynı aday için '+r.comparable_count+' ölçüm':''))
+  const groups=[['Bulgular',r.findings],['Öneriler',r.advice]]
+  if(r.intent==='recommend')groups.reverse()
+  for(const [title,items] of groups){
+    if(!items.length)continue
+    element(box,'h4',title)
+    for(const item of items)element(box,'p','• '+item)
+  }
+  if(!r.plans)return
+  const detail=element(box,'details')
+  element(detail,'summary','Güncel planı incele')
+  drawPlans(detail,r.plans.before,r.plans.after)
+  if(!r.plans.options.length)return
+  const sims=element(box,'details')
+  element(sims,'summary','HypoPG simülasyonları · '+r.plans.options.length+' aday')
+  sims.open=r.intent==='recommend'
+  for(const opt of r.plans.options){
+    element(sims,'p',opt.name+' · %'+fmt(opt.gain_pct)+' maliyet kazancı · '+mb(opt.size_bytes))
+  }
+  const controls=element(box,'div',null,'assistantControls')
+  const select=element(controls,'select')
+  select.setAttribute('aria-label','Doğrulanacak indeks')
+  for(const opt of r.plans.options){
+    const option=element(select,'option',opt.name)
+    option.value=opt.candidate
+    option.selected=r.candidate===opt.candidate
+  }
+  const run=element(controls,'button','Tekrar doğrula','tool')
+  const result=element(box,'div')
+  result.setAttribute('role','status')
+  run.onclick=async()=>{
+    if(!confirm(r.template+' için '+select.selectedOptions[0].textContent+
+      ' indeksi oluşturulacak ve sorgu çalıştırılacak. Yazmalar kısa süre bekleyebilir. Deneme geri alınır. Devam edilsin mi?'))return
+    run.disabled=select.disabled=true
+    result.textContent='Ölçülüyor…'
+    try{
+      const data=await request('/assistant/recheck','POST',{template:r.template,candidate:Number(select.value)})
+      result.replaceChildren()
+      element(result,'h4','Yeni ölçüm · '+data.index)
+      element(result,'p','5 ölçümün medyanı · '+fmt(data.before.ms,3)+' → '+fmt(data.after.ms,3)+
+        ' ms · Kazanç %'+fmt(data.gain_pct)+' · Deneme geri alındı.')
+      drawPlans(result,data.before.plan,data.after.plan,true)
+    }catch(e){result.textContent=e.message}
+    finally{run.disabled=select.disabled=false}
+  }
+}
+$('resetScope').onclick=()=>{
+  previousTemplate=null
+  $('resetScope').hidden=true
+  $('scopeHint').hidden=false
+  $('question').value=''
+  $('question').focus()
+}
 $('askForm').onsubmit=async event=>{
   event.preventDefault()
   const question=$('question').value.trim()
-  if(!question) return
+  if(!question)return
   $('askButton').disabled=true
-  $('answer').textContent='Kanıtlar toplanıyor…'
+  answerBox.textContent='Kanıtlar toplanıyor…'
   $('evidence').textContent=''
-  try {
-    const response=await fetch('/assistant/ask',{method:'POST',
-      headers:{'Content-Type':'application/json'},body:JSON.stringify({question})})
-    if(!response.ok) throw new Error()
-    const data=await response.json()
-    $('answer').textContent=data.mode+' · '+data.answer
-    $('evidence').textContent=JSON.stringify(data.evidence,null,2)
-  } catch {
-    $('answer').textContent='Yanıt alınamadı. Tekrar deneyin.'
-  } finally {
-    $('askButton').disabled=false
-  }
+  try{
+    const data=await request('/assistant/ask','POST',{question,previous:previousTemplate})
+    const queries=data.evidence.queries || []
+    previousTemplate=queries.length===1?queries[0].template:null
+    $('resetScope').hidden=!previousTemplate
+    $('scopeHint').hidden=!!previousTemplate
+    $('resetScope').textContent=previousTemplate+' bağlamını temizle ×'
+    answerBox.replaceChildren()
+    if(data.evidence.comparison)element(answerBox,'p',data.evidence.comparison)
+    if(queries.length)queries.forEach(reportCard)
+    else element(answerBox,'p',data.answer,'whitespace-pre-wrap')
+    $('evidence').textContent=JSON.stringify({mode:data.mode,...data.evidence},null,2)
+  }catch(e){answerBox.textContent='Yanıt alınamadı. '+e.message}
+  finally{$('askButton').disabled=false}
 }
 $('agentState').onclick=async()=>{
   try {
@@ -153,10 +299,58 @@ $('agentState').onclick=async()=>{
   } catch(e){error(e)}
 }
 let chart
-async function request(path,method='GET'){
-  const response=await fetch(path,{method})
+async function request(path,method='GET',payload){
+  const options={method}
+  if(payload!==undefined){
+    options.headers={'Content-Type':'application/json'}
+    options.body=JSON.stringify(payload)
+  }
+  const response=await fetch(path,options)
   if(!response.ok) throw Error((await response.json().catch(()=>({}))).detail || 'İstek başarısız.')
   return response.json()
+}
+async function runTool(button,output,work){
+  button.disabled=true
+  output.textContent='İşleniyor…'
+  try{output.textContent=await work()}
+  catch(e){output.textContent=e.message}
+  finally{button.disabled=false}
+}
+function snapshotText(s){
+  if(!s.captured_at)return 'Henüz kayıt yok.'
+  return [
+    new Date(s.captured_at).toLocaleString('tr-TR')+' · '+s.sampled+' örnek',
+    s.baseline?'İlk ölçüm alındı. Değişim için tekrar toplayın.':s.queries.length+' sorgu değişti.',
+    ...s.queries.slice(0,3).map(q=>fmt(q.weighted_cost_ms)+' ms · '+q.query)
+  ].join('\n')
+}
+$('collect').onclick=()=>runTool($('collect'),$('snapshot'),async()=>
+  snapshotText(await request('/collector/collect','POST')))
+$('audit').onclick=()=>runTool($('audit'),$('auditResult'),async()=>{
+  const findings=await request('/audit')
+  return findings.map(r=>r.schema+'.'+r.table+' · '+r.index+' · '+r.reasons.join(', ')).join('\n') || 'Bulgu yok.'
+})
+$('rewrite').onsubmit=e=>{
+  e.preventDefault()
+  runTool(e.currentTarget.querySelector('button'),$('rewriteResult'),async()=>
+    JSON.stringify(await request('/analyze/rewrite','POST',{query:$('rewriteSql').value}),null,2))
+}
+$('days').onchange=()=>{
+  const path='/reports/dba?days='+$('days').value
+  $('reportMd').href=path+'&format=markdown'
+  $('reportJson').href=path
+}
+$('recommend').onsubmit=e=>{
+  e.preventDefault()
+  runTool(e.currentTarget.querySelector('button'),$('recommendResult'),async()=>{
+    const context={cost:$('agentCost').valueAsNumber,index_candidate:$('agentIndex').checked}
+    const r=await request('/agent/recommend','POST',{context})
+    return r.action+' · '+r.reason
+  })
+}
+function isIndexMeasurement(r){
+  return r.hypopg_gain_pct != null &&
+    (!r.suggested_index.startsWith('cycle:') || /^cycle:add_index(\s|$)/.test(r.suggested_index))
 }
 function render(rows,alerts){
   $('total').textContent=fmt(rows.length)
@@ -170,16 +364,16 @@ function render(rows,alerts){
   const latest=new Map()
   for(const r of rows){
     const key=JSON.stringify([r.query_template,r.suggested_index])
-    if(!latest.has(key)) latest.set(key,r)
+    if(isIndexMeasurement(r) && !latest.has(key)) latest.set(key,r)
     const tr=$('rows').insertRow()
     for(const v of [r.query_template,r.suggested_index,r.ml_pred_after_ms == null ? '—' : r.ml_pred_after_ms.toFixed(3)+' ms',fmt(r.actual_after_ms,3),fmt(r.actual_gain_pct)+'%'])
       tr.insertCell().textContent=v
     tr.lastChild.style.color=r.actual_gain_pct<0?'#fb7185':'#5eead4'
   }
   chart?.destroy()
-  $('empty').textContent=!rows.length?'Henüz doğrulama yok.':window.Chart?'':'Chart.js yüklenemedi.'
+  $('empty').textContent=!latest.size?'Henüz indeks doğrulaması yok.':window.Chart?'':'Chart.js yüklenemedi.'
   $('empty').style.display=$('empty').textContent?'grid':'none'
-  if(!rows.length || !window.Chart)return
+  if(!latest.size || !window.Chart)return
   const data=[...latest.values()].reverse()
   Chart.defaults.color='#a8b7cb'
   chart=new Chart($('chart'),{type:'bar',data:{labels:data.map(r=>[r.query_template,r.suggested_index]),datasets:[
@@ -277,16 +471,18 @@ $('example').onclick=async()=>{
 }
 async function refresh(){
   loadScore()
+  request('/collector/snapshot').then(s=>{$('snapshot').textContent=snapshotText(s)})
+    .catch(e=>{$('snapshot').textContent=e.message})
   const h=await request('/health')
   const missing=Object.keys(h.extensions).filter(k=>!h.extensions[k])
   $('gmae').textContent=h.groupkfold_mae_ms == null ? '—' : fmt(h.groupkfold_mae_ms,3)+' ms'
   $('gr2').textContent=fmt(h.groupkfold_r2,3)
   $('model').textContent=h.best_model || 'Eğitilmedi'
   $('status').textContent=!h.connected?'PostgreSQL çevrimdışı':missing.length?'Eksik eklenti · '+missing.join(', '):'● PostgreSQL bağlı'
-  $('run').disabled=!h.connected || !!missing.length
+  $('cycle').disabled=$('run').disabled=!h.connected || !!missing.length
   if(!h.connected){ $('empty').textContent='Veritabanına bağlanılamadı.'; return }
   const [rows, alerts, f] = await Promise.all([
-    request('/history'), request('/anomalies'), request('/feedback/summary')
+    request('/history?limit=200'), request('/anomalies'), request('/feedback/summary')
   ])
   render(rows, alerts)
   $('feedback').hidden = !f.count
@@ -316,8 +512,25 @@ optimizer('config','/tune-config?trials=','trials',r=>[
   ...Object.entries(r.best_config).map(([key,value])=>key+' = '+value)
 ].join('\n'))
 function error(e){$('message').textContent=e.message}
+$('cycle').onclick=async()=>{
+  const out=$('cycleResult')
+  $('cycle').disabled=$('run').disabled=$('verify').disabled=true
+  $('message').textContent=''
+  out.textContent='Döngü çalışıyor…'
+  try{
+    const r=await request('/orchestrate/run?verify='+$('verify').checked,'POST')
+    out.textContent=[
+      'Durum: '+r.status, 'Kaynak: '+r.source, 'Doğrulanan: '+r.verified_count,
+      'Başarısız: '+r.failed_count, 'Politika güncellendi: '+(r.policy_updated?'Evet':'Hayır')
+    ].join(' · ')
+  }catch(e){out.textContent=e.message}
+  finally{
+    $('verify').disabled=false
+    await refresh().catch(error)
+  }
+}
 $('run').onclick=async()=>{
-  $('run').disabled=true
+  $('cycle').disabled=$('run').disabled=true
   $('message').textContent='İndeksler doğrulanıyor…'
   try{
     await request('/analyze?verify=true','POST')

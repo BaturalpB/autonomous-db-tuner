@@ -1,4 +1,4 @@
-"""Autonomous DB Tuner v3.2"""
+"""Autonomous DB Tuner v3.8.7"""
 
 import argparse
 import json
@@ -51,7 +51,7 @@ def analyze(db, args, *, raw=False, predict=None):
 
 
 def report(rows, predict=False):
-    print("Autonomous DB Tuner v3.2")
+    print("Autonomous DB Tuner v3.8.7")
     header = ["Sorgu", "Önerilen indeks", "HypoPG", "Önce ms", "Sonra ms", "Kazanç ms", "Gerçek %"]
     if predict:
         header.extend(['Tahmin önce ms', 'Tahmin sonra ms'])
@@ -61,7 +61,7 @@ def report(rows, predict=False):
                          for i, (value, width) in enumerate(zip(row, widths))))
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--orchestrate", action="store_true", help="Run one cycle; add --verify to learn")
     parser.add_argument("--budget-bytes", type=int, default=5 * 1024**2)
@@ -88,7 +88,7 @@ if __name__ == "__main__":
     reports.add_argument("--rca", action="store_true", help="Incident timeline (JSON)")
     reports.add_argument("--report", nargs="?", choices=["markdown", "json"], const="markdown")
     reports.add_argument("--ask", metavar="SORU", help="DBA Assistant")
-    with_args = parser.parse_args()
+    with_args = parser.parse_args(argv)
     if with_args.ask is not None:
         from dba_assistant import ask
         if not with_args.ask.strip() or len(with_args.ask) > 2000:
@@ -156,7 +156,10 @@ if __name__ == "__main__":
                 except (ValueError, SqlglotError, RecursionError) as exc:
                     parser.error(str(exc))
                 sys.exit(0)
-            if with_args.complex or with_args.concurrency:
+            run_analysis = with_args.verify or not (
+                with_args.concurrency or with_args.audit or with_args.write_overhead
+                or with_args.history or with_args.anomalies)
+            if run_analysis or with_args.complex or with_args.concurrency or with_args.write_overhead:
                 if not connection.execute("SELECT pg_try_advisory_lock(603006)").fetchone()[0]:
                     sys.exit("Benchmark already running")
             if with_args.concurrency:
@@ -174,7 +177,7 @@ if __name__ == "__main__":
                 print(json.dumps(write_overhead(connection), indent=2))
             if with_args.complex:
                 report(run_complex(connection, with_args.full, with_args.predict), with_args.predict)
-            elif with_args.verify or not (with_args.concurrency or with_args.audit or with_args.write_overhead or with_args.history or with_args.anomalies):
+            elif run_analysis:
                 report(analyze(connection, with_args), with_args.predict)
             if with_args.history or with_args.anomalies:
                 ensure_history(connection)
@@ -190,3 +193,7 @@ if __name__ == "__main__":
     except psycopg.Error as error:
         sys.exit(f"PostgreSQL: {error}")
 
+
+
+if __name__ == "__main__":
+    main()

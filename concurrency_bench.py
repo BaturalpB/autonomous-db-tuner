@@ -58,11 +58,11 @@ def measure(connections, iterations, duration):
     times = sorted(t for samples, _ in runs for t in samples)
     n = len(times)
     return dict(transactions=n, elapsed_s=elapsed, tps=n / elapsed,
-                avg_ms=fmean(times), p95_ms=times[ceil(.95*n)-1],
+                avg_ms=fmean(times), p50_ms=times[ceil(.50*n)-1], p95_ms=times[ceil(.95*n)-1],
                 p99_ms=times[ceil(.99*n)-1])
 
 
-def benchmark(db, connect, workers=4, iterations=None, duration=None, full=False):
+def benchmark(db, connect, workers=4, iterations=None, duration=None, full=False, *, snapshot=None):
     if not 1 <= workers <= 8:
         raise ValueError("workers must be 1..8")
     if iterations is not None and not 1 <= iterations <= 100000:
@@ -91,7 +91,16 @@ def benchmark(db, connect, workers=4, iterations=None, duration=None, full=False
         def phase():
             for query in WORKLOAD.values():
                 db.execute(query).fetchall()
-            return measure(connections, iterations, duration)
+            initial = snapshot() if snapshot else None
+            result = measure(connections, iterations, duration)
+            if snapshot:
+                final = snapshot()
+                result["container"] = {
+                    "memory_start_bytes": initial["memory"],
+                    "memory_end_bytes": final["memory"],
+                    **{k: final[k] - initial[k] for k in ("cpu_us", "read_bytes", "write_bytes")},
+                }
+            return result
 
         before = phase()
         try:
@@ -105,4 +114,4 @@ def benchmark(db, connect, workers=4, iterations=None, duration=None, full=False
             cleanup_bench_indexes(db)
     return dict(workers=workers, iterations=iterations, duration=duration,
                 before=before, after=after,
-                delta={k: after[k]-before[k] for k in ("tps", "avg_ms", "p95_ms", "p99_ms")})
+                delta={k: after[k]-before[k] for k in ("tps", "avg_ms", "p50_ms", "p95_ms", "p99_ms")})

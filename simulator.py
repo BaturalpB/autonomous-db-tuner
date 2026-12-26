@@ -5,6 +5,7 @@ from uuid import uuid4
 from psycopg import sql
 import psycopg
 import sqlglot
+from safety import index_keys
 from analyzer import LowerKey, IndexSpec, advanced_indexes, candidates
 
 
@@ -32,22 +33,19 @@ def index_target(table, columns):
     return sql.SQL("{} ({})").format(sql.Identifier("tuner_v03", table), index_keys(columns))
 
 
-def index_keys(columns):
-    return sql.SQL(", ").join(sql.SQL("LOWER({})").format(sql.Identifier(c.column))
-                           if isinstance(c, LowerKey) else sql.Identifier(c) for c in columns)
-
-
 def simulate(db, query, table, columns, verify, predict=None, on_verified=None, *, raw=False):
     target = index_target(table, columns)
     db.execute("SELECT hypopg_reset()")
     before = explain(db, query)
     try:
-        ddl = sql.SQL("CREATE INDEX ON {}").format(target).as_string(db)
-        db.execute("SELECT * FROM hypopg_create_index(%s)", (ddl,))
-        after = explain(db, query)
-        estimate = gain(before["Total Cost"], after["Total Cost"])
+        with db.transaction():
+            ddl = sql.SQL("CREATE INDEX ON {}").format(target).as_string(db)
+            db.execute("SELECT * FROM hypopg_create_index(%s)", (ddl,))
+            after = explain(db, query)
+            estimate = gain(before["Total Cost"], after["Total Cost"])
     finally:
-        db.execute("SELECT hypopg_reset()")
+        if not db.closed:
+            db.execute("SELECT hypopg_reset()")
 
     result = [f"{estimate:.2f}%"]
     estimates = [predict(p) for p in (before, after)] if predict else []
@@ -85,17 +83,19 @@ def optimization_session(db):
 
 def index_options(query):
     for table, columns in candidates(query):
-        keys = index_keys(columns).as_string()
-        yield IndexSpec(table, "btree", f"({keys})")
+        kind = "expression" if any(isinstance(c, LowerKey) for c in columns) else "btree"
+        yield IndexSpec(table, kind, columns)
     yield from advanced_indexes(sqlglot.parse_one(query, read="postgres"), structured=True)
 
 
-def simulate_options(db, queries):
+def simulate_options(db, queries, *, specs=None):
     """Isolate unsupported HypoPG methods and compare against one clean baseline."""
-    options = dict.fromkeys(spec for query in queries for spec in index_options(query))
+    queries = tuple(queries)
+    options = dict.fromkeys(specs if specs is not None else
+                            (spec for query in queries for spec in index_options(query)))
 
     def cost():
-        return sum(explain(db, query)["Total Cost"] for query in queries)
+        return [explain(db, query)["Total Cost"] for query in queries]
 
     db.execute("SELECT public.hypopg_reset()")
     baseline = cost()
@@ -103,7 +103,7 @@ def simulate_options(db, queries):
         try:
             with db.transaction(force_rollback=True):
                 oid = db.execute("SELECT indexrelid FROM public.hypopg_create_index(%s)",
-                                 (spec.ddl(),)).fetchone()[0]
+                                 (spec.ddl(trial=True),)).fetchone()[0]
                 size = db.execute("SELECT public.hypopg_relation_size(%s::oid)", (oid,)).fetchone()[0]
                 after = cost()
         except psycopg.Error as exc:
@@ -111,7 +111,36 @@ def simulate_options(db, queries):
                 raise
             continue
         finally:
-            db.execute("SELECT public.hypopg_reset()")
+            if not db.closed:
+                db.execute("SELECT public.hypopg_reset()")
         if size and size > 0:
-            yield spec, dict(index=spec.ddl(), type=spec.kind, size_bytes=size,
-                             cost_drop=round(baseline-after, 4), gain_pct=gain(baseline, after))
+            yield spec, dict(index=spec.ddl(trial=True), type=spec.kind, size_bytes=size,
+                             column_count=spec.column_count,
+                             cost_drop=round(sum(baseline)-sum(after), 4),
+                             gain_pct=gain(sum(baseline), sum(after)),
+                             query_gains=[gain(b, a) for b, a in zip(baseline, after)])
+
+
+def simulate_combined(db, queries, selected_indexes):
+    """Measure the chosen portfolio on one backend, with all indexes active."""
+    queries = tuple(queries)
+    selected = {item["index"]: item for item in selected_indexes}
+
+    def cost():
+        return sum(explain(db, query)["Total Cost"] for query in queries)
+
+    with optimization_session(db):
+        db.execute("SELECT public.hypopg_reset()")
+        try:
+            baseline = cost()
+            # HypoPG state is session-local, independent of savepoint rollback.
+            with db.transaction():
+                for ddl in selected:
+                    db.execute("SELECT * FROM public.hypopg_create_index(%s)", (ddl,))
+                final = cost()
+        finally:
+            if not db.closed:
+                db.execute("SELECT public.hypopg_reset()")
+    return dict(baseline_cost=baseline, final_cost=final,
+                naive_sum_cost_drop=round(sum(i["cost_drop"] for i in selected.values()), 4),
+                combined_cost_drop=round(baseline-final, 4))

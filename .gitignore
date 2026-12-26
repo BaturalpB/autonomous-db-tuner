@@ -12,3 +12,6 @@ models/*.joblib.tmp
 
 data/workload.sqlite3*
 data/bandit.sqlite3*
+
+.coverage
+coverage.json

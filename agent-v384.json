@@ -1,0 +1,3421 @@
+{
+  "rows": [
+    {
+      "cycle": 0,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 1486.03,
+        "template": "Q1",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "tune_config": {
+          "before_ms": 3.108,
+          "after_ms": 2.906,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "add_index": {
+          "before_ms": 3.583,
+          "after_ms": 0.092,
+          "storage_penalty": 0.3921875,
+          "write_overhead_penalty": 0.7904000000000001
+        },
+        "no_op": {
+          "before_ms": 3.05,
+          "after_ms": 3.18,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        }
+      }
+    },
+    {
+      "cycle": 0,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 2495.55,
+        "template": "Q3",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "no_op": {
+          "before_ms": 6.407,
+          "after_ms": 6.054,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "tune_config": {
+          "before_ms": 6.053,
+          "after_ms": 5.974,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "add_index": {
+          "before_ms": 6.032,
+          "after_ms": 0.057,
+          "storage_penalty": 0.5328125,
+          "write_overhead_penalty": 0.4244
+        }
+      }
+    },
+    {
+      "cycle": 0,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 318.24,
+        "template": "Q5",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "no_op": {
+          "before_ms": 1.023,
+          "after_ms": 1.193,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "tune_config": {
+          "before_ms": 1.126,
+          "after_ms": 0.968,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "add_index": {
+          "before_ms": 1.105,
+          "after_ms": 0.042,
+          "storage_penalty": 0.075,
+          "write_overhead_penalty": 0.22039999999999998
+        }
+      }
+    },
+    {
+      "cycle": 1,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 1486.03,
+        "template": "Q1",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "tune_config": {
+          "before_ms": 2.978,
+          "after_ms": 3.069,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "no_op": {
+          "before_ms": 3.301,
+          "after_ms": 2.962,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "add_index": {
+          "before_ms": 3.274,
+          "after_ms": 0.064,
+          "storage_penalty": 0.3921875,
+          "write_overhead_penalty": 0.4851
+        }
+      }
+    },
+    {
+      "cycle": 1,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 2495.55,
+        "template": "Q3",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "tune_config": {
+          "before_ms": 6.671,
+          "after_ms": 6.334,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "add_index": {
+          "before_ms": 5.96,
+          "after_ms": 0.044,
+          "storage_penalty": 0.5328125,
+          "write_overhead_penalty": 0.4819
+        },
+        "no_op": {
+          "before_ms": 6.661,
+          "after_ms": 7.152,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        }
+      }
+    },
+    {
+      "cycle": 1,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 318.24,
+        "template": "Q5",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "add_index": {
+          "before_ms": 1.444,
+          "after_ms": 0.059,
+          "storage_penalty": 0.075,
+          "write_overhead_penalty": 0.7676999999999999
+        },
+        "no_op": {
+          "before_ms": 0.844,
+          "after_ms": 0.892,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "tune_config": {
+          "before_ms": 0.91,
+          "after_ms": 0.878,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        }
+      }
+    },
+    {
+      "cycle": 2,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 1486.87,
+        "template": "Q1",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "tune_config": {
+          "before_ms": 2.747,
+          "after_ms": 2.849,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "no_op": {
+          "before_ms": 2.865,
+          "after_ms": 3.696,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "add_index": {
+          "before_ms": 2.914,
+          "after_ms": 0.043,
+          "storage_penalty": 0.3921875,
+          "write_overhead_penalty": 0.40850000000000003
+        }
+      }
+    },
+    {
+      "cycle": 2,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 2495.14,
+        "template": "Q3",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "tune_config": {
+          "before_ms": 5.358,
+          "after_ms": 5.604,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "no_op": {
+          "before_ms": 5.501,
+          "after_ms": 5.203,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "add_index": {
+          "before_ms": 5.794,
+          "after_ms": 0.039,
+          "storage_penalty": 0.5328125,
+          "write_overhead_penalty": 0.3617
+        }
+      }
+    },
+    {
+      "cycle": 2,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 318.24,
+        "template": "Q5",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "no_op": {
+          "before_ms": 0.931,
+          "after_ms": 0.898,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "tune_config": {
+          "before_ms": 0.856,
+          "after_ms": 0.896,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "add_index": {
+          "before_ms": 0.834,
+          "after_ms": 0.059,
+          "storage_penalty": 0.075,
+          "write_overhead_penalty": 0.34630000000000005
+        }
+      }
+    },
+    {
+      "cycle": 3,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 1486.87,
+        "template": "Q1",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "tune_config": {
+          "before_ms": 3.339,
+          "after_ms": 2.927,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "add_index": {
+          "before_ms": 2.746,
+          "after_ms": 0.057,
+          "storage_penalty": 0.3921875,
+          "write_overhead_penalty": 0.7106999999999999
+        },
+        "no_op": {
+          "before_ms": 3.009,
+          "after_ms": 3.037,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        }
+      }
+    },
+    {
+      "cycle": 3,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 2495.14,
+        "template": "Q3",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "add_index": {
+          "before_ms": 5.131,
+          "after_ms": 0.04,
+          "storage_penalty": 0.5328125,
+          "write_overhead_penalty": 0.4391
+        },
+        "tune_config": {
+          "before_ms": 5.619,
+          "after_ms": 5.283,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "no_op": {
+          "before_ms": 5.077,
+          "after_ms": 5.26,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        }
+      }
+    },
+    {
+      "cycle": 3,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 318.24,
+        "template": "Q5",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "tune_config": {
+          "before_ms": 0.847,
+          "after_ms": 0.844,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "no_op": {
+          "before_ms": 0.933,
+          "after_ms": 0.873,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "add_index": {
+          "before_ms": 0.849,
+          "after_ms": 0.048,
+          "storage_penalty": 0.075,
+          "write_overhead_penalty": 0.3728
+        }
+      }
+    },
+    {
+      "cycle": 4,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 1486.87,
+        "template": "Q1",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "add_index": {
+          "before_ms": 2.714,
+          "after_ms": 0.062,
+          "storage_penalty": 0.3921875,
+          "write_overhead_penalty": 0.7876000000000001
+        },
+        "tune_config": {
+          "before_ms": 2.903,
+          "after_ms": 3.102,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "no_op": {
+          "before_ms": 2.753,
+          "after_ms": 3.032,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        }
+      }
+    },
+    {
+      "cycle": 4,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 2495.14,
+        "template": "Q3",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "tune_config": {
+          "before_ms": 6.701,
+          "after_ms": 5.594,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "no_op": {
+          "before_ms": 7.001,
+          "after_ms": 5.645,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "add_index": {
+          "before_ms": 5.476,
+          "after_ms": 0.074,
+          "storage_penalty": 0.5328125,
+          "write_overhead_penalty": 0.7282
+        }
+      }
+    },
+    {
+      "cycle": 4,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 318.24,
+        "template": "Q5",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "add_index": {
+          "before_ms": 0.93,
+          "after_ms": 0.109,
+          "storage_penalty": 0.075,
+          "write_overhead_penalty": 0.4742
+        },
+        "no_op": {
+          "before_ms": 0.916,
+          "after_ms": 0.913,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "tune_config": {
+          "before_ms": 0.929,
+          "after_ms": 0.915,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        }
+      }
+    },
+    {
+      "cycle": 5,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 1486.87,
+        "template": "Q1",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "add_index": {
+          "before_ms": 3.129,
+          "after_ms": 0.056,
+          "storage_penalty": 0.3921875,
+          "write_overhead_penalty": 1
+        },
+        "no_op": {
+          "before_ms": 2.85,
+          "after_ms": 2.87,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "tune_config": {
+          "before_ms": 3.219,
+          "after_ms": 2.72,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        }
+      }
+    },
+    {
+      "cycle": 5,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 2495.14,
+        "template": "Q3",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "tune_config": {
+          "before_ms": 5.252,
+          "after_ms": 6.054,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "no_op": {
+          "before_ms": 5.533,
+          "after_ms": 5.342,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "add_index": {
+          "before_ms": 5.67,
+          "after_ms": 0.046,
+          "storage_penalty": 0.5328125,
+          "write_overhead_penalty": 0.5508
+        }
+      }
+    },
+    {
+      "cycle": 5,
+      "context": {
+        "source": "demo",
+        "query_type": "select",
+        "cost": 318.24,
+        "template": "Q5",
+        "cardinality_error": false,
+        "rewrite_candidate": false,
+        "index_candidate": true,
+        "index_type": "btree",
+        "column_count_bucket": "2+",
+        "budget_ratio_bucket": "low"
+      },
+      "outcomes": {
+        "tune_config": {
+          "before_ms": 0.85,
+          "after_ms": 0.859,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        },
+        "add_index": {
+          "before_ms": 0.913,
+          "after_ms": 0.052,
+          "storage_penalty": 0.075,
+          "write_overhead_penalty": 0.2416
+        },
+        "no_op": {
+          "before_ms": 0.98,
+          "after_ms": 0.891,
+          "storage_penalty": 0.0,
+          "write_overhead_penalty": 0.0
+        }
+      }
+    }
+  ],
+  "results": {
+    "no_op": [
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": 0.03565611191316879,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.17679633538633008
+        }
+      ],
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": 0.03565611191316879,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.17679633538633008
+        }
+      ],
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": -0.030255807085009134,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.24083271412356763
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op"
+          ],
+          "reward": 0.03565611191316879,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.17679633538633008
+        }
+      ]
+    ],
+    "random": [
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "add_index",
+            "add_index",
+            "no_op",
+            "add_index",
+            "no_op",
+            "no_op",
+            "add_index",
+            "tune_config"
+          ],
+          "reward": -0.0010105020277301803,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.21158740906628867
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "tune_config"
+          ],
+          "reward": 0.08432275284207007,
+          "positive_rate": 0.75,
+          "regret": 0.12625415419648844
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "tune_config",
+            "no_op",
+            "no_op",
+            "add_index",
+            "no_op",
+            "no_op",
+            "no_op",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.02522442737268092,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.18535247966587756
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "add_index"
+          ],
+          "reward": 0.044294654336811234,
+          "positive_rate": 0.5,
+          "regret": 0.16628225270174726
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "no_op",
+            "tune_config",
+            "no_op",
+            "add_index",
+            "no_op",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "add_index"
+          ],
+          "reward": 0.04490438613973835,
+          "positive_rate": 0.5,
+          "regret": 0.16567252089882015
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "add_index",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "tune_config",
+            "tune_config",
+            "tune_config",
+            "no_op"
+          ],
+          "reward": -0.00713570907332442,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.21771261611188295
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "no_op",
+            "no_op"
+          ],
+          "reward": 0.02381399646243622,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.18676291057612227
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "no_op",
+            "add_index",
+            "add_index",
+            "no_op",
+            "no_op",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "add_index"
+          ],
+          "reward": 0.1737258916560527,
+          "positive_rate": 0.75,
+          "regret": 0.0368510153825058
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "no_op",
+            "add_index",
+            "tune_config",
+            "no_op",
+            "tune_config",
+            "no_op"
+          ],
+          "reward": -0.071617497237218,
+          "positive_rate": 0.3333333333333333,
+          "regret": 0.28406994453671686
+        }
+      ],
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "add_index",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "tune_config"
+          ],
+          "reward": 0.08394967542517083,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.12662723161338765
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "no_op",
+            "no_op",
+            "add_index"
+          ],
+          "reward": 0.11970043188654787,
+          "positive_rate": 0.5833333333333334,
+          "regret": 0.09087647515201062
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "add_index",
+            "tune_config",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "add_index"
+          ],
+          "reward": 0.06986736102874518,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.1407095460098133
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index"
+          ],
+          "reward": 0.07462249430266826,
+          "positive_rate": 0.5833333333333334,
+          "regret": 0.13595441273589023
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "tune_config",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "tune_config"
+          ],
+          "reward": 0.07275817244218674,
+          "positive_rate": 0.75,
+          "regret": 0.13781873459637176
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "add_index",
+            "no_op",
+            "add_index",
+            "add_index",
+            "no_op",
+            "add_index",
+            "no_op"
+          ],
+          "reward": 0.05537800981628799,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.1551988972222705
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "add_index"
+          ],
+          "reward": 0.10879950679809401,
+          "positive_rate": 0.5833333333333334,
+          "regret": 0.1017774002404645
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "no_op",
+            "add_index",
+            "no_op",
+            "no_op",
+            "add_index",
+            "no_op",
+            "no_op",
+            "add_index"
+          ],
+          "reward": 0.08154680792514651,
+          "positive_rate": 0.5833333333333334,
+          "regret": 0.12903009911341198
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "add_index",
+            "tune_config",
+            "no_op",
+            "tune_config",
+            "no_op",
+            "tune_config"
+          ],
+          "reward": 0.02413188763202236,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.1883205596674765
+        }
+      ],
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "add_index",
+            "no_op",
+            "add_index",
+            "no_op"
+          ],
+          "reward": 0.05123390838090619,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.1593429986576523
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "no_op",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "tune_config"
+          ],
+          "reward": 0.11936309688533324,
+          "positive_rate": 0.75,
+          "regret": 0.09121381015322526
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "no_op"
+          ],
+          "reward": 0.028336606362545036,
+          "positive_rate": 0.5,
+          "regret": 0.18224030067601346
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "add_index"
+          ],
+          "reward": 0.13003394217734926,
+          "positive_rate": 0.8333333333333334,
+          "regret": 0.08054296486120925
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "add_index",
+            "no_op"
+          ],
+          "reward": 0.05218000992739213,
+          "positive_rate": 0.5833333333333334,
+          "regret": 0.15839689711116636
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "no_op"
+          ],
+          "reward": 0.03001946527706439,
+          "positive_rate": 0.5833333333333334,
+          "regret": 0.18055744176149413
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "no_op",
+            "add_index",
+            "tune_config",
+            "tune_config"
+          ],
+          "reward": -0.05247778535464486,
+          "positive_rate": 0.5,
+          "regret": 0.2630546923932034
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "tune_config",
+            "no_op",
+            "no_op",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "tune_config"
+          ],
+          "reward": 0.1024482256033742,
+          "positive_rate": 0.8333333333333334,
+          "regret": 0.10812868143518428
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "no_op",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config"
+          ],
+          "reward": 0.06906088453457346,
+          "positive_rate": 0.5,
+          "regret": 0.1433915627649254
+        }
+      ]
+    ],
+    "priority": [
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": -0.0031545640231676517,
+          "positive_rate": 0.3333333333333333,
+          "regret": 0.2156070113226665
+        }
+      ],
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": -0.0031545640231676517,
+          "positive_rate": 0.3333333333333333,
+          "regret": 0.2156070113226665
+        }
+      ],
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15606284475155385,
+          "positive_rate": 0.75,
+          "regret": 0.05451406228700464
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index"
+          ],
+          "reward": -0.0031545640231676517,
+          "positive_rate": 0.3333333333333333,
+          "regret": 0.2156070113226665
+        }
+      ]
+    ],
+    "ucb1": [
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "add_index"
+          ],
+          "reward": 0.0629292593552845,
+          "positive_rate": 0.5,
+          "regret": 0.147647647683274
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config"
+          ],
+          "reward": 0.029328330364512007,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.18124857667404648
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "tune_config"
+          ],
+          "reward": 0.03316530459726414,
+          "positive_rate": 0.3333333333333333,
+          "regret": 0.17741160244129436
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "no_op",
+            "add_index",
+            "no_op",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "tune_config"
+          ],
+          "reward": 0.14626435870151885,
+          "positive_rate": 0.9166666666666666,
+          "regret": 0.06431254833703966
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "add_index"
+          ],
+          "reward": 0.14377795054217415,
+          "positive_rate": 0.5833333333333334,
+          "regret": 0.06679895649638436
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "tune_config"
+          ],
+          "reward": -0.008877457363883087,
+          "positive_rate": 0.3333333333333333,
+          "regret": 0.2194543644024416
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "no_op",
+            "add_index",
+            "add_index",
+            "tune_config"
+          ],
+          "reward": 0.05008979133057436,
+          "positive_rate": 0.75,
+          "regret": 0.16048711570798416
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "add_index",
+            "no_op",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "tune_config"
+          ],
+          "reward": 0.07678401048781858,
+          "positive_rate": 0.8333333333333334,
+          "regret": 0.13379289655073992
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "add_index",
+            "no_op",
+            "add_index",
+            "add_index",
+            "no_op",
+            "add_index"
+          ],
+          "reward": 0.09592179536135163,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.11653065193814723
+        }
+      ],
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "add_index"
+          ],
+          "reward": 0.0629292593552845,
+          "positive_rate": 0.5,
+          "regret": 0.147647647683274
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config"
+          ],
+          "reward": 0.029328330364512007,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.18124857667404648
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "tune_config"
+          ],
+          "reward": 0.03316530459726414,
+          "positive_rate": 0.3333333333333333,
+          "regret": 0.17741160244129436
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "no_op",
+            "add_index",
+            "no_op",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "tune_config"
+          ],
+          "reward": 0.14626435870151885,
+          "positive_rate": 0.9166666666666666,
+          "regret": 0.06431254833703966
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "add_index"
+          ],
+          "reward": 0.14377795054217415,
+          "positive_rate": 0.5833333333333334,
+          "regret": 0.06679895649638436
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "tune_config"
+          ],
+          "reward": -0.008877457363883087,
+          "positive_rate": 0.3333333333333333,
+          "regret": 0.2194543644024416
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "no_op",
+            "add_index",
+            "add_index",
+            "tune_config"
+          ],
+          "reward": 0.05008979133057436,
+          "positive_rate": 0.75,
+          "regret": 0.16048711570798416
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "add_index",
+            "no_op",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "tune_config"
+          ],
+          "reward": 0.07678401048781858,
+          "positive_rate": 0.8333333333333334,
+          "regret": 0.13379289655073992
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "add_index",
+            "no_op",
+            "add_index",
+            "add_index",
+            "no_op",
+            "add_index"
+          ],
+          "reward": 0.09592179536135163,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.11653065193814723
+        }
+      ],
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "add_index"
+          ],
+          "reward": 0.0629292593552845,
+          "positive_rate": 0.5,
+          "regret": 0.147647647683274
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config"
+          ],
+          "reward": 0.029328330364512007,
+          "positive_rate": 0.4166666666666667,
+          "regret": 0.18124857667404648
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "tune_config"
+          ],
+          "reward": 0.03316530459726414,
+          "positive_rate": 0.3333333333333333,
+          "regret": 0.17741160244129436
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "no_op",
+            "add_index",
+            "no_op",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "tune_config"
+          ],
+          "reward": 0.14626435870151885,
+          "positive_rate": 0.9166666666666666,
+          "regret": 0.06431254833703966
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "add_index"
+          ],
+          "reward": 0.14377795054217415,
+          "positive_rate": 0.5833333333333334,
+          "regret": 0.06679895649638436
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "tune_config"
+          ],
+          "reward": -0.008877457363883087,
+          "positive_rate": 0.3333333333333333,
+          "regret": 0.2194543644024416
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "no_op",
+            "no_op",
+            "no_op",
+            "add_index",
+            "add_index",
+            "tune_config"
+          ],
+          "reward": 0.05008979133057436,
+          "positive_rate": 0.75,
+          "regret": 0.16048711570798416
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "add_index",
+            "no_op",
+            "add_index",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "tune_config"
+          ],
+          "reward": 0.07678401048781858,
+          "positive_rate": 0.8333333333333334,
+          "regret": 0.13379289655073992
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "add_index",
+            "no_op",
+            "add_index",
+            "add_index",
+            "no_op",
+            "add_index"
+          ],
+          "reward": 0.09592179536135163,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.11653065193814723
+        }
+      ]
+    ],
+    "epsilon_greedy": [
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.12595490534558143,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.08462200169297707
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.16980313968467123,
+          "positive_rate": 0.75,
+          "regret": 0.04077376735388726
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.16980313968467123,
+          "positive_rate": 0.75,
+          "regret": 0.04077376735388726
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.16980313968467123,
+          "positive_rate": 0.75,
+          "regret": 0.04077376735388726
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.16980313968467123,
+          "positive_rate": 0.75,
+          "regret": 0.04077376735388726
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.16980313968467123,
+          "positive_rate": 0.75,
+          "regret": 0.04077376735388726
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.15817514763266727,
+          "positive_rate": 0.75,
+          "regret": 0.05240175940589123
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.16980313968467123,
+          "positive_rate": 0.75,
+          "regret": 0.04077376735388726
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.11337608791497959,
+          "positive_rate": 0.5,
+          "regret": 0.09907635938451927
+        }
+      ],
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "no_op",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.12598486611839546,
+          "positive_rate": 0.75,
+          "regret": 0.08459204092016304
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "no_op"
+          ],
+          "reward": 0.13714906905015262,
+          "positive_rate": 0.75,
+          "regret": 0.0734278379884059
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.1560568420819221,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.054520064956636395
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config"
+          ],
+          "reward": 0.12418386233849389,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.0863930447000646
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.16980313968467123,
+          "positive_rate": 0.75,
+          "regret": 0.04077376735388726
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.16980313968467123,
+          "positive_rate": 0.75,
+          "regret": 0.04077376735388726
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.0903234334588197,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.12025347357973881
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.09878722828921854,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.11178967874933997
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.11337608791497959,
+          "positive_rate": 0.5,
+          "regret": 0.09907635938451927
+        }
+      ],
+      [
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.12595490534558143,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.08462200169297707
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.16980313968467123,
+          "positive_rate": 0.75,
+          "regret": 0.04077376735388726
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.16980313968467123,
+          "positive_rate": 0.75,
+          "regret": 0.04077376735388726
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "no_op",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.11449086762060229,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.09608603941795622
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.16980313968467123,
+          "positive_rate": 0.75,
+          "regret": 0.04077376735388726
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "no_op",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.1372662986914748,
+          "positive_rate": 0.75,
+          "regret": 0.07331060834708368
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "no_op",
+            "no_op",
+            "tune_config",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.09878722828921854,
+          "positive_rate": 0.6666666666666666,
+          "regret": 0.11178967874933997
+        },
+        {
+          "split": "train",
+          "n": 12,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.16980313968467123,
+          "positive_rate": 0.75,
+          "regret": 0.04077376735388726
+        },
+        {
+          "split": "holdout",
+          "n": 6,
+          "actions": [
+            "tune_config",
+            "add_index",
+            "add_index",
+            "tune_config",
+            "add_index",
+            "add_index"
+          ],
+          "reward": 0.11337608791497959,
+          "positive_rate": 0.5,
+          "regret": 0.09907635938451927
+        }
+      ]
+    ]
+  }
+}

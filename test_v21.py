@@ -46,9 +46,9 @@ def test_indexes():
     result = advise("""SELECT o.id, o.customer_id FROM orders o
         WHERE o.status = 'pending' AND o.created_at >= '2025-01-01'""")
     indexes = {i["type"]: i["sql"] for i in result["index_recommendations"] if i["reason"]}
-    assert "(created_at) WHERE status = 'pending'" in indexes["partial"]
-    assert "INCLUDE (id, customer_id)" in indexes["covering"]
-    assert "USING BRIN (created_at)" in indexes["brin"]
+    assert "(\"created_at\") WHERE \"status\" = 'pending'" in indexes["partial"]
+    assert "INCLUDE (\"id\", \"customer_id\")" in indexes["covering"]
+    assert "USING BRIN (\"created_at\")" in indexes["brin"]
     assert not advise("SELECT * FROM orders WHERE status=$1")["index_recommendations"]
 
 

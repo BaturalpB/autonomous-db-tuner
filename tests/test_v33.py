@@ -38,7 +38,7 @@ def test_diff(equal):
 def test_period_and_history_limit():
     db = MagicMock()
     history(db)
-    assert db.execute.call_args.args[1] == (100,)
+    assert db.execute.call_args.args[1] == (100, 0)
     with pytest.raises(ValueError):
         history(db, None)
     db.execute.return_value.fetchall.return_value = []

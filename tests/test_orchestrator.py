@@ -21,10 +21,11 @@ def test_priority_and_safe_fallback(monkeypatch):
     normalized = cycle.WORKLOAD["Q5"].replace("'Izmir'", "$1").replace("600", "$2").replace("25", "$3")
     rows.extend([dict(query=cycle.WORKLOAD["Q4"], weighted_cost_ms=5),
                  dict(query=normalized, weighted_cost_ms=80)])
-    source, targets = cycle.targets(None)
+    skipped = []
+    source, targets = cycle.targets(None, skipped)
     assert source == "pg_stat_statements"
-    assert targets[0] == ("Q5", cycle.WORKLOAD["Q5"], 80)
-    assert len(targets) == 2
+    assert len(targets) == 1 and targets[0][0] == "Q4"
+    assert skipped[0]["status"] == "skipped_unparameterized"
 
 
 def test_hypopg_options(monkeypatch):
@@ -47,14 +48,16 @@ def test_hypopg_options(monkeypatch):
 def test_cycle(monkeypatch, tmp_path, verify, budget, action):
     db = MagicMock()
     query = cycle.WORKLOAD["Q5"]
-    monkeypatch.setattr(cycle, "targets", lambda _: ("demo", [("Q5", query, None)]))
+    monkeypatch.setattr(cycle, "targets", lambda *_: ("demo", [("Q5", query, None)]))
     agent = BanditAgent(tmp_path / "policy.db")
     monkeypatch.setattr(cycle, "BanditAgent", lambda: agent)
     spec = list(simulator.index_options(query))[1]
-    monkeypatch.setattr(cycle, "simulate_options", lambda *_: [(spec, dict(
-        size_bytes=10, cost_drop=50, gain_pct=50))])
+    item = dict(index=spec.ddl(trial=True), size_bytes=10, cost_drop=50, query_gains=[50])
+    monkeypatch.setattr(cycle, "plan_budget", lambda *_: (
+        knapsack([item], budget), {spec.ddl(trial=True): spec}))
+    monkeypatch.setattr(cycle, "replay_pending", lambda *_: 0)
     plan = {"Node Type": "Seq Scan", "Plan Rows": 1, "Actual Rows": 1, "Total Cost": 100}
-    db.execute.return_value.fetchone.side_effect = [([{"Plan": plan}],), (20,)]
+    db.execute.return_value.fetchone.side_effect = [([{"Plan": plan}],)] * 2 + [(20,)]
     monkeypatch.setattr(cycle, "runtime", MagicMock(side_effect=[10, 5]))
     monkeypatch.setattr(cycle, "measure", MagicMock(return_value={
         "operations": {"INSERT": {"slowdown_pct": 10}}}))
@@ -79,6 +82,8 @@ def test_other_actions(monkeypatch, action):
     monkeypatch.setattr(cycle, "runtime", MagicMock(side_effect=[10, 8]))
     query = "SELECT id FROM orders WHERE EXTRACT(YEAR FROM created_at)=2020"
     db.execute.return_value.fetchone.return_value = (True,)
+    if action == "tune_config":
+        monkeypatch.setattr(cycle, "tune_config", lambda *a, **k: {"best_config": {"work_mem": "2MB"}})
     _, rewrite = cycle.inspect_query(cycle.parse_query(query))
     result = cycle.verify_action(db, action, query, rewrite, None, 0)
     assert result["latency_improvement"] == .2

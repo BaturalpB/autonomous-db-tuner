@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autonomous DB Tuner ile öğren"
+  short_description: "Proje kodunu, deneyleri ve teknik kararları birlikte incele"
+  default_prompt: "$tuner-learning ile bu aşamayı kod üzerinden açıkla ve sonuçlarını doğrula."

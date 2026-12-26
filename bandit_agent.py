@@ -1,4 +1,4 @@
-﻿"""v3.0 tabular contextual bandit. Each context has independent arm estimates."""
+﻿"""v3.5 tabular contextual bandit. Each context has independent arm estimates."""
 import math
 import random
 import sqlite3
@@ -28,12 +28,16 @@ class Inputs(BaseModel):
 
 
 class Context(Inputs):
+    source: Literal["demo", "pg_stat_statements"] | None = None
     query_type: Literal["select", "insert", "update", "delete", "mixed"] = "select"
     cost: float | None = Field(default=None, ge=0)
     template: str | None = None
     cardinality_error: bool = False
     rewrite_candidate: bool = False
     index_candidate: bool = True
+    index_type: Literal["none", "btree", "partial", "covering", "brin", "expression"] = "none"
+    column_count_bucket: Literal["0", "1", "2+"] = "0"
+    budget_ratio_bucket: Literal["low", "medium", "high"] = "low"
 
     @classmethod
     def from_query(cls, query, cost):
@@ -47,7 +51,12 @@ class Context(Inputs):
                   else "medium" if self.cost >= 100 else "low")
         if self.template:
             bucket += ":" + self.template
-        return f"{self.query_type}:{bucket}:{int(self.cardinality_error)}:{int(self.rewrite_candidate)}:{int(self.index_candidate)}"
+        prefix = self.source + ":" if self.source else ""
+        base = (f"{prefix}{self.query_type}:{bucket}:{int(self.cardinality_error)}:"
+                f"{int(self.rewrite_candidate)}:{int(self.index_candidate)}")
+        design = (self.index_type, self.column_count_bucket, self.budget_ratio_bucket)
+        # Legacy observations without design information keep their original arm.
+        return base if design == ("none", "0", "low") else base + ":" + ":".join(design)
 
     def available(self):
         # Domain priority breaks ties, including the first untried UCB arm.
@@ -76,15 +85,16 @@ class Feedback(Inputs):
     after_ms: float = Field(ge=0)
     storage_penalty: float = Field(default=0, ge=0, le=1)
     write_overhead_penalty: float = Field(default=0, ge=0, le=1)
+    workload_weight: float = Field(default=1.0, ge=0.5, le=2.0)
 
     def reward(self):
-        gain = 1 - self.after_ms / self.before_ms
+        gain = self.workload_weight * (1 - self.after_ms / self.before_ms)
         return max(-1.0, min(1.0, gain - self.storage_penalty - self.write_overhead_penalty))
 
 
 class BanditAgent:
-    def __init__(self, path=POLICY):
-        self.path = Path(path)
+    def __init__(self, path=None):
+        self.path = POLICY if path is None else Path(path)
 
     @contextmanager
     def store(self):
@@ -101,6 +111,8 @@ class BanditAgent:
             db.execute("""CREATE TABLE IF NOT EXISTS imported (
                 db_id TEXT NOT NULL, id INTEGER NOT NULL, created_at TEXT NOT NULL,
                 PRIMARY KEY(db_id, id, created_at))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS policy_events (
+                event_id TEXT PRIMARY KEY, source TEXT NOT NULL)""")
             yield db
 
     @staticmethod
@@ -113,8 +125,13 @@ class BanditAgent:
                    (observation.context.key(), observation.action, reward))
         return reward
 
-    def feedback(self, observation: Feedback):
+    def feedback(self, observation: Feedback, *, event_id=None):
         with self.store() as db:
+            if event_id is not None:
+                inserted = db.execute("""INSERT INTO policy_events VALUES (?, ?)
+                    ON CONFLICT(event_id) DO NOTHING""", (event_id, observation.context.source))
+                if not inserted.rowcount:
+                    return observation.reward()
             return self.update(db, observation)
 
     def state(self):

@@ -1,17 +1,12 @@
 ﻿from collections import defaultdict
 from dataclasses import dataclass
 
-from psycopg import sql
+from decimal import Decimal
+
+from safety import LowerKey, index_ddl
 
 import sqlglot
 from sqlglot import exp
-
-
-class LowerKey(str):
-    def __new__(cls, column):
-        key = super().__new__(cls, f"LOWER({column})")
-        key.column = column
-        return key
 
 
 def candidates(query):
@@ -61,14 +56,24 @@ def single_table(tree):
 class IndexSpec:
     table: str
     kind: str
-    suffix: str
+    columns: tuple
+    include: tuple = ()
+    where: tuple | None = None
 
-    def ddl(self, name=None, *, temporary=False):
-        target = ("pg_temp", "tuner_copy") if temporary else ("tuner_v03", self.table)
-        prefix = sql.SQL("CREATE INDEX")
-        if name:
-            prefix += sql.SQL(" ") + sql.Identifier(name)
-        return (prefix + sql.SQL(" ON ") + sql.Identifier(*target)).as_string() + " " + self.suffix
+    @property
+    def column_count(self):
+        return len(self.columns) + len(self.include)
+
+    def statements(self, *, schema="tuner_v03", temporary=False, **kwargs):
+        if temporary:
+            schema = "pg_temp"
+        return index_ddl("tuner_copy" if temporary else self.table, self.columns,
+                         schema, method="brin" if self.kind == "brin" else "btree",
+                         include=self.include, where=self.where, **kwargs)
+
+    def ddl(self, name=None, *, temporary=False, trial=False):
+        return self.statements(temporary=temporary, name=name,
+                               concurrent=not (temporary or trial))["create_sql"]
 
 
 def advanced_indexes(tree, *, structured=False):
@@ -76,14 +81,13 @@ def advanced_indexes(tree, *, structured=False):
     where = tree.args.get("where")
     if table is None or not where:
         return []
-    target = table.copy()
-    target.set("alias", None)
-    name = target.sql(dialect="postgres", comments=False)
+    if table.catalog or table.alias_column_names:
+        return []
     suggestions = []
 
     def column(node):
         if isinstance(node, exp.Column) and not node.is_star:
-            return node.this.sql(dialect="postgres", comments=False)
+            return node.name if node.this.quoted else node.name.lower()
 
     equal, ranges, filters = [], [], []
     for term in where.this.flatten() if isinstance(where.this, exp.And) else [where.this]:
@@ -93,7 +97,8 @@ def advanced_indexes(tree, *, structured=False):
         if isinstance(term, exp.EQ) and not isinstance(term.expression, exp.Column):
             equal.append(col)
             if isinstance(term.expression, (exp.Literal, exp.Boolean)):
-                filters.append((col, term.expression.sql(dialect="postgres", comments=False)))
+                literal = term.expression
+                filters.append((col, Decimal(literal.this) if literal.is_number else literal.this))
         elif isinstance(term, (exp.GT, exp.GTE, exp.LT, exp.LTE, exp.Between)):
             ranges.append(col)
     order = tree.args.get("order")
@@ -101,23 +106,25 @@ def advanced_indexes(tree, *, structured=False):
     keys = list(dict.fromkeys(k for k in equal + ranges + ordered if k))
     projected = [column(t.unalias()) for t in tree.expressions]
 
-    def suggest(kind, suffix, reason):
+    def suggest(spec, reason):
         if structured:
-            suggestions.append(IndexSpec(table.name, kind, suffix))
-            return
-        suggestions.append(dict(type=kind, sql=f"CREATE INDEX ON {name} {suffix};", reason=reason))
+            suggestions.append(spec)
+        else:
+            ddl = spec.statements(schema=table.db or "tuner_v03")
+            suggestions.append(dict(type=spec.kind, sql=ddl["create_sql"],
+                                    rollback_sql=ddl["rollback_sql"], reason=reason))
 
     for col, value in filters:
-        remaining = [k for k in keys if k != col] or [col]
-        suggest("partial", f"({', '.join(remaining)}) WHERE {col} = {value}",
+        remaining = tuple(k for k in keys if k != col) or (col,)
+        suggest(IndexSpec(table.name, "partial", remaining, where=(col, value)),
                 "If this fixed filter matches few rows, a partial index stores only that subset.")
-    extra = list(dict.fromkeys(c for c in projected if c not in keys))
+    extra = tuple(dict.fromkeys(c for c in projected if c not in keys))
     if keys and all(projected) and 0 < len(extra) <= 4 and all(
             column(c) in keys for c in where.find_all(exp.Column)):
-        suggest("covering", f"({', '.join(keys)}) INCLUDE ({', '.join(extra)})",
+        suggest(IndexSpec(table.name, "covering", tuple(keys), include=extra),
                 "Includes projected columns for an Index Only Scan when heap pages are all-visible.")
     for col in dict.fromkeys(ranges):
-        if col.strip('"').lower().endswith(("_at", "date", "time", "timestamp", "_id", "sequence", "id")):
-            suggest("brin", f"USING BRIN ({col})",
+        if col.lower().endswith(("_at", "date", "time", "timestamp", "_id", "sequence", "id")):
+            suggest(IndexSpec(table.name, "brin", (col,)),
                     "On large tables physically ordered by this column, BRIN skips unrelated page ranges with little storage.")
     return suggestions

@@ -7,6 +7,7 @@ from sqlglot.errors import SqlglotError
 from anomaly import detect_ml_anomalies
 from cardinality_analyzer import analyze_plan, read_session
 from complex_workload import WORKLOAD as COMPLEX
+from feedback_analyzer import is_index_measurement
 from history import recent_history
 from rewrite_advisor import advise
 from schema_seed import WORKLOAD
@@ -58,7 +59,7 @@ def root_cause(db, rows=None):
         if event["alerts"]:
             evidence = observations[label]
             causes = []
-            if after > before * 1.1:
+            if after > before * 1.1 and is_index_measurement(index):
                 causes.append("Test edilen indeksle daha yavaş bir plan seçilmiş olabilir.")
             if evidence["cardinality"]:
                 causes.append("Güncel satır tahmini sapması plan seçimini etkilemiş olabilir.")

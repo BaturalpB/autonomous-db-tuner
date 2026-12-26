@@ -5,6 +5,7 @@ import sqlite3
 
 import httpx
 import psycopg
+import query_assistant
 from sqlglot.errors import SqlglotError
 
 from bandit_agent import BanditAgent, Context, Recommendation
@@ -108,7 +109,13 @@ def gemini(key, topics, evidence):
     return "\n".join(part["text"] for part in parts if not part.get("thought")).strip()
 
 
-def ask(question: str):
+def ask(question: str, *, previous=None, dsn=None):
+    labels, intent = query_assistant.scope(question, previous)
+    if labels:
+        if dsn is None:
+            from tuner_cli import DSN
+            dsn = DSN
+        return query_assistant.answer(dsn, labels, intent)
     evidence = collect_evidence()
     normalized = question.lower().replace("\u0307", "")
     topics = [t for t, words in TOPICS.items() if any(w in normalized for w in words)]
