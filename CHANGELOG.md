@@ -1,5 +1,12 @@
 # Sürüm geçmişi
 
+## 4.0.9
+
+- 4.0.0–2 · Hazırlık denetimi, izleme havuzu, isimli bağlantı profilleri.
+- 4.0.3–5 · Katalog, yönlü yabancı anahtarlar, pg_stat_statements üzerinden birikimli iş yükü.
+- 4.0.6–8 · Sorgu parmak izi, şemadan türetilen indeks adayları, salt okunur izleme API ve CLI.
+- 4.0.9 · İki veritabanında havuzlu ve yeni bağlantılı ölçüm. [Kurulum ve doğrulama](MONITOR-v4.0.md).
+
 ## 3.9.7
 
 - 3.9.0–2 · Import denetimi, demo ve sorgu paketleri, bağlantı profilleri. Genel asistan kanıtları seçilen veritabanını izler.

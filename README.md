@@ -1,10 +1,12 @@
-# Autonomous DB Tuner · v3.9.7
+# Autonomous DB Tuner · v4.0.9
 
 **PostgreSQL 16 · HypoPG · pg_stat_statements · SQLGlot · FastAPI**
 
 [Türkçe](#türkçe) · [English](#english) · [Quick start / Hızlı başlangıç](#quick-start) · [Tests / Testler](#tests)
 
 ## Türkçe
+
+**4.0.9** · [Çoklu PostgreSQL izleme ve deneyler](MONITOR-v4.0.md). Gerçek hedeflerde ayrı `monitor_cli.py` ve `monitor_api:app` kullanın. Demo komutları laboratuvar içindir. Tam testler geçici rol oluşturma ve pg_read_all_stats verme yetkisi de gerektirir.
 
 **3.9.7** · [Mimari ve kararlar](ARCHITECTURE-v3.9.md) · [Bağımlılık grafiği](architecture-397.json) · [Değişiklikler](CHANGELOG.md)
 
@@ -68,6 +70,8 @@ Dönem raporunda ortalama kazanç kayıt yüzdelerinin aritmetik ortalamasıdır
 - **Son yerel v3.6 koşusu — 101 passed, 1 warning, 0 atlanan test.** Starlette, TestClient ile httpx kullanımı için uyarı verdi. PostgreSQL 16, HypoPG, pg_stat_statements ve dış HTTPS istekleri engellenmiş Chrome kullanıldı. Panelin çalışması için yerel API ve veritabanı gerekir.
 
 ## English
+
+**4.0.9** · [Multi-target monitoring (TR)](MONITOR-v4.0.md). Use `monitor_cli.py` and `monitor_api:app` for real targets. Keep demos in a lab. Full tests also require creating temporary roles and granting pg_read_all_stats.
 
 **3.9.7** · [Architecture notes (TR)](ARCHITECTURE-v3.9.md) · [Import graph](architecture-397.json). The HTTP application accepts eight concurrent non-static requests per process. Excess requests receive 503 and Retry-After. An exclusive analysis conflict returns 409. Cycle errors now use stable categories. Database profiles are available through Python.
 

@@ -12,6 +12,8 @@ Başlangıç kaydı [denetim raporu](AUDIT-v3.8.md). Aşağıdaki işler planlan
 | 3.8.6 | Hata sonrası sistem toparlanıyor mu? | Zaman aşımı, geri alma, çift geri bildirim ve bağlantı kesilmesi sınanır. Modül bazında bulgular ve çözüm kanıtları listelenir. Kritik açıklar kapatılır. |
 | 3.8.7 | Başka biri sonuçları tekrarlayabilir mi? | Temiz kurulumda tam test ve benchmark çalışır. Sürüm notları, bağımlılıklar ve Git değişiklikleri gözden geçirilir. Yayın ayrı karardır. |
 
+Sonraki sürümler — [v3.9 mimari ayrıştırma](ARCHITECTURE-v3.9.md) ve [v4.0 izleme kabul ölçütleri ve deneyleri](MONITOR-v4.0.md).
+
 ## İlk ders — öneri ile öğrenme
 
 [run_cycle](orchestrator.py) içinde agent.recommend çağrısından başlayıp verify kontrolünü izle.

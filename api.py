@@ -1,4 +1,4 @@
-"""Autonomous DB Tuner v3.9.7"""
+"""Autonomous DB Tuner v4.0.9"""
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
@@ -37,7 +37,7 @@ from write_overhead import write_overhead
 from db_settings import DSN, DatabaseSettings
 from analysis_service import analyze
 
-app = FastAPI(title="Autonomous DB Tuner", version="3.9.7")
+app = FastAPI(title="Autonomous DB Tuner", version="4.0.9")
 app.add_middleware(AdmissionLimit, limit=8)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")

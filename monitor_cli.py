@@ -1,0 +1,76 @@
+"""Run with python monitor_cli.py --profile NAME or --benchmark."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+from statistics import median
+from time import perf_counter
+
+import psycopg
+from diagnostics import BusyError
+from monitor import inspect_target
+from monitor_pool import MonitorPool, profiles
+
+
+def benchmark(targets, limit, repeats):
+    if len(targets) < 2 or not 2 <= repeats <= 50:
+        raise ValueError("Use at least two profiles and 2..50 rounds")
+    samples = {key: {"pooled": [], "fresh": []} for key in targets}
+    counts = {}
+
+    def run(name):
+        start = perf_counter()
+        current = pool if mode == "pooled" else MonitorPool(1)
+        try:
+            report = inspect_target(current, targets[name])
+        finally:
+            if current is not pool:
+                current.close()
+        return name, (perf_counter()-start)*1000, len(report["tables"]), len(report["workload"])
+
+    pool = MonitorPool(limit)
+    try:
+        with ThreadPoolExecutor(max_workers=limit) as executor:
+            for mode in ("pooled", "fresh"):
+                if mode == "fresh":
+                    pool.close()
+                for i in range(repeats):
+                    for name, elapsed, tables, queries in executor.map(
+                            run, reversed(targets) if i % 2 else targets):
+                        samples[name][mode].append(round(elapsed, 3))
+                        counts[name] = dict(tables=tables, queries=queries)
+    finally:
+        pool.close()
+    return dict(limit=limit, rounds=repeats, profiles={
+        name: dict(**counts[name], samples_ms=data,
+                   median_ms={k: median(v) for k, v in data.items()})
+        for name, data in samples.items()})
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--profile")
+    mode.add_argument("--benchmark", action="store_true")
+    parser.add_argument("--rounds", type=int, default=5)
+    args = parser.parse_args(argv)
+    try:
+        targets = profiles()
+        limit = int(os.environ.get("TUNER_POOL_SIZE", "3"))
+        if args.benchmark:
+            result = benchmark(targets, limit, args.rounds)
+        else:
+            if args.profile not in targets:
+                parser.error("Unknown profile")
+            pool = MonitorPool(limit)
+            try:
+                result = inspect_target(pool, targets[args.profile])
+            finally:
+                pool.close()
+    except (psycopg.Error, BusyError, ValueError):
+        parser.error("Check monitor configuration, inventory size and connectivity")
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()
