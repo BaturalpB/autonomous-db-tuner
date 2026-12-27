@@ -4,9 +4,9 @@ import json
 
 import psycopg
 
-from schema_seed import WORKLOAD
+from workloads.basic import WORKLOAD
 from simulator import simulate_combined, simulate_options, optimization_session
-from tuner_cli import DSN
+from db_settings import DSN, DatabaseSettings
 
 
 def knapsack(items, capacity):
@@ -62,5 +62,5 @@ def optimize_budget(db, budget_mb=5):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--budget-mb", type=float, default=5)
-    with psycopg.connect(DSN, autocommit=True, prepare_threshold=None, connect_timeout=5) as db:
+    with DatabaseSettings(DSN).connect() as db:
         print(json.dumps(optimize_budget(db, parser.parse_args().budget_mb), indent=2))

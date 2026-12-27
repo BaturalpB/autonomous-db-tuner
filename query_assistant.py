@@ -4,6 +4,7 @@ from statistics import median
 from uuid import uuid4
 
 import psycopg
+from db_settings import DatabaseSettings
 from sqlglot import exp
 
 from analyzer import IndexSpec
@@ -12,7 +13,7 @@ from cardinality_analyzer import read_session
 from feedback_analyzer import is_index_measurement
 from history import template_history
 from rewrite_advisor import parse_query
-from root_cause import QUERIES
+from workloads.catalog import QUERIES
 from simulator import explain, gain, index_options, optimization_session, simulate_options
 
 
@@ -226,7 +227,7 @@ def answer(dsn, labels, intent):
     if len(labels) > 2 or any(label not in QUERIES for label in labels):
         return dict(mode="local", answer="Q1–Q5 veya C1–C5 arasından bir ya da iki sorgu seçin.", evidence={})
     try:
-        with psycopg.connect(dsn, autocommit=True, prepare_threshold=None, connect_timeout=5) as db:
+        with DatabaseSettings.resolve(dsn).connect() as db:
             reports = [diagnose(db, label, intent) for label in labels]
     except psycopg.Error:
         return dict(mode="local", answer="PostgreSQL ölçümleri alınamadı. Bağlantıyı kontrol edin.", evidence={})

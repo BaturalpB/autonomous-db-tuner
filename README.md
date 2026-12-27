@@ -1,10 +1,14 @@
-# Autonomous DB Tuner · v3.8.7
+# Autonomous DB Tuner · v3.9.7
 
 **PostgreSQL 16 · HypoPG · pg_stat_statements · SQLGlot · FastAPI**
 
 [Türkçe](#türkçe) · [English](#english) · [Quick start / Hızlı başlangıç](#quick-start) · [Tests / Testler](#tests)
 
 ## Türkçe
+
+**3.9.7** · [Mimari ve kararlar](ARCHITECTURE-v3.9.md) · [Bağımlılık grafiği](architecture-397.json) · [Değişiklikler](CHANGELOG.md)
+
+Tek sunucu süreci için eşzamanlı dinamik HTTP istek sınırı 8. Sınır dolduğunda 503 ve Retry-After döner. Analiz kilidi çakışması 409 döndürür. Döngü hatalarında kod alanlarını kullanın. Bağlantı profilleri Python API üzerinden seçilir. Varsayılan profil için DATABASE_URL, TUNER_DSN, ardından yerel ayarlar kullanılır. Eski schema_seed importları korunur.
 
 **3.8.7** · [Teknik özet ve mimari](TECHNICAL-v3.8.md) · [Sürüm geçmişi](CHANGELOG.md) · [Deney günlüğü](ROADMAP-v3.8.md)
 
@@ -64,6 +68,8 @@ Dönem raporunda ortalama kazanç kayıt yüzdelerinin aritmetik ortalamasıdır
 - **Son yerel v3.6 koşusu — 101 passed, 1 warning, 0 atlanan test.** Starlette, TestClient ile httpx kullanımı için uyarı verdi. PostgreSQL 16, HypoPG, pg_stat_statements ve dış HTTPS istekleri engellenmiş Chrome kullanıldı. Panelin çalışması için yerel API ve veritabanı gerekir.
 
 ## English
+
+**3.9.7** · [Architecture notes (TR)](ARCHITECTURE-v3.9.md) · [Import graph](architecture-397.json). The HTTP application accepts eight concurrent non-static requests per process. Excess requests receive 503 and Retry-After. An exclusive analysis conflict returns 409. Cycle errors now use stable categories. Database profiles are available through Python.
 
 **3.8.7** · [Architecture and results (TR)](TECHNICAL-v3.8.md) · [Change history (TR)](CHANGELOG.md). The optional Windows x64 Python 3.11 lock file includes test tools. Use requirements.txt on other platforms. Train locally before running model-dependent experiments.
 

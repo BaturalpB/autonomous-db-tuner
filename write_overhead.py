@@ -3,7 +3,8 @@ from psycopg import sql
 
 from analyzer import candidates
 from safety import index_ddl
-from schema_seed import WORKLOAD, seed
+from demo.seed import seed
+from workloads.basic import WORKLOAD
 from simulator import gain, optimization_session, runtime
 
 

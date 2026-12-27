@@ -14,7 +14,8 @@ from dba_report import build_report
 from feedback_analyzer import feedback_summary
 from health_score import health_score
 from history import recent_history
-from root_cause import QUERIES, root_cause
+from root_cause import root_cause
+from workloads.catalog import QUERIES
 
 URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
 TOPICS = {
@@ -43,11 +44,11 @@ def recommendation(analysis):
         return None
 
 
-def collect_evidence():
-    from tuner_cli import DSN
+def collect_evidence(dsn=None):
+    from db_settings import DatabaseSettings
 
     try:
-        with psycopg.connect(DSN, autocommit=True, prepare_threshold=None, connect_timeout=5) as db:
+        with DatabaseSettings.resolve(dsn).connect() as db:
             with read_session(db):
                 rows = recent_history(db)
             analysis = root_cause(db, rows=rows)
@@ -112,16 +113,18 @@ def gemini(key, topics, evidence):
 def ask(question: str, *, previous=None, dsn=None):
     labels, intent = query_assistant.scope(question, previous)
     if labels:
-        if dsn is None:
-            from tuner_cli import DSN
-            dsn = DSN
         return query_assistant.answer(dsn, labels, intent)
-    evidence = collect_evidence()
+    evidence = collect_evidence(dsn)
     normalized = question.lower().replace("\u0307", "")
     topics = [t for t, words in TOPICS.items() if any(w in normalized for w in words)]
     if not topics:
         topics = list(TOPICS)
-    key = os.getenv("GEMINI_API_KEY", "").strip()
+    from db_settings import ENV_FILE
+    from dotenv import dotenv_values
+    key = os.getenv("GEMINI_API_KEY")
+    if key is None:
+        key = dotenv_values(ENV_FILE, interpolate=False).get("GEMINI_API_KEY")
+    key = (key or "").strip()
     if key and evidence:
         try:
             answer = gemini(key, topics, evidence)

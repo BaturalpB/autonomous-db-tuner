@@ -109,7 +109,7 @@ def test_sqlite_failure_and_idempotent_replay(db, tmp_path):
     report = run_cycle(db, budget_bytes=0, agent=agent)
     assert report["status"] == "failed" and not report["policy_updated"]
     assert report["verified_count"] == report["failed_count"] == 5
-    assert all("disk error" in r["error"] for r in report["results"])
+    assert all(r["error"] == "policy_store_error" for r in report["results"])
     assert len(history.pending_policy(db)) == 5
     with agent.store() as store:
         store.execute("DROP TRIGGER block")

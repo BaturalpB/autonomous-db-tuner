@@ -5,7 +5,7 @@ from statistics import mean
 
 from psycopg import sql
 
-from schema_seed import WORKLOAD
+from workloads.basic import WORKLOAD
 from simulator import optimization_session, runtime
 
 try:

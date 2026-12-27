@@ -1,57 +1,34 @@
-"""Autonomous DB Tuner v3.8.7"""
+"""Autonomous DB Tuner v3.9.7"""
 
 import argparse
+import sqlite3
 import json
 from index_auditor import audit_indexes
 from write_overhead import write_overhead
 
-import os
-from pathlib import Path
-from dotenv import load_dotenv
+from analysis_service import analyze
+from services import acquire_exclusive, run_cycle, recommendations
+from diagnostics import BusyError, failure
+from domain import AnalysisOptions
+from db_settings import DSN, DatabaseSettings
 import sys
 
 import psycopg
 from dba_report import dba_report, markdown
-from root_cause import QUERIES, root_cause
+from root_cause import root_cause
 import workload_collector
-from rewrite_advisor import advise, parse_query
+from rewrite_advisor import advise
 from sqlglot.errors import SqlglotError
 from concurrency_bench import benchmark
 
-from complex_workload import evaluate, run_complex
-from bandit_agent import BanditAgent, Context, Recommendation
-from cardinality_analyzer import read_session
-from simulator import explain
+from complex_workload import run_complex
 from history import ensure_history, history
 from anomaly import detect_ml_anomalies
-from functools import partial
-from schema_seed import WORKLOAD, run_workload, seed
-
-load_dotenv(Path(__file__).with_name(".env"), interpolate=False)
-DSN = os.getenv("DATABASE_URL") or os.getenv("TUNER_DSN") or psycopg.conninfo.make_conninfo(
-    user="tuner", host="127.0.0.1", port=5432, dbname="tunerdb",
-    password=os.getenv("POSTGRES_PASSWORD"),
-)
-
-
-def analyze(db, args, *, raw=False, predict=None):
-    db.execute("SET statement_timeout = '60s'")
-    db.execute("SET lock_timeout = '5s'")
-    db.execute("SELECT 1 FROM public.pg_stat_statements LIMIT 1")
-    db.execute("SELECT public.hypopg_reset()")
-    db.execute("SET search_path = tuner_v03, public")
-    if args.predict and predict is None:
-        from ml_predictor import load_predictor
-        predict = load_predictor()
-    if args.verify:
-        ensure_history(db)
-    seed(db, args.full)
-    run_workload(db)
-    return evaluate(db, WORKLOAD, args.verify, predict, raw)
+from workloads.basic import WORKLOAD
 
 
 def report(rows, predict=False):
-    print("Autonomous DB Tuner v3.8.7")
+    print("Autonomous DB Tuner v3.9.7")
     header = ["Sorgu", "Önerilen indeks", "HypoPG", "Önce ms", "Sonra ms", "Kazanç ms", "Gerçek %"]
     if predict:
         header.extend(['Tahmin önce ms', 'Tahmin sonra ms'])
@@ -61,7 +38,8 @@ def report(rows, predict=False):
                          for i, (value, width) in enumerate(zip(row, widths))))
 
 
-def main(argv=None):
+def main(argv=None, *, settings=None):
+    settings = settings or DatabaseSettings(DSN)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--orchestrate", action="store_true", help="Run one cycle; add --verify to learn")
     parser.add_argument("--budget-bytes", type=int, default=5 * 1024**2)
@@ -94,48 +72,26 @@ def main(argv=None):
         if not with_args.ask.strip() or len(with_args.ask) > 2000:
             parser.error("--ask: 1-2000 karakter girin")
         sys.stdout.reconfigure(encoding="utf-8")
-        print(json.dumps(ask(with_args.ask), ensure_ascii=False, indent=2))
+        print(json.dumps(ask(with_args.ask, dsn=settings), ensure_ascii=False, indent=2))
         sys.exit(0)
     if with_args.warm_start and not with_args.agent:
         parser.error("--warm-start requires --agent")
     if with_args.agent:
-        agent = BanditAgent()
-        queries = {"custom": with_args.query} if with_args.query is not None else QUERIES
         try:
-            result = {}
-            with psycopg.connect(DSN, autocommit=True, connect_timeout=5) as db, read_session(db):
-                plans = {**QUERIES, **queries} if with_args.warm_start else queries
-                costs = {}
-                for key, query in plans.items():
-                    if key == "custom":
-                        query = parse_query(query).sql(dialect="postgres")
-                    costs[key] = explain(db, query)["Total Cost"]
-                contexts = {key: Context.from_query(q, costs[key]) for key, q in queries.items()}
-                if with_args.warm_start:
-                    source = db.execute("""
-                        SELECT current_database(), oid, inet_server_addr()::text, inet_server_port()
-                        FROM pg_database WHERE datname = current_database()
-                    """).fetchone()
-                    result["imported"] = agent.warm_start(history(db), db_id=str(source), costs=costs)
-            result["recommendations"] = {
-                key: agent.recommend(Recommendation(context=ctx, strategy=with_args.strategy))
-                for key, ctx in contexts.items()
-            }
+            result = recommendations(settings, query=with_args.query, strategy=with_args.strategy,
+                                     warm_start=with_args.warm_start)
             print(json.dumps(result, indent=2))
-        except (ValueError, SqlglotError, psycopg.Error) as exc:
-            parser.error(str(exc))
+        except (ValueError, SqlglotError, psycopg.Error, sqlite3.Error) as exc:
+            parser.error(failure("cli_request", exc))
         sys.exit(0)
     if with_args.query is not None and not (with_args.rewrite or with_args.cardinality):
         parser.error("--query requires --rewrite or --cardinality")
     try:
-        with psycopg.connect(DSN, autocommit=True, prepare_threshold=None,
-                             connect_timeout=5) as connection:
+        with settings.connect() as connection:
             if with_args.orchestrate:
-                from orchestrator import run_cycle
                 if not 0 <= with_args.budget_bytes <= 2**40:
                     parser.error("Invalid --budget-bytes")
-                if not connection.execute("SELECT pg_try_advisory_lock(603006)").fetchone()[0]:
-                    sys.exit("Benchmark already running")
+                acquire_exclusive(connection)
                 print(json.dumps(run_cycle(connection, with_args.verify, with_args.budget_bytes), indent=2))
                 sys.exit(0)
             if with_args.collect:
@@ -154,23 +110,21 @@ def main(argv=None):
                                                   cardinality=with_args.cardinality)
                                       for key, q in queries.items()}, indent=2))
                 except (ValueError, SqlglotError, RecursionError) as exc:
-                    parser.error(str(exc))
+                    parser.error(failure("cli_request", exc))
                 sys.exit(0)
             run_analysis = with_args.verify or not (
                 with_args.concurrency or with_args.audit or with_args.write_overhead
                 or with_args.history or with_args.anomalies)
             if run_analysis or with_args.complex or with_args.concurrency or with_args.write_overhead:
-                if not connection.execute("SELECT pg_try_advisory_lock(603006)").fetchone()[0]:
-                    sys.exit("Benchmark already running")
+                acquire_exclusive(connection)
             if with_args.concurrency:
-                connect = partial(psycopg.connect, DSN, autocommit=True,
-                                  prepare_threshold=None, connect_timeout=5)
+                connect = settings.connect
                 try:
                     print(json.dumps(benchmark(connection, connect, with_args.workers,
                                                with_args.iterations, with_args.duration,
                                                with_args.full), indent=2))
                 except ValueError as exc:
-                    parser.error(str(exc))
+                    parser.error(failure("cli_request", exc))
             if with_args.audit:
                 print(json.dumps(audit_indexes(connection), indent=2))
             if with_args.write_overhead:
@@ -178,7 +132,7 @@ def main(argv=None):
             if with_args.complex:
                 report(run_complex(connection, with_args.full, with_args.predict), with_args.predict)
             elif run_analysis:
-                report(analyze(connection, with_args), with_args.predict)
+                report(analyze(connection, AnalysisOptions.from_args(with_args)), with_args.predict)
             if with_args.history or with_args.anomalies:
                 ensure_history(connection)
                 rows = history(connection)
@@ -190,8 +144,10 @@ def main(argv=None):
                 if with_args.anomalies:
                     for alert in detect_ml_anomalies(rows) or ["Anomali bulunamadı."]:
                         print(alert)
-    except psycopg.Error as error:
-        sys.exit(f"PostgreSQL: {error}")
+    except BusyError as error:
+        sys.exit(str(error))
+    except (sqlite3.Error, psycopg.Error) as error:
+        sys.exit(failure("cli_database", error))
 
 
 

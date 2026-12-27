@@ -1,4 +1,11 @@
-﻿# Sürüm geçmişi
+# Sürüm geçmişi
+
+## 3.9.7
+
+- 3.9.0–2 · Import denetimi, demo ve sorgu paketleri, bağlantı profilleri. Genel asistan kanıtları seçilen veritabanını izler.
+- 3.9.3–5 · Tipli analiz ve döngü girdileri, PostgreSQL olay deposu, politika sözleşmesi, ortak analiz, öneri ve kilit servisleri.
+- 3.9.6 · Ham hata metinleri yerine sabit kategoriler. Süreç başına sekiz dinamik HTTP isteği sınırı, 503 ve Retry-After. Statik dosyalar hariçtir.
+- 3.9.7 · [Mimari notlar](ARCHITECTURE-v3.9.md) ve yeni regresyon testleri. Eski CLI ve SQL kataloğu girişleri korunur. Ayrı bir veritabanı şeması geçişi gerekmez. Hata metinlerini ayrıştıran istemcileri güncelleyin.
 
 ## 3.8.7
 

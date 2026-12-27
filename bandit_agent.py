@@ -13,7 +13,7 @@ from analyzer import candidates
 from config_tuner import SPACE
 from feedback_analyzer import feedback_summary
 from rewrite_advisor import inspect_query, parse_query
-from root_cause import QUERIES
+from workloads.catalog import QUERIES
 
 LABELS = {sql: label for label, sql in QUERIES.items()}
 

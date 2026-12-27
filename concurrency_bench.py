@@ -10,8 +10,8 @@ from uuid import uuid4
 from psycopg import sql
 
 from analyzer import candidates
-from complex_workload import WORKLOAD
-from schema_seed import seed
+from workloads.complex import WORKLOAD
+from demo.seed import seed
 from simulator import index_target
 
 

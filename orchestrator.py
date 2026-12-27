@@ -12,10 +12,12 @@ from bandit_agent import BanditAgent, Context, Feedback, Recommendation
 from cardinality_analyzer import analyze_plan
 from budget_optimizer import plan_budget
 from config_tuner import tune_config
-from history import acknowledge_policy, ensure_history, pending_policy, record
+from repositories import EventRepository, PolicyRepository, PostgresEvents
+from domain import CycleOptions
+from diagnostics import failure
 from rewrite_advisor import equivalent_results, inspect_query, measurable, parse_query
-from root_cause import QUERIES
-from schema_seed import WORKLOAD
+from workloads.catalog import QUERIES
+from workloads.basic import WORKLOAD
 from simulator import explain, gain, optimization_session, runtime
 from write_overhead import measure
 
@@ -104,10 +106,9 @@ def validated_feedback(event):
     return feedback
 
 
-def apply_policy(db, agent, ident, event):
-    feedback = validated_feedback(event)
+def apply_policy(events, agent, ident, event, feedback):
     agent.feedback(feedback, event_id=event["event_id"])
-    acknowledge_policy(db, ident, event["event_id"])
+    events.acknowledge(ident, event["event_id"])
 
 
 class InvalidPolicyEvents(ValueError):
@@ -116,22 +117,20 @@ class InvalidPolicyEvents(ValueError):
         super().__init__(f"Invalid policy history IDs {ids}, replayed {count}")
 
 
-def replay_pending(db, agent):
+def replay_pending(db, agent: PolicyRepository, events=None):
     """A crash between SQLite commit and PostgreSQL ack is safe to retry."""
     count = 0
     invalid = []
-    for ident, event in pending_policy(db):
+    events = PostgresEvents(db) if events is None else events
+    for ident, event in events.pending():
         try:
-            validated_feedback(event)
+            feedback = validated_feedback(event)
         except ValueError:
             # Preserve malformed payloads for inspection without starving later batches.
-            from psycopg.types.json import Jsonb
-            db.execute("""UPDATE public.tuning_history
-                SET cycle_metrics = cycle_metrics || '{"policy_status":"invalid"}'::jsonb
-                WHERE id=%s AND cycle_metrics=%s""", (ident, Jsonb(event)))
+            events.quarantine(ident, event)
             invalid.append(ident)
             continue
-        apply_policy(db, agent, ident, event)
+        apply_policy(events, agent, ident, event, feedback)
         count += 1
     if invalid:
         raise InvalidPolicyEvents(invalid, count)
@@ -157,12 +156,13 @@ def design_features(spec, size_bytes, budget_bytes):
                 budget_ratio_bucket="high" if ratio >= .5 else "medium" if ratio >= .1 else "low")
 
 
-def run_cycle(db, verify=True, budget_bytes=5 * 1024**2, *, agent=None, config_trials=3):
-    if type(budget_bytes) is not int or not 0 <= budget_bytes <= 2**40:
-        raise ValueError("Invalid budget_bytes")
+def run_cycle(db, verify=True, budget_bytes=5 * 1024**2, *, agent: PolicyRepository | None = None,
+              config_trials=3, events: EventRepository | None = None):
+    CycleOptions(verify=verify, budget_bytes=budget_bytes, config_trials=config_trials)
+    events = PostgresEvents(db) if events is None else events
     skipped = []
     source, workload = targets(db, skipped)
-    agent = agent or BanditAgent()
+    agent = BanditAgent() if agent is None else agent
     remaining = budget_bytes
     results = []
     report = dict(source=source, verify=verify, budget_bytes=budget_bytes, skipped=skipped,
@@ -170,9 +170,9 @@ def run_cycle(db, verify=True, budget_bytes=5 * 1024**2, *, agent=None, config_t
     valid = []
     if verify:
         try:
-            report["replayed_count"] = replay_pending(db, agent)
+            report["replayed_count"] = replay_pending(db, agent, events)
         except FAILURES as exc:
-            report["replay_error"] = str(exc)
+            report["replay_error"] = failure("policy_replay", exc)
             if isinstance(exc, InvalidPolicyEvents):
                 report["replayed_count"] = exc.count
 
@@ -187,7 +187,7 @@ def run_cycle(db, verify=True, budget_bytes=5 * 1024**2, *, agent=None, config_t
                 plan = explain(db, query)
             valid.append((result, query, plan))
         except FAILURES as exc:
-            result["error"] = str(exc)
+            result["error"] = failure("cycle", exc)
 
     if valid:
         weights = ([r["weighted_cost_ms"] for r, _, _ in valid]
@@ -198,7 +198,7 @@ def run_cycle(db, verify=True, budget_bytes=5 * 1024**2, *, agent=None, config_t
             report["budget"] = budget
         except FAILURES as exc:
             for result, _, _ in valid:
-                result["error"] = str(exc)
+                result["error"] = failure("cycle", exc)
             valid = []
 
     used = set()
@@ -247,21 +247,19 @@ def run_cycle(db, verify=True, budget_bytes=5 * 1024**2, *, agent=None, config_t
                          reward=feedback.reward(), storage_bytes=metrics["storage_bytes"],
                          write_overhead=metrics["write_overhead"], budget_bytes=budget_bytes,
                          weighted_cost_ms=result["weighted_cost_ms"], source=source)
-            with db.transaction():
-                ensure_history(db)
-                ident = record(db, label, f"cycle:{action} {metrics['detail']}",
+            ident = events.append(label, f"cycle:{action} {metrics['detail']}",
                                (item["query_gains"][pos] if item else None, None, None,
                                 feedback.before_ms, feedback.after_ms,
-                                metrics["latency_improvement"] * 100), cycle=event)
+                                metrics["latency_improvement"] * 100), event)
             remaining -= metrics["storage_bytes"]
             if item:
                 used.add(item["index"])
             result.update(metrics, reward=feedback.reward(), verified=True, history_id=ident,
                           policy_status="pending")
-            apply_policy(db, agent, ident, event)
+            apply_policy(events, agent, ident, event, feedback)
             result.update(policy_updated=True, policy_status="applied")
         except FAILURES as exc:
-            result["error"] = str(exc)
+            result["error"] = failure("cycle", exc)
 
     failed = sum("error" in r for r in results)
     verified = sum(r["verified"] for r in results)

@@ -5,12 +5,10 @@ from pathlib import Path
 import psycopg
 
 from analyzer import candidates
-from schema_seed import WORKLOAD as BASIC, seed
-from complex_workload import WORKLOAD as COMPLEX
-
-WORKLOAD = {**BASIC, **COMPLEX}
+from demo.seed import seed
+from workloads.catalog import BASIC, COMPLEX, QUERIES as WORKLOAD
 from simulator import index_target
-from tuner_cli import DSN
+from db_settings import DSN, DatabaseSettings
 
 DATA = Path(__file__).resolve().parent / "data" / "query_metrics.csv"
 
@@ -76,7 +74,7 @@ def collect(db):
 
 
 if __name__ == "__main__":
-    with psycopg.connect(DSN, autocommit=True, prepare_threshold=None, connect_timeout=5) as db:
+    with DatabaseSettings(DSN).connect() as db:
         DATA.parent.mkdir(exist_ok=True)
         partial = DATA.with_suffix(".csv.part")
         with partial.open("w", newline="", encoding="utf-8") as stream:

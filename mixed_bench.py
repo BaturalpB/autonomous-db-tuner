@@ -14,7 +14,7 @@ import psycopg
 from dotenv import dotenv_values
 from psycopg import sql
 
-from schema_seed import seed
+from demo.seed import seed
 
 MIX = {"read_heavy": (90, 5, 4, 1), "balanced": (50, 20, 20, 10)}
 SQL = {

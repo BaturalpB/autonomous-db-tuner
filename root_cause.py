@@ -6,13 +6,10 @@ from sqlglot.errors import SqlglotError
 
 from anomaly import detect_ml_anomalies
 from cardinality_analyzer import analyze_plan, read_session
-from complex_workload import WORKLOAD as COMPLEX
 from feedback_analyzer import is_index_measurement
 from history import recent_history
 from rewrite_advisor import advise
-from schema_seed import WORKLOAD
-
-QUERIES = {**WORKLOAD, **COMPLEX}
+from workloads.catalog import BASIC as WORKLOAD, COMPLEX, QUERIES
 
 
 def now():

@@ -14,7 +14,8 @@ from psycopg import sql
 from bandit_agent import BanditAgent, Context, Feedback, Recommendation
 from config_tuner import TPE_BUDGET
 from orchestrator import verify_action
-from schema_seed import WORKLOAD, seed
+from demo.seed import seed
+from workloads.basic import WORKLOAD
 from simulator import explain, index_options, optimization_session
 
 BUDGET = 5 * 1024**2

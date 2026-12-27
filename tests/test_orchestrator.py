@@ -62,7 +62,7 @@ def test_cycle(monkeypatch, tmp_path, verify, budget, action):
     monkeypatch.setattr(cycle, "measure", MagicMock(return_value={
         "operations": {"INSERT": {"slowdown_pct": 10}}}))
     save = MagicMock()
-    monkeypatch.setattr(cycle, "record", save)
+    monkeypatch.setattr("history.record", save)
     report = cycle.run_cycle(db, verify, budget)
     row = report["results"][0]
     assert row["action"] == action

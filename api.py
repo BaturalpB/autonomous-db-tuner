@@ -1,9 +1,12 @@
-"""Autonomous DB Tuner v3.8.7"""
+"""Autonomous DB Tuner v3.9.7"""
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
-from types import SimpleNamespace
+from admission import AdmissionLimit
+from domain import AnalysisOptions
+from diagnostics import BusyError, failure
 
+import sqlite3
 import psycopg
 import workload_collector
 from rewrite_advisor import advise
@@ -15,13 +18,9 @@ from fastapi.templating import Jinja2Templates
 
 import dba_assistant
 import query_assistant
-from analyzer import candidates
 from bandit_agent import BanditAgent, Feedback, Recommendation
-from cardinality_analyzer import read_session
-from schema_seed import WORKLOAD
-from simulator import explain
 from typing import Literal
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from dba_report import dba_report, markdown
 from root_cause import root_cause
 from health_score import health_score
@@ -29,15 +28,17 @@ from plan_diff import plan_diff
 from feedback_analyzer import feedback_summary
 from anomaly import detect_ml_anomalies
 from budget_optimizer import optimize_budget
-from orchestrator import run_cycle
+from services import acquire_exclusive, run_cycle, example_plans as plan_example
 from config_tuner import tune_config
 from history import MAX_PAGE_SIZE, history, recent_history
 from ml_predictor import MODEL, load_predictor, read_model
 from index_auditor import audit_indexes
 from write_overhead import write_overhead
-from tuner_cli import DSN, analyze
+from db_settings import DSN, DatabaseSettings
+from analysis_service import analyze
 
-app = FastAPI(title="Autonomous DB Tuner", version="3.8.7")
+app = FastAPI(title="Autonomous DB Tuner", version="3.9.7")
+app.add_middleware(AdmissionLimit, limit=8)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 FIELDS = ("query_template", "suggested_index", "hypopg_gain_pct",
@@ -46,6 +47,12 @@ FIELDS = ("query_template", "suggested_index", "hypopg_gain_pct",
 
 
 agent = BanditAgent()
+
+
+@app.exception_handler(sqlite3.Error)
+@app.exception_handler(psycopg.Error)
+async def storage_error(request, exc):
+    return JSONResponse({"detail": failure("api_storage", exc)}, status_code=503)
 
 
 @app.post("/assistant/ask")
@@ -71,8 +78,8 @@ def agent_state():
     return agent.state()
 
 
-def connect():
-    return psycopg.connect(DSN, autocommit=True, prepare_threshold=None, connect_timeout=5)
+def connect(settings=None):
+    return (settings or DatabaseSettings(DSN)).connect()
 
 
 def database():
@@ -80,6 +87,7 @@ def database():
         with connect() as db:
             yield db
     except psycopg.Error as exc:
+        failure("api_database", exc)
         raise HTTPException(503, "PostgreSQL işlemi başarısız.") from exc
 
 
@@ -118,14 +126,7 @@ def database_score(db=Depends(database)):
 
 @app.get("/plan-diff/example")
 def example_plans(db=Depends(database)):
-    query = WORKLOAD["Q1"]
-    with read_session(db):
-        after = explain(db, query)
-        db.execute("SET LOCAL enable_indexscan = off")
-        db.execute("SET LOCAL enable_indexonlyscan = off")
-        db.execute("SET LOCAL enable_bitmapscan = off")
-        before = explain(db, query)
-    return dict(before=before, after=after, candidates=list(candidates(query)))
+    return plan_example(db)
 
 
 @app.post("/plan-diff")
@@ -164,8 +165,10 @@ def health():
 
 
 def exclusive_db(db=Depends(database)):
-    if not db.execute("SELECT pg_try_advisory_lock(603006)").fetchone()[0]:
-        raise HTTPException(409, "Analiz zaten çalışıyor.")
+    try:
+        acquire_exclusive(db)
+    except BusyError as exc:
+        raise HTTPException(409, "Benchmark already running") from exc
     return db
 
 
@@ -229,7 +232,7 @@ def rewrite_query(query: str = Body(..., embed=True, min_length=1, max_length=81
 @app.post("/analyze")
 def run_analysis(verify: bool = False, db=Depends(exclusive_db)):
     bundle = model()
-    args = SimpleNamespace(verify=verify, full=False, predict=bool(bundle))
+    args = AnalysisOptions(verify=verify, full=False, predict=bool(bundle))
     rows = analyze(db, args, raw=True, predict=load_predictor(bundle) if bundle else None)
     return [dict(zip(FIELDS, row, strict=True)) for row in rows]
 

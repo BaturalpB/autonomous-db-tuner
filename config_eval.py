@@ -10,7 +10,8 @@ import psycopg
 from psycopg import sql
 
 from config_tuner import optuna, tune_config
-from schema_seed import WORKLOAD, seed
+from demo.seed import seed
+from workloads.basic import WORKLOAD
 from simulator import optimization_session, runtime
 
 

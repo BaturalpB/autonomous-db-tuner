@@ -10,6 +10,7 @@ import ml_predictor
 import orchestrator
 import simulator
 import tuner_cli as cli
+import analysis_service
 
 
 @pytest.fixture
@@ -54,13 +55,13 @@ def test_busy(conn, flag, monkeypatch):
 
 def test_connection_error(conn):
     cli.psycopg.connect.side_effect = psycopg.OperationalError("offline")
-    with pytest.raises(SystemExit, match="PostgreSQL: offline"):
+    with pytest.raises(SystemExit, match="database_error"):
         cli.main([])
 
 
 def test_agent(conn, monkeypatch, capsys):
-    monkeypatch.setattr(cli, "explain", lambda *a: {"Total Cost": 12})
-    monkeypatch.setattr(cli, "history", lambda db: [])
+    monkeypatch.setattr("services.explain", lambda *a: {"Total Cost": 12})
+    monkeypatch.setattr("services.history", lambda db: [])
     with pytest.raises(SystemExit) as exc:
         cli.main(["--agent", "--warm-start", "--query", "SELECT id FROM orders WHERE id=1"])
     assert exc.value.code == 0
@@ -82,10 +83,10 @@ def test_reports(conn, monkeypatch, capsys):
 def test_analysis(conn, monkeypatch, capsys):
     model = lambda plan: 1
     monkeypatch.setattr(ml_predictor, "load_predictor", lambda: model)
-    for module in (cli, complex_workload):
+    for module in (analysis_service, complex_workload):
         for name in ("seed", "ensure_history"):
             monkeypatch.setattr(module, name, Mock())
-    monkeypatch.setattr(cli, "run_workload", Mock())
+    monkeypatch.setattr(analysis_service, "run_workload", Mock())
     simulate = Mock(return_value=["5%", "-", "-", "-", "-", "1", "1"])
     monkeypatch.setattr(complex_workload, "simulate", simulate)
     for flag, label in [("--verify", "Q1"), ("--complex", "C1")]:
