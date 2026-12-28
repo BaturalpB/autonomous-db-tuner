@@ -1,5 +1,27 @@
 # Sürüm geçmişi
 
+## 4.1.9
+
+- 4.1.3–5 · Şema bağlamı, CTE ve alt sorgu kapsamı, aralık ve sıralama analizi, sınırlı bileşik adaylar. SQLGlot sürümü kilit dosyasıyla eşlendi.
+- 4.1.6–7 · Yalıtılmış HypoPG deneyi, gerçek indeks boyutu, okuma ve yazma ölçümü. Bütçe seçiminde ortak maliyet yeniden hesaplanıyor.
+- 4.1.9 · [İki PostgreSQL sunucusunda yerel karşılaştırma](RELEASE-v4.1.md), etiketli SQL kontrolü, CI satır ve dal alt sınırları ve atlanan test kontrolü.
+
+- 4.1.2 iş paketi · Profil ve hedef kimliği altında son iki kayıt için rol ve sorgu bazında çağrı, süre ve hız farkları. Sayaç kopması, ilk 100 değişimi ve eski snapshot durumları ayrı raporlanır. Tablo değişikliği gerekmez.
+
+- 4.1.1 iş paketi · Ayrı PostgreSQL deposunda açık istekle analiz kaydı, hedef kimliği, yinelenen teslim koruması ve son 20 kayıt. CLI ve izleme API desteği.
+
+## 4.1.8
+
+- İzleme HTTP servisinde token başına izinli profil listesi ve yeniden başlatmada token değişimi. Eski tek token modu korunuyor. Karma yapılandırma reddedilir.
+- Bağlantıyı kapatma hatasında bile kapasite izni iade edilir. İki süreçli gerçek PostgreSQL kesinti testi eklendi.
+- Sürüm numarası öne alınan iş paketini izliyor. 4.1.1–7 henüz tamamlanmadı.
+
+## 4.1.0
+
+- Sütun takma adları katalog sırasına göre eşlenir. Aynı tablo örneğinin kendi sütunları arasındaki karşılaştırmalar ve olumsuz koşullar doğrudan indeks adayı üretmez.
+- SQL ifadesi sayısı ayrıştırıcıyla belirlenir. Metin içindeki noktalı virgül tek başına ret sebebi olmaktan çıktı.
+- İzleme API ve CLI çıktısına selection, coverage ve workload satırlarına status eklendi. [Ölçüm tanımları ve sınırlar](ROADMAP-v4.1.md).
+
 ## 4.0.9
 
 - 4.0.0–2 · Hazırlık denetimi, izleme havuzu, isimli bağlantı profilleri.

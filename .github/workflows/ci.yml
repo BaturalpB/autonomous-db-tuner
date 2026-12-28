@@ -31,7 +31,7 @@ jobs:
           done
           docker logs tuner-ci
           exit 1
-      - run: python -m coverage run -m pytest -q -rs
+      - run: python -m coverage run -m pytest -q -rs --junitxml=results.xml
         env:
           V34_TEST_DSN: ${{ env.DATABASE_URL }}
       - run: python -m coverage report
@@ -45,6 +45,11 @@ jobs:
           for kind, denominator in (("lines", "num_statements"), ("branches", "num_branches")):
               hit, total = totals["covered_" + kind], totals[denominator]
               print(f"{kind}: {hit}/{total} ({hit / total:.2%})")
+              if not total or hit / total < {"lines": .90, "branches": .85}[kind]:
+                  raise SystemExit(f"Insufficient {kind} coverage")
+          import xml.etree.ElementTree as ET
+          if ET.parse("results.xml").find(".//skipped") is not None:
+              raise SystemExit("Skipped tests")
           PY
       - if: always()
         run: docker stop tuner-ci || true

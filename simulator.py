@@ -127,20 +127,23 @@ def simulate_combined(db, queries, selected_indexes):
     selected = {item["index"]: item for item in selected_indexes}
 
     def cost():
-        return sum(explain(db, query)["Total Cost"] for query in queries)
+        return [explain(db, query)["Total Cost"] for query in queries]
 
     with optimization_session(db):
         db.execute("SELECT public.hypopg_reset()")
         try:
-            baseline = cost()
+            base_costs = cost()
+            baseline = sum(base_costs)
             # HypoPG state is session-local, independent of savepoint rollback.
             with db.transaction():
                 for ddl in selected:
                     db.execute("SELECT * FROM public.hypopg_create_index(%s)", (ddl,))
-                final = cost()
+                end_costs = cost()
+                final = sum(end_costs)
         finally:
             if not db.closed:
                 db.execute("SELECT public.hypopg_reset()")
-    return dict(baseline_cost=baseline, final_cost=final,
+    return dict(joint_gains=[gain(x, y) for x, y in zip(base_costs, end_costs, strict=True)],
+                baseline_cost=baseline, final_cost=final,
                 naive_sum_cost_drop=round(sum(i["cost_drop"] for i in selected.values()), 4),
                 combined_cost_drop=round(baseline-final, 4))

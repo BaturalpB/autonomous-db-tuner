@@ -1,0 +1,191 @@
+{
+  "counts": {
+    "total": {
+      "tp": 9,
+      "fp": 3,
+      "fn": 19,
+      "count": 22
+    },
+    "eq": {
+      "tp": 1,
+      "fp": 2,
+      "fn": 1,
+      "count": 4
+    },
+    "alias": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 2,
+      "count": 2
+    },
+    "join": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 2,
+      "count": 2
+    },
+    "scope": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "count": 4
+    },
+    "range": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "count": 3
+    },
+    "or": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "count": 2
+    },
+    "composite": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 5,
+      "count": 2
+    },
+    "order": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "count": 2
+    },
+    "group": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "count": 1
+    }
+  },
+  "mismatches": [
+    {
+      "case": 1,
+      "missing": [],
+      "extra": [
+        "a"
+      ]
+    },
+    {
+      "case": 2,
+      "missing": [],
+      "extra": [
+        "a"
+      ]
+    },
+    {
+      "case": 3,
+      "missing": [
+        "b"
+      ],
+      "extra": [
+        "a"
+      ]
+    },
+    {
+      "case": 4,
+      "missing": [
+        "a"
+      ],
+      "extra": []
+    },
+    {
+      "case": 6,
+      "missing": [
+        "a",
+        "ab"
+      ],
+      "extra": []
+    },
+    {
+      "case": 7,
+      "missing": [
+        "a"
+      ],
+      "extra": []
+    },
+    {
+      "case": 8,
+      "missing": [
+        "b"
+      ],
+      "extra": []
+    },
+    {
+      "case": 10,
+      "missing": [
+        "a"
+      ],
+      "extra": []
+    },
+    {
+      "case": 11,
+      "missing": [
+        "b"
+      ],
+      "extra": []
+    },
+    {
+      "case": 12,
+      "missing": [
+        "c"
+      ],
+      "extra": []
+    },
+    {
+      "case": 13,
+      "missing": [
+        "a"
+      ],
+      "extra": []
+    },
+    {
+      "case": 15,
+      "missing": [
+        "ab",
+        "b"
+      ],
+      "extra": []
+    },
+    {
+      "case": 16,
+      "missing": [
+        "ab",
+        "abc",
+        "c"
+      ],
+      "extra": []
+    },
+    {
+      "case": 17,
+      "missing": [
+        "ab"
+      ],
+      "extra": []
+    },
+    {
+      "case": 18,
+      "missing": [
+        "ab"
+      ],
+      "extra": []
+    },
+    {
+      "case": 20,
+      "missing": [
+        "c"
+      ],
+      "extra": []
+    },
+    {
+      "case": 21,
+      "missing": [
+        "u.d"
+      ],
+      "extra": []
+    }
+  ]
+}

@@ -1,10 +1,22 @@
-# Autonomous DB Tuner · v4.0.9
+# Autonomous DB Tuner · v4.1.9
 
 **PostgreSQL 16 · HypoPG · pg_stat_statements · SQLGlot · FastAPI**
 
 [Türkçe](#türkçe) · [English](#english) · [Quick start / Hızlı başlangıç](#quick-start) · [Tests / Testler](#tests)
 
 ## Türkçe
+
+**Yerel performans denetimi** · [Sürüm geçmişi, P95 ölçümleri ve bağlantı ayarları](AUDIT-v4.1.md). Bu değişiklik aşağıdaki v4.1.9 sürüm ölçümlerinden sonra uygulandı.
+
+**4.1.9** · [Yerel sürüm raporu ve tekrar komutları](RELEASE-v4.1.md). İzleme servisi kayıtlı SQL'i çalıştırmaz. Bileşik adayların fiziksel deneyi için yalnızca gözden geçirilmiş örnekleri ayrı ve tek kullanımlık bir PostgreSQL kopyasında `index_lab.py` ile çalıştırın.
+
+**4.1.2 iş paketi** · [Dönemsel sorgu sayaçları](ROADMAP-v4.1.md#delta). İki yeni analiz kaydından sonra `python monitor_cli.py --profile sales --delta` veya `GET /profiles/sales/delta` ile son aralığı inceleyin. Karşılaştırılamayan sayaçlar sıfır kabul edilmez.
+
+**4.1.1 iş paketi** · [Merkezi PostgreSQL geçmişi ve kurulum](ROADMAP-v4.1.md#metadata). İsteğe bağlıdır. Normal GET raporları kayıt oluşturmaz. Kayıt için ayrı metadata veritabanı, TUNER_METADATA_DSN ve hedef kimliği okuma yetkisi gerekir.
+
+**4.1.8** · [Profil erişimi ve bağlantı kesintisi testleri](ROADMAP-v4.1.md). Monitor HTTP servisinde profil ayrımı için `TUNER_MONITOR_ACCESS` kullanın. Eski tek token modu tüm profillere erişir. İki modu birlikte kullanmayın.
+
+**4.1.0** · [Danışman doğruluğu ve analiz kapsamı](ROADMAP-v4.1.md). İzleme raporundaki `selection` örneklem sınırını, `coverage` seçilen kayıtların ne kadarının çözümlendiğini gösterir.
 
 **4.0.9** · [Çoklu PostgreSQL izleme ve deneyler](MONITOR-v4.0.md). Gerçek hedeflerde ayrı `monitor_cli.py` ve `monitor_api:app` kullanın. Demo komutları laboratuvar içindir. Tam testler geçici rol oluşturma ve pg_read_all_stats verme yetkisi de gerektirir.
 
@@ -70,6 +82,14 @@ Dönem raporunda ortalama kazanç kayıt yüzdelerinin aritmetik ortalamasıdır
 - **Son yerel v3.6 koşusu — 101 passed, 1 warning, 0 atlanan test.** Starlette, TestClient ile httpx kullanımı için uyarı verdi. PostgreSQL 16, HypoPG, pg_stat_statements ve dış HTTPS istekleri engellenmiş Chrome kullanıldı. Panelin çalışması için yerel API ve veritabanı gerekir.
 
 ## English
+
+**Work package 4.1.2** · [Workload deltas (TR)](ROADMAP-v4.1.md#delta). After two captures use `--profile sales --delta` or `GET /profiles/sales/delta`. Only comparable counters contribute to observed totals.
+
+**Work package 4.1.1** · [Optional central PostgreSQL history (TR)](ROADMAP-v4.1.md#metadata). Initialize metadata.sql on a separate database, configure TUNER_METADATA_DSN and allow the monitoring role to read the target cluster identifier. Use --profile NAME --capture or --history.
+
+**4.1.8** · [Per-profile access and connection recovery (TR)](ROADMAP-v4.1.md). Use `TUNER_MONITOR_ACCESS` on the monitoring HTTP service for scoped access. The legacy single token grants access to all profiles. Configure only one mode.
+
+**4.1.0** · [Advisor correctness and coverage (TR)](ROADMAP-v4.1.md). Monitor reports now distinguish SQL sampling limits from predicate resolution and execution-time coverage within the sample.
 
 **4.0.9** · [Multi-target monitoring (TR)](MONITOR-v4.0.md). Use `monitor_cli.py` and `monitor_api:app` for real targets. Keep demos in a lab. Full tests also require creating temporary roles and granting pg_read_all_stats.
 

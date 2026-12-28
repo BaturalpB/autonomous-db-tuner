@@ -36,10 +36,12 @@ FROM pg_constraint WHERE contype='f' AND conrelid=ANY(%s::oid[]) ORDER BY oid
 """
 
 STATEMENTS = r"""
-SELECT queryid,query,calls,total_exec_time FROM {}.pg_stat_statements
+SELECT queryid,query,calls,total_exec_time,
+       count(*) OVER (), sum(total_exec_time) OVER (), userid
+FROM {}.pg_stat_statements
 WHERE dbid=(SELECT oid FROM pg_database WHERE datname=current_database())
 AND toplevel AND calls>0 AND queryid IS NOT NULL AND length(query)<=4096
-AND query ~* '^\s*select\M' AND userid<>(SELECT oid FROM pg_roles WHERE rolname=current_user)
+AND query ~* '^\s*(select|with)\M' AND userid<>(SELECT oid FROM pg_roles WHERE rolname=current_user)
 ORDER BY total_exec_time DESC,queryid,userid LIMIT 100
 """
 
@@ -66,38 +68,83 @@ def inventory(db):
     return tables, edges
 
 
-def sample(db):
+def counter_epoch(db, namespace):
+    try:
+        with db.transaction():
+            return db.execute(sql.SQL("""
+                SELECT extract(epoch FROM pg_postmaster_start_time())::text,
+                       extract(epoch FROM stats_reset)::text, dealloc,
+                       (SELECT oid FROM pg_roles WHERE rolname=current_user)
+                FROM {}.pg_stat_statements_info
+            """).format(namespace)).fetchone()
+    except (errors.UndefinedTable, errors.InsufficientPrivilege, errors.UndefinedColumn):
+        return None
+
+
+def sample(db, counters=None):
     ext = db.execute("""
         SELECT n.nspname FROM pg_extension e JOIN pg_namespace n ON n.oid=e.extnamespace
         WHERE e.extname='pg_stat_statements'
     """).fetchone()
     if not ext:
-        return "not_installed", []
+        return "not_installed", [], None
     try:
         with db.transaction():
-            rows = db.execute(sql.SQL(STATEMENTS).format(sql.Identifier(ext[0]))).fetchall()
+            namespace = sql.Identifier(ext[0])
+            if counters is not None:
+                start = counter_epoch(db, namespace)
+            rows = db.execute(sql.SQL(STATEMENTS).format(namespace)).fetchall()
+            if counters is not None:
+                end = counter_epoch(db, namespace)
+                if not start or not end or start[1] is None:
+                    counters.update(status="epoch_unavailable")
+                elif start != end:
+                    counters.update(status="unstable_sample")
+                else:
+                    counters.update(status="available", restart=start[0], reset=start[1],
+                                    dealloc=start[2], observer=start[3], rows=[
+                        dict(queryid=str(r[0]), userid=r[6], calls=r[2], total_ms=r[3])
+                        for r in rows])
     except (errors.InsufficientPrivilege, errors.ObjectNotInPrerequisiteState,
             errors.UndefinedTable, errors.UndefinedColumn):
-        return "unavailable", []
-    return "available", rows
+        return "unavailable", [], None
+    eligible, eligible_ms = rows[0][4:6] if rows else (0, 0.0)
+    selection = dict(eligible=eligible, eligible_ms=eligible_ms, limit=100,
+                     excluded_by_limit=eligible - len(rows))
+    return "available", [row[:4] for row in rows], selection
 
 
 def inspect_target(pool, settings):
     with pool.session(settings) as db:
-        version, readonly, privileged, stats, create = db.execute("""
-            SELECT current_setting('server_version_num')::int,
-                   current_setting('transaction_read_only')::boolean,
-                   rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls,
-                   pg_has_role('pg_read_all_stats','USAGE'),
-                   has_database_privilege(current_database(),'CREATE')
-                   OR EXISTS(SELECT FROM pg_namespace WHERE nspname !~ '^pg_'
-                             AND has_schema_privilege(oid,'CREATE'))
-            FROM pg_roles WHERE rolname=current_user
-        """).fetchone()
-        if not readonly:
-            raise RuntimeError("Read-only transaction required")
-        tables, edges = inventory(db)
-        status, rows = sample(db)
+        sample_data = read_target(db)
+    return render_report(*sample_data, search_path=settings.search_path)
+
+
+def read_target(db, counters=None):
+    version, readonly, privileged, stats, create = db.execute("""
+        SELECT current_setting('server_version_num')::int,
+               current_setting('transaction_read_only')::boolean,
+               rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls,
+               pg_has_role('pg_read_all_stats','USAGE'),
+               has_database_privilege(current_database(),'CREATE')
+               OR EXISTS(SELECT FROM pg_namespace WHERE nspname !~ '^pg_'
+                         AND has_schema_privilege(oid,'CREATE'))
+        FROM pg_roles WHERE rolname=current_user
+    """).fetchone()
+    if not readonly:
+        raise RuntimeError("Read-only transaction required")
+    tables, edges = inventory(db)
+    status, rows, selection = sample(db, counters)
+    if counters is not None:
+        if status != "available":
+            counters.update(status=status)
+        elif not stats:
+            counters.clear()
+            counters.update(status="limited_statistics")
+    return version, readonly, privileged, stats, create, tables, edges, status, rows, selection
+
+
+def render_report(version, readonly, privileged, stats, create, tables, edges, status, rows, selection, *, search_path=()):
     warnings = []
     if privileged or create or any(t["writable"] for t in tables.values()):
         warnings.append("excess_privileges")
@@ -106,5 +153,5 @@ def inspect_target(pool, settings):
     if status != "available":
         warnings.append(status)
     return dict(server_version=version, read_only=readonly, warnings=warnings,
-                statistics=status, tables=list(tables.values()), relationships=edges,
-                **advise(tables, edges, rows))
+                statistics=status, selection=selection, tables=list(tables.values()), relationships=edges,
+                **advise(tables, edges, rows, search_path=search_path))

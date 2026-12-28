@@ -23,13 +23,20 @@ def profiles(env=None):
         names = json.loads(env["TUNER_PROFILES"], object_pairs_hook=unique)
         if type(names) is not dict or not 1 <= len(names) <= 64:
             raise ValueError
+        paths = json.loads(env.get("TUNER_SOURCE_PATHS", "{}"), object_pairs_hook=unique)
+        if not isinstance(paths, dict) or paths.keys() - names.keys():
+            raise ValueError
         result = {}
         for name, key in names.items():
             if not re.fullmatch(r"[a-z][a-z0-9_-]{0,39}", name):
                 raise ValueError
             if not re.fullmatch(r"TUNER_TARGET_[A-Z0-9_]+", key):
                 raise ValueError
-            result[name] = DatabaseSettings(env[key])
+            path = paths.get(name, [])
+            if not isinstance(path, list) or any(
+                    not isinstance(x, str) or not x or x in ("$user", "pg_temp") for x in path):
+                raise ValueError
+            result[name] = DatabaseSettings(env[key], search_path=tuple(path))
         return result
     except (KeyError, TypeError, ValueError):
         raise ValueError("Invalid monitor profiles") from None
@@ -78,22 +85,27 @@ class MonitorPool:
             if db is None:
                 db = target.connect()
             with db.transaction():
-                db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-                db.execute("SET LOCAL search_path = pg_catalog")
-                db.execute("SET LOCAL statement_timeout = '4s'")
-                db.execute("SET LOCAL lock_timeout = '500ms'")
+                # One round trip for fixed settings. No user or profile SQL here.
+                db.execute("""
+                    SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
+                    SET LOCAL search_path = pg_catalog;
+                    SET LOCAL statement_timeout = '4s';
+                    SET LOCAL lock_timeout = '500ms'
+                """)
                 yield db
             db.execute("DISCARD ALL")
             reusable = True
         finally:
-            with self.lock:
-                self.active -= 1
-                if db is not None:
-                    if reusable and not self.closed:
-                        self.idle.append((target, db))
-                    else:
-                        db.close()
-            self.slots.release()
+            try:
+                with self.lock:
+                    self.active -= 1
+                    if db is not None:
+                        if reusable and not self.closed:
+                            self.idle.append((target, db))
+                        else:
+                            db.close()
+            finally:
+                self.slots.release()
 
     def close(self):
         with self.lock:

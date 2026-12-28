@@ -5,6 +5,7 @@ import json
 import psycopg
 
 from workloads.basic import WORKLOAD
+from portfolio import choose
 from simulator import simulate_combined, simulate_options, optimization_session
 from db_settings import DSN, DatabaseSettings
 
@@ -45,7 +46,15 @@ def plan_budget(db, queries, capacity, weights=None):
             items.sort(key=lambda i: i["weighted_gain"], reverse=True)
         else:
             items.sort(key=lambda i: i["cost_drop"], reverse=True)
-        solution = knapsack(items, capacity)
+        def joint_score(group):
+            if len(group) == 1:
+                return group[0].get("weighted_gain", group[0]["cost_drop"])
+            result = simulate_combined(db, queries, group)
+            if weights is None:
+                return result["combined_cost_drop"]
+            return sum(w * pct / 100 for w, pct in zip(weights, result["joint_gains"], strict=True))
+
+        solution = choose(items, capacity, joint_score, max_evaluations=48)
         combined = simulate_combined(db, queries, solution["selected"])
     specs = {item["index"]: spec for spec, item in options}
     return dict(candidates=items, **solution, **combined,

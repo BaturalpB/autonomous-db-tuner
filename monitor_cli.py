@@ -1,5 +1,7 @@
 """Run with python monitor_cli.py --profile NAME or --benchmark."""
 import argparse
+from uuid import UUID
+from monitor_history import capture, delta, history, HistoryUnavailable
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
@@ -53,7 +55,14 @@ def main(argv=None):
     mode.add_argument("--profile")
     mode.add_argument("--benchmark", action="store_true")
     parser.add_argument("--rounds", type=int, default=5)
+    operation = parser.add_mutually_exclusive_group()
+    operation.add_argument("--capture", action="store_true")
+    operation.add_argument("--history", action="store_true")
+    operation.add_argument("--delta", action="store_true")
+    parser.add_argument("--run-id", type=UUID)
     args = parser.parse_args(argv)
+    if (args.run_id and not args.capture) or (args.benchmark and (args.capture or args.history or args.delta)):
+        parser.error("History operations require --profile and --run-id requires --capture")
     try:
         targets = profiles()
         limit = int(os.environ.get("TUNER_POOL_SIZE", "3"))
@@ -64,10 +73,17 @@ def main(argv=None):
                 parser.error("Unknown profile")
             pool = MonitorPool(limit)
             try:
-                result = inspect_target(pool, targets[args.profile])
+                if args.capture:
+                    result = capture(pool, targets[args.profile], args.profile, args.run_id)
+                elif args.delta:
+                    result = delta(pool, targets[args.profile], args.profile)
+                elif args.history:
+                    result = history(pool, targets[args.profile], args.profile)
+                else:
+                    result = inspect_target(pool, targets[args.profile])
             finally:
                 pool.close()
-    except (psycopg.Error, BusyError, ValueError):
+    except (psycopg.Error, BusyError, ValueError, HistoryUnavailable):
         parser.error("Check monitor configuration, inventory size and connectivity")
     print(json.dumps(result, indent=2))
 

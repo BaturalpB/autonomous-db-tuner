@@ -13,6 +13,7 @@ ENV_FILE = Path(__file__).with_name(".env")
 class DatabaseSettings:
     dsn: str = field(repr=False)
     timeout: int = 5
+    search_path: tuple[str, ...] = ()
 
     def __post_init__(self):
         if type(self.timeout) is not int or not 1 <= self.timeout <= 300:

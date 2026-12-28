@@ -1,6 +1,6 @@
 """Offline analysis only. No statement collected from a target is executed."""
 from hashlib import sha256
-from collections import defaultdict
+from collections import Counter, defaultdict
 import re
 
 import sqlglot
@@ -8,15 +8,21 @@ from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
 
-def name(identifier):
-    return identifier.name if identifier.args.get("quoted") else identifier.name.lower()
+from query_scope import analyze, name
+
+
+MAX_CANDIDATES = 64
 
 
 def parse_select(text):
-    if not re.match(r"(?i)^\s*select\b", text) or ";" in text:
+    if not re.match(r"(?i)^\s*(select|with)\b", text):
         return None
-    query = sqlglot.parse_one(text, read="postgres")
-    if not isinstance(query, exp.Select) or query.args.get("into"):
+    statements = sqlglot.parse(text, read="postgres")
+    if len(statements) != 1:
+        return None
+    query = statements[0]
+    if not isinstance(query, exp.Select) or any(
+            isinstance(n, (exp.DML, exp.DDL, exp.Into, exp.Lock)) for n in query.walk()):
         return None
     return query
 
@@ -32,46 +38,11 @@ def fingerprint(query):
     return sha256(sql.encode()).hexdigest()
 
 
-def predicates(query, tables):
-    if len(list(query.find_all(exp.Select))) != 1 or query.find(exp.Subquery):
-        return set()
-    aliases = {}
-    for ref in query.find_all(exp.Table):
-        if ref.catalog or not ref.db or not isinstance(ref.this, exp.Identifier):
-            return set()
-        key = (name(ref.args["db"]), name(ref.this))
-        alias = name(ref.args["alias"].this) if ref.alias else key[1]
-        if key not in tables or alias in aliases:
-            return set()
-        aliases[alias] = key
-    result = set()
-    clauses = [j.args.get("on") for j in query.find_all(exp.Join)]
-    if query.args.get("where"):
-        clauses.append(query.args["where"].this)
-    for clause in filter(None, clauses):
-        for eq in clause.find_all(exp.EQ):
-            if eq.find_ancestor(exp.Or, exp.Not):
-                continue
-            for col, other in ((eq.left, eq.right), (eq.right, eq.left)):
-                if not isinstance(col, exp.Column) or not isinstance(
-                        other, (exp.Column, exp.Literal, exp.Parameter, exp.Placeholder)):
-                    continue
-                if col.table:
-                    key = aliases.get(name(col.args["table"]))
-                elif len(aliases) == 1:
-                    key = next(iter(aliases.values()))
-                else:
-                    continue
-                column = name(col.this)
-                if key and column in tables[key]["columns"]:
-                    result.add((*key, column))
-    return result
-
-
-def advise(tables, edges, rows):
+def advise(tables, edges, rows, *, search_path=()):
     candidates = {}
     workload = defaultdict(lambda: dict(calls=0, total_ms=0.0))
-    skipped = 0
+    reasons = Counter()
+    total_ms = resolved_ms = 0.0
 
     def candidate(key, cols):
         if any(idx[:len(cols)] == cols for idx in tables[key]["indexes"]):
@@ -84,25 +55,42 @@ def advise(tables, edges, rows):
         if item:
             item["foreign_key"] = True
     for queryid, text, calls, ms in rows:
+        total_ms += ms
         try:
             query = parse_select(text)
             if query is None:
-                skipped += 1
+                reasons["rejected"] += 1
                 continue
             digest = fingerprint(query)
-            matches = predicates(query, tables)
+            matches, reason = analyze(query, tables, search_path)
         except (SqlglotError, RecursionError, ValueError, TypeError, AttributeError, IndexError):
-            skipped += 1
+            reasons["parse_error"] += 1
             continue
         entry = workload[str(queryid), digest]
         entry["calls"] += calls
         entry["total_ms"] += ms
-        for schema, table, col in matches:
-            item = candidate((schema, table), [col])
+        suggested = False
+        for schema, table, cols in matches:
+            item = candidate((schema, table), list(cols))
             if item:
+                suggested = True
                 item["observed_ms"] += ms
+        if not reason:
+            resolved_ms += ms
+            reason = "suggested" if suggested else "indexed"
+        reasons[reason] += 1
+        entry["status"] = reason if entry.get("status", reason) == reason else "mixed"
+    sampled = sum(reasons.values())
+    resolved = reasons["indexed"] + reasons["suggested"]
+    skipped = reasons["rejected"] + reasons["parse_error"]
+    coverage = dict(sampled=sampled, resolved=resolved, reasons=dict(reasons),
+                    sampled_ms=total_ms, resolved_ms=resolved_ms,
+                    query_pct=100 * resolved / sampled if sampled else None,
+                    workload_pct=100 * resolved_ms / total_ms if total_ms else None)
     queries = [dict(queryid=qid, fingerprint=fp, **stats)
                for (qid, fp), stats in workload.items()]
-    return dict(workload=sorted(queries, key=lambda x: -x["total_ms"]), skipped=skipped,
-                suggestions=sorted(candidates.values(), key=lambda x: (
-                    -x["observed_ms"], x["schema"], x["table"], x["columns"])))
+    ranked = sorted(candidates.values(), key=lambda x: (
+        -x["observed_ms"], -len(x["columns"]), x["schema"], x["table"], x["columns"]))
+    return dict(coverage=coverage, workload=sorted(queries, key=lambda x: -x["total_ms"]),
+                skipped=skipped, candidates_total=len(ranked),
+                suggestions=ranked[:MAX_CANDIDATES])

@@ -1,0 +1,65 @@
+{
+  "counts": {
+    "total": {
+      "tp": 28,
+      "fp": 0,
+      "fn": 0,
+      "count": 22
+    },
+    "eq": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "count": 4
+    },
+    "alias": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "count": 2
+    },
+    "join": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "count": 2
+    },
+    "scope": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "count": 4
+    },
+    "range": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "count": 3
+    },
+    "or": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "count": 2
+    },
+    "composite": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "count": 2
+    },
+    "order": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "count": 2
+    },
+    "group": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "count": 1
+    }
+  },
+  "mismatches": []
+}

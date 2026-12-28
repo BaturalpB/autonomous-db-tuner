@@ -73,20 +73,24 @@ def collect(db):
                                **features(plan["Plan"]), execution_time_ms=plan["Execution Time"])
 
 
+def write_dataset(rows, path):
+    path.parent.mkdir(exist_ok=True)
+    partial = path.with_suffix(".csv.part")
+    with partial.open("w", newline="", encoding="utf-8") as stream:
+        count = 0
+        for count, row in enumerate(rows, 1):
+            if count == 1:
+                writer = csv.DictWriter(stream, fieldnames=row.keys())
+                writer.writeheader()
+            writer.writerow(row)
+            if count % 25 == 0:
+                stream.flush()
+    if count != 1000:
+        raise RuntimeError(f"Incomplete dataset: {count}")
+    partial.replace(path)
+    return count
+
+
 if __name__ == "__main__":
     with DatabaseSettings(DSN).connect() as db:
-        DATA.parent.mkdir(exist_ok=True)
-        partial = DATA.with_suffix(".csv.part")
-        with partial.open("w", newline="", encoding="utf-8") as stream:
-            count = 0
-            for count, row in enumerate(collect(db), 1):
-                if count == 1:
-                    writer = csv.DictWriter(stream, fieldnames=row.keys())
-                    writer.writeheader()
-                writer.writerow(row)
-                if count % 25 == 0:
-                    stream.flush()
-        if count != 1000:
-            raise RuntimeError(f"Incomplete dataset: {count}")
-        partial.replace(DATA)
-    print(count, DATA)
+        print(write_dataset(collect(db), DATA), DATA)
