@@ -17,6 +17,8 @@ from db_settings import DatabaseSettings
 from live_advisor import advise, parse_select
 from monitor import inventory
 from portfolio import choose
+from shadow import review
+from size_calibration import apply_size
 from simulator import explain, gain, runtime
 
 
@@ -85,11 +87,13 @@ def physical_trial(db, queries, group, write_targets, repetitions):
         return dict(index_bytes=sum(sizes), read_median_ms=reads, writes_ms=writes)
 
 
-def validate(db, workload, capacity, repetitions=20):
+def validate(db, workload, capacity, repetitions=20, *, factors=None):
     if not db.info.dbname.startswith("tuner_lab_") or not db.autocommit:
         raise ValueError("Use a separate disposable tuner_lab_ database")
     if not 1 <= len(workload) <= 20 or not 5 <= repetitions <= 100:
         raise ValueError("Invalid workload or repetitions")
+    if factors is not None and not isinstance(factors, dict):
+        raise ValueError("Expected size factors")
     queries = [reviewed_sql(row["sql"]) for row in workload]
     weights = [row.get("calls", 1) for row in workload]
     if not all(type(w) is int and 1 <= w <= 10**9 for w in weights):
@@ -115,6 +119,7 @@ def validate(db, workload, capacity, repetitions=20):
             return sum(w*(b-a) for w,b,a in zip(weights, base, after, strict=True))
         for item in candidates:
             item["standalone_cost_drop"] = score([item])
+            apply_size(db,item,factors)
         solution = choose(candidates, capacity, score)
         selected = solution["selected"]
         estimates = joint_cost(db, queries, selected)
@@ -136,6 +141,7 @@ def validate(db, workload, capacity, repetitions=20):
                     estimated_gain_pct=gain(estimated_total, estimated_total-solution["objective"]),
                     measured_gain_pct=gain(before["weighted_read_ms"],after["weighted_read_ms"]),
                     within_real_budget=after["index_bytes"] <= capacity,
+                    review=review(before,after,after["index_bytes"],capacity),
                     before=before, after=after, runs=runs)
 
 
@@ -143,11 +149,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workload", type=Path)
     parser.add_argument("--budget-bytes", type=int, required=True)
+    parser.add_argument("--calibration",type=Path)
     args = parser.parse_args()
     try:
         workload = json.loads(args.workload.read_text(encoding="utf-8"))
+        factors = json.loads(args.calibration.read_text(encoding="utf-8-sig"))["factors"] if args.calibration else None
         with DatabaseSettings(os.environ["TUNER_LAB_DSN"]).connect() as db:
-            print(json.dumps(validate(db, workload, args.budget_bytes), indent=2))
+            print(json.dumps(validate(db, workload, args.budget_bytes, factors=factors), indent=2))
     except (psycopg.Error, SqlglotError, KeyError, ValueError, TypeError, OSError):
         parser.error("Check disposable clone, HypoPG, reviewed workload and budget")
 

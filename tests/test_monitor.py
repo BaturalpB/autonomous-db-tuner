@@ -374,6 +374,8 @@ def test_metadata_disabled_and_denied(pair, monkeypatch):
         for method in (client.get, client.post):
             assert method("/profiles/clinic/runs").status_code == 404
             assert method("/profiles/sales/runs").status_code == 503
+        assert client.get("/profiles/clinic/shadow").status_code == 404
+        assert client.get("/profiles/sales/shadow").status_code == 503
         assert client.post("/profiles/sales/runs", headers={"Idempotency-Key": "bad"}).status_code == 422
         assert client.get("/profiles/sales").status_code == 200
 
@@ -400,6 +402,12 @@ def test_workload_delta(pair, metadata, capsys):
         assert r["previous_run"] == first and r["current_run"] == second
         assert r["interval_seconds"] > 0 and r["observed"]["calls"] == 3
         assert r["observed"]["mean_ms"] == pytest.approx(r["observed"]["total_ms"]/3)
+        shadow = client.get(path + "/shadow").json()
+        assert shadow["mode"] == "shadow" and shadow["applied"] is False
+        assert shadow["decision"] == "inspect" and shadow["current_run"] == second
+        assert shadow["priorities"][0]["share"] == pytest.approx(1)
+        main(["--profile","sales","--shadow"])
+        assert json.loads(capsys.readouterr().out) == shadow
         assert "different" not in json.dumps(r)
         assert client.get("/profiles/clinic/delta").json()["status"] == "no_history"
         main(["--profile", "sales", "--delta"])

@@ -1,0 +1,719 @@
+{
+  "rows": [
+    {
+      "template": "lookup",
+      "k": 5,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.068
+    },
+    {
+      "template": "group",
+      "k": 5,
+      "cost": 1829.21,
+      "predicted_ms": 5.8389393913170204,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 13.346
+    },
+    {
+      "template": "join",
+      "k": 5,
+      "cost": 1766.78,
+      "predicted_ms": 5.5690812913543315,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 6.215
+    },
+    {
+      "template": "rank",
+      "k": 5,
+      "cost": 1757.14,
+      "predicted_ms": 5.3015894254041065,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 6.393
+    },
+    {
+      "template": "anti",
+      "k": 5,
+      "cost": 2649.4,
+      "predicted_ms": 13.092336635641795,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 11.999
+    },
+    {
+      "template": "lookup",
+      "k": 10,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.051
+    },
+    {
+      "template": "group",
+      "k": 10,
+      "cost": 1811.21,
+      "predicted_ms": 5.801329305846935,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 12.337
+    },
+    {
+      "template": "join",
+      "k": 10,
+      "cost": 1797.0,
+      "predicted_ms": 5.5815629580209976,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 6.792
+    },
+    {
+      "template": "rank",
+      "k": 10,
+      "cost": 2112.38,
+      "predicted_ms": 5.663560988274717,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 8.036
+    },
+    {
+      "template": "anti",
+      "k": 10,
+      "cost": 2604.4,
+      "predicted_ms": 11.060760481795636,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 11.142
+    },
+    {
+      "template": "lookup",
+      "k": 15,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.026
+    },
+    {
+      "template": "group",
+      "k": 15,
+      "cost": 1789.21,
+      "predicted_ms": 5.801329305846935,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 11.615
+    },
+    {
+      "template": "join",
+      "k": 15,
+      "cost": 1827.64,
+      "predicted_ms": 5.685072418491085,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 7.478
+    },
+    {
+      "template": "rank",
+      "k": 15,
+      "cost": 2488.13,
+      "predicted_ms": 6.805241284016642,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 11.09
+    },
+    {
+      "template": "anti",
+      "k": 15,
+      "cost": 2549.4,
+      "predicted_ms": 8.901816067834599,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 13.581
+    },
+    {
+      "template": "lookup",
+      "k": 20,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.057
+    },
+    {
+      "template": "group",
+      "k": 20,
+      "cost": 1773.21,
+      "predicted_ms": 5.788847639180268,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 11.363
+    },
+    {
+      "template": "join",
+      "k": 20,
+      "cost": 1858.89,
+      "predicted_ms": 5.744402418491083,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 8.554
+    },
+    {
+      "template": "rank",
+      "k": 20,
+      "cost": 2881.38,
+      "predicted_ms": 9.927589999999999,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 13.514
+    },
+    {
+      "template": "anti",
+      "k": 20,
+      "cost": 2521.9,
+      "predicted_ms": 8.7788760678346,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 10.935
+    },
+    {
+      "template": "lookup",
+      "k": 25,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.032
+    },
+    {
+      "template": "group",
+      "k": 25,
+      "cost": 1753.21,
+      "predicted_ms": 5.788847639180268,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 11.274
+    },
+    {
+      "template": "join",
+      "k": 25,
+      "cost": 1890.77,
+      "predicted_ms": 5.8903317042053684,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 8.814
+    },
+    {
+      "template": "rank",
+      "k": 25,
+      "cost": 3290.68,
+      "predicted_ms": 12.907659999999998,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 18.824
+    },
+    {
+      "template": "anti",
+      "k": 25,
+      "cost": 2471.9,
+      "predicted_ms": 7.439521134550819,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 12.691
+    },
+    {
+      "template": "lookup",
+      "k": 30,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.073
+    },
+    {
+      "template": "group",
+      "k": 30,
+      "cost": 1733.21,
+      "predicted_ms": 5.788847639180268,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 17.696
+    },
+    {
+      "template": "join",
+      "k": 30,
+      "cost": 1921.68,
+      "predicted_ms": 5.8815317042053685,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 15.527
+    },
+    {
+      "template": "rank",
+      "k": 30,
+      "cost": 3693.59,
+      "predicted_ms": 15.099580000000001,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 27.362
+    },
+    {
+      "template": "anti",
+      "k": 30,
+      "cost": 2421.9,
+      "predicted_ms": 7.24360576469845,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 20.345
+    },
+    {
+      "template": "lookup",
+      "k": 35,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.053
+    },
+    {
+      "template": "group",
+      "k": 35,
+      "cost": 1713.21,
+      "predicted_ms": 5.788847639180268,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 12.049
+    },
+    {
+      "template": "join",
+      "k": 35,
+      "cost": 1951.4,
+      "predicted_ms": 6.03176685572052,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 21.344
+    },
+    {
+      "template": "rank",
+      "k": 35,
+      "cost": 4085.44,
+      "predicted_ms": 17.452330000000014,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 30.611
+    },
+    {
+      "template": "anti",
+      "k": 35,
+      "cost": 2384.4,
+      "predicted_ms": 7.24360576469845,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 9.893
+    },
+    {
+      "template": "lookup",
+      "k": 40,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.031
+    },
+    {
+      "template": "group",
+      "k": 40,
+      "cost": 1693.21,
+      "predicted_ms": 5.788847639180268,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 10.004
+    },
+    {
+      "template": "join",
+      "k": 40,
+      "cost": 1981.17,
+      "predicted_ms": 6.13322685572052,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 11.615
+    },
+    {
+      "template": "rank",
+      "k": 40,
+      "cost": 4482.02,
+      "predicted_ms": 19.581180000000025,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 25.56
+    },
+    {
+      "template": "anti",
+      "k": 40,
+      "cost": 2334.4,
+      "predicted_ms": 7.24360576469845,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 9.449
+    },
+    {
+      "template": "lookup",
+      "k": 45,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.029
+    },
+    {
+      "template": "group",
+      "k": 45,
+      "cost": 1673.21,
+      "predicted_ms": 5.788847639180268,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 8.921
+    },
+    {
+      "template": "join",
+      "k": 45,
+      "cost": 2011.35,
+      "predicted_ms": 6.424556189053853,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 12.536
+    },
+    {
+      "template": "rank",
+      "k": 45,
+      "cost": 4887.49,
+      "predicted_ms": 20.426910000000028,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 25.389
+    },
+    {
+      "template": "anti",
+      "k": 45,
+      "cost": 2296.9,
+      "predicted_ms": 6.952819077023381,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 9.23
+    },
+    {
+      "template": "lookup",
+      "k": 50,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.033
+    },
+    {
+      "template": "group",
+      "k": 50,
+      "cost": 1653.21,
+      "predicted_ms": 5.661857639180267,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 9.517
+    },
+    {
+      "template": "join",
+      "k": 50,
+      "cost": 2041.38,
+      "predicted_ms": 6.631236814053852,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 15.895
+    },
+    {
+      "template": "rank",
+      "k": 50,
+      "cost": 5294.25,
+      "predicted_ms": 23.77665000000003,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 28.572
+    },
+    {
+      "template": "anti",
+      "k": 50,
+      "cost": 2246.9,
+      "predicted_ms": 6.6233197436900495,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 19.888
+    },
+    {
+      "template": "lookup",
+      "k": 55,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.056
+    },
+    {
+      "template": "group",
+      "k": 55,
+      "cost": 1633.21,
+      "predicted_ms": 5.661857639180267,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 8.944
+    },
+    {
+      "template": "join",
+      "k": 55,
+      "cost": 2071.88,
+      "predicted_ms": 6.968185266434802,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 13.944
+    },
+    {
+      "template": "rank",
+      "k": 55,
+      "cost": 5710.18,
+      "predicted_ms": 26.389590000000016,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 30.523
+    },
+    {
+      "template": "anti",
+      "k": 55,
+      "cost": 2209.4,
+      "predicted_ms": 6.473084592174897,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 8.73
+    },
+    {
+      "template": "lookup",
+      "k": 60,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.027
+    },
+    {
+      "template": "group",
+      "k": 60,
+      "cost": 1613.21,
+      "predicted_ms": 5.606837639180267,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 7.844
+    },
+    {
+      "template": "join",
+      "k": 60,
+      "cost": 2102.27,
+      "predicted_ms": 7.379050709938666,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 14.063
+    },
+    {
+      "template": "rank",
+      "k": 60,
+      "cost": 6127.06,
+      "predicted_ms": 27.984070000000017,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 34.825
+    },
+    {
+      "template": "anti",
+      "k": 60,
+      "cost": 2187.89,
+      "predicted_ms": 4.789120426983149,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 8.311
+    },
+    {
+      "template": "lookup",
+      "k": 65,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.032
+    },
+    {
+      "template": "group",
+      "k": 65,
+      "cost": 1593.21,
+      "predicted_ms": 5.531899434052061,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 7.874
+    },
+    {
+      "template": "join",
+      "k": 65,
+      "cost": 2133.18,
+      "predicted_ms": 7.379050709938666,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 15.211
+    },
+    {
+      "template": "rank",
+      "k": 65,
+      "cost": 6553.62,
+      "predicted_ms": 34.94741000000004,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 36.931
+    },
+    {
+      "template": "anti",
+      "k": 65,
+      "cost": 2132.89,
+      "predicted_ms": 4.789120426983149,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 8.018
+    },
+    {
+      "template": "lookup",
+      "k": 70,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.032
+    },
+    {
+      "template": "group",
+      "k": 70,
+      "cost": 1573.21,
+      "predicted_ms": 5.488479434052062,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 7.394
+    },
+    {
+      "template": "join",
+      "k": 70,
+      "cost": 2163.75,
+      "predicted_ms": 7.379050709938666,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 15.924
+    },
+    {
+      "template": "rank",
+      "k": 70,
+      "cost": 6977.69,
+      "predicted_ms": 38.070670000000035,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 40.345
+    },
+    {
+      "template": "anti",
+      "k": 70,
+      "cost": 2077.89,
+      "predicted_ms": 4.711620426983148,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 8.08
+    },
+    {
+      "template": "lookup",
+      "k": 75,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.061
+    },
+    {
+      "template": "group",
+      "k": 75,
+      "cost": 1553.21,
+      "predicted_ms": 5.476659434052062,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 6.302
+    },
+    {
+      "template": "join",
+      "k": 75,
+      "cost": 2193.62,
+      "predicted_ms": 7.379050709938666,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 16.958
+    },
+    {
+      "template": "rank",
+      "k": 75,
+      "cost": 7394.14,
+      "predicted_ms": 39.02766000000004,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 51.811
+    },
+    {
+      "template": "anti",
+      "k": 75,
+      "cost": 2022.89,
+      "predicted_ms": 4.343360426983148,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 7.508
+    },
+    {
+      "template": "lookup",
+      "k": 80,
+      "cost": 33.39,
+      "predicted_ms": 0.44895642943331177,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 0.043
+    },
+    {
+      "template": "group",
+      "k": 80,
+      "cost": 1533.21,
+      "predicted_ms": 5.308454434052062,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 6.176
+    },
+    {
+      "template": "join",
+      "k": 80,
+      "cost": 2224.3,
+      "predicted_ms": 7.379050709938666,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 17.467
+    },
+    {
+      "template": "rank",
+      "k": 80,
+      "cost": 7823.89,
+      "predicted_ms": 39.88493000000005,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 45.97
+    },
+    {
+      "template": "anti",
+      "k": 80,
+      "cost": 1967.89,
+      "predicted_ms": 4.096900426983147,
+      "baseline_ms": 3.2495000000000003,
+      "actual_ms": 6.864
+    }
+  ],
+  "scores": {
+    "all": {
+      "predicted_ms": {
+        "mae_ms": 4.258774296220966,
+        "rmse_ms": 5.701044917434346,
+        "r2": 0.7226548097563901
+      },
+      "baseline_ms": {
+        "mae_ms": 10.3341625,
+        "rmse_ms": 14.111251299937933,
+        "r2": -0.699193215323477
+      }
+    },
+    "lookup": {
+      "predicted_ms": {
+        "mae_ms": 0.4049564294333118,
+        "rmse_ms": 0.4052426245342126,
+        "r2": -707.233249549873
+      },
+      "baseline_ms": {
+        "mae_ms": 3.2055000000000002,
+        "rmse_ms": 3.2055361681004317,
+        "r2": -44313.66145552561
+      }
+    },
+    "group": {
+      "predicted_ms": {
+        "mae_ms": 4.4840794067599035,
+        "rmse_ms": 5.26643382448758,
+        "r2": -2.349105983813101
+      },
+      "baseline_ms": {
+        "mae_ms": 6.916499999999999,
+        "rmse_ms": 7.491287197471472,
+        "r2": -5.776548059220517
+      }
+    },
+    "join": {
+      "predicted_ms": {
+        "mae_ms": 6.55629949840968,
+        "rmse_ms": 7.597165646943049,
+        "r2": -2.1849064958723465
+      },
+      "baseline_ms": {
+        "mae_ms": 9.7715625,
+        "rmse_ms": 10.658585717626893,
+        "r2": -5.26891901540702
+      }
+    },
+    "rank": {
+      "predicted_ms": {
+        "mae_ms": 5.781836143894015,
+        "rmse_ms": 6.861843005178107,
+        "r2": 0.7137000877024366
+      },
+      "baseline_ms": {
+        "mae_ms": 23.98525,
+        "rmse_ms": 27.198386680095567,
+        "r2": -3.498067287308464
+      }
+    },
+    "anti": {
+      "predicted_ms": {
+        "mae_ms": 4.06670000260792,
+        "rmse_ms": 5.459688969691433,
+        "r2": -0.9650389308166423
+      },
+      "baseline_ms": {
+        "mae_ms": 7.792,
+        "rmse_ms": 8.711172868793271,
+        "r2": -4.002517524122579
+      }
+    }
+  },
+  "fit_sha256": "4d12f526e35857a49bd2ad9c7f0f43d366575884254ce656a92d70d5a685f6dc"
+}

@@ -38,14 +38,17 @@ def summarize(samples, elapsed):
     def stats(values):
         values = sorted(values)
         return dict(n=len(values), p50=median(values), p95=values[ceil(.95*len(values))-1])
-    return dict(tps=len(samples)/elapsed, elapsed_s=elapsed,
+    return dict(read_total_ms=sum(t for op,t in samples if op=="select"),
+                tps=len(samples)/elapsed, elapsed_s=elapsed,
                 all_ms=stats(t for _, t in samples),
                 read_ms=stats(t for op, t in samples if op == "select"),
                 write_ms=stats(t for op, t in samples if op != "select"),
                 **{op+"_ms": stats(t for k, t in samples if k == op) for op in list(SQL)[1:]})
 
 
-def phase(db, workers, profile, trial, indexed):
+def phase(db, workers, profile, trial, indexed, *, batches=1):
+    if type(batches) is not int or not 1<=batches<=10:
+        raise ValueError("Use 1..10 disjoint batches")
     db.execute("DROP TABLE IF EXISTS tuner_v03.bench")
     db.execute("CREATE TABLE bench (LIKE orders INCLUDING INDEXES)")
     db.execute("INSERT INTO bench SELECT * FROM orders ORDER BY id")
@@ -64,7 +67,9 @@ def phase(db, workers, profile, trial, indexed):
 
     def replay(pair):
         i, conn = pair
-        ops = schedule(profile, i, trial)
+        ops = [(op,key if op=="select" else key+100*b)
+               for b in range(batches)
+               for op,key in schedule(profile,i,trial+b*100)]
         samples = []
         gate.wait()
         for op, key in ops:
@@ -78,11 +83,15 @@ def phase(db, workers, profile, trial, indexed):
             samples.append((op, (end-tick)*1000))
         return samples, end
 
+    # Cluster-wide WAL delta. Run in an otherwise idle disposable cluster.
+    wal_start, = db.execute("SELECT pg_current_wal_insert_lsn()").fetchone()
     with ThreadPoolExecutor(len(workers)) as pool:
         runs = list(pool.map(replay, enumerate(workers)))
+    wal, = db.execute("SELECT pg_wal_lsn_diff(pg_current_wal_insert_lsn(), %s::pg_lsn)",
+                      (wal_start,)).fetchone()
     metrics = summarize([s for batch, _ in runs for s in batch], max(t for _, t in runs)-start)
     size = db.execute("SELECT pg_relation_size('bench_idx')").fetchone()[0] if indexed else 0
-    return dict(profile=profile, trial=trial, indexed=indexed, index_bytes=size, **metrics)
+    return dict(profile=profile, trial=trial, indexed=indexed, index_bytes=size, wal_bytes=int(wal), **metrics)
 
 
 def run():

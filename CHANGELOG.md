@@ -1,5 +1,12 @@
 # Sürüm geçmişi
 
+## 4.2.9 · Yerel
+
+- 4.2.0 ve 4.2.8 · İki kümeli P95 denetimi, isteğe bağlı Actions iş akışı, havuz kesintisi ve sürekli yük deneyi.
+- 4.2.1–2 · Commit dahil karma trafik, WAL farkı, işlem türü eşikleri ve tek int4 sütunlu laboratuvar indeksleri için isteğe bağlı boyut kalibrasyonu.
+- 4.2.3–6 · Ayrı model seçim ve sınama şemaları, iş yükü sıralaması, beş politika ve ek seçici kural deneyi. Deney sonuçları [raporda](RELEASE-v4.2.md).
+- 4.2.7 · Yetkili profillerde CLI ve API üzerinden salt okunur gölge raporu. Metadata şema değişikliği yok. Eğitim ve kalibrasyon sonuçları kendiliğinden etkinleşmez.
+
 ## 4.1.9
 
 - 4.1.3–5 · Şema bağlamı, CTE ve alt sorgu kapsamı, aralık ve sıralama analizi, sınırlı bileşik adaylar. SQLGlot sürümü kilit dosyasıyla eşlendi.

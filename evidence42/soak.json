@@ -1,0 +1,69 @@
+{
+  "windows": [
+    {
+      "count": 3240,
+      "p95_ms": 56.61969992797822,
+      "idle": 4,
+      "killed": true
+    },
+    {
+      "count": 3368,
+      "p95_ms": 52.464300068095326,
+      "idle": 4,
+      "killed": true
+    },
+    {
+      "count": 3820,
+      "p95_ms": 35.51299998071045,
+      "idle": 4,
+      "killed": true
+    },
+    {
+      "count": 3352,
+      "p95_ms": 46.14270001184195,
+      "idle": 4,
+      "killed": true
+    },
+    {
+      "count": 3636,
+      "p95_ms": 40.41980009060353,
+      "idle": 4,
+      "killed": true
+    },
+    {
+      "count": 3816,
+      "p95_ms": 36.070300033316016,
+      "idle": 4,
+      "killed": true
+    },
+    {
+      "count": 3632,
+      "p95_ms": 40.96909996587783,
+      "idle": 4,
+      "killed": true
+    },
+    {
+      "count": 4072,
+      "p95_ms": 32.725999946706,
+      "idle": 4,
+      "killed": true
+    },
+    {
+      "count": 2800,
+      "p95_ms": 62.100599985569715,
+      "idle": 4,
+      "killed": true
+    },
+    {
+      "count": 2692,
+      "p95_ms": 65.07540005259216,
+      "idle": 4,
+      "killed": false
+    }
+  ],
+  "elapsed": 300.047461799928,
+  "errors": [],
+  "restored": true,
+  "closed": true,
+  "passed": true
+}

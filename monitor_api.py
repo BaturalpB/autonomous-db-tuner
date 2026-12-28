@@ -2,6 +2,7 @@
 from contextlib import asynccontextmanager
 from hmac import compare_digest
 from uuid import UUID
+from shadow import shadow
 from monitor_history import capture, delta, history, HistoryUnavailable
 import json
 import os
@@ -71,7 +72,7 @@ def authorize(response: Response, authorization: list[str] | None = Header(None)
     return allowed
 
 
-app = FastAPI(title="Tuner Monitor", version="4.1.9", lifespan=lifespan,
+app = FastAPI(title="Tuner Monitor", version="4.2.9", lifespan=lifespan,
               dependencies=[Depends(authorize)], openapi_url=None)
 app.add_middleware(AdmissionLimit, limit=8)
 
@@ -100,6 +101,11 @@ def recent_runs(name: str, allowed=Depends(authorize)):
 @app.get("/profiles/{name}/delta")
 def recent_delta(name: str, allowed=Depends(authorize)):
     return execute(name, allowed, delta, name)
+
+
+@app.get("/profiles/{name}/shadow")
+def shadow_report(name: str, allowed=Depends(authorize)):
+    return execute(name, allowed, shadow, name)
 
 
 def execute(name, allowed, operation, *args):

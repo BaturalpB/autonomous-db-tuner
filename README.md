@@ -1,10 +1,12 @@
-# Autonomous DB Tuner · v4.1.9
+# Autonomous DB Tuner · v4.2.9
 
 **PostgreSQL 16 · HypoPG · pg_stat_statements · SQLGlot · FastAPI**
 
 [Türkçe](#türkçe) · [English](#english) · [Quick start / Hızlı başlangıç](#quick-start) · [Tests / Testler](#tests)
 
 ## Türkçe
+
+**4.2.9** · [Kabul ölçütleri](ROADMAP-v4.2.md) ve [ölçümler ve tekrar komutları](RELEASE-v4.2.md). Geçmişi kurulu bir profil için iki kayıttan sonra `python monitor_cli.py --profile sales --shadow` veya `GET /profiles/sales/shadow` ile önce incelenecek sorguları okuyun. Gölge raporu DDL çalıştırmaz. Model ve ajan deneyleri varsayılan üretim politikalarını değiştirmez.
 
 **Yerel performans denetimi** · [Sürüm geçmişi, P95 ölçümleri ve bağlantı ayarları](AUDIT-v4.1.md). Bu değişiklik aşağıdaki v4.1.9 sürüm ölçümlerinden sonra uygulandı.
 
@@ -82,6 +84,8 @@ Dönem raporunda ortalama kazanç kayıt yüzdelerinin aritmetik ortalamasıdır
 - **Son yerel v3.6 koşusu — 101 passed, 1 warning, 0 atlanan test.** Starlette, TestClient ile httpx kullanımı için uyarı verdi. PostgreSQL 16, HypoPG, pg_stat_statements ve dış HTTPS istekleri engellenmiş Chrome kullanıldı. Panelin çalışması için yerel API ve veritabanı gerekir.
 
 ## English
+
+**4.2.9** · After two saved captures, use `python monitor_cli.py --profile sales --shadow` or `GET /profiles/sales/shadow` to rank observed work. No SQL replay, DDL or policy updates occur on this path. [Release experiments and limitations](RELEASE-v4.2.md).
 
 **Work package 4.1.2** · [Workload deltas (TR)](ROADMAP-v4.1.md#delta). After two captures use `--profile sales --delta` or `GET /profiles/sales/delta`. Only comparable counters contribute to observed totals.
 

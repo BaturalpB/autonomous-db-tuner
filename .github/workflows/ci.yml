@@ -45,7 +45,7 @@ jobs:
           for kind, denominator in (("lines", "num_statements"), ("branches", "num_branches")):
               hit, total = totals["covered_" + kind], totals[denominator]
               print(f"{kind}: {hit}/{total} ({hit / total:.2%})")
-              if not total or hit / total < {"lines": .90, "branches": .85}[kind]:
+              if not total or hit / total < {"lines": .93, "branches": .90}[kind]:
                   raise SystemExit(f"Insufficient {kind} coverage")
           import xml.etree.ElementTree as ET
           if ET.parse("results.xml").find(".//skipped") is not None:

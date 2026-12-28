@@ -1,6 +1,7 @@
 """Run with python monitor_cli.py --profile NAME or --benchmark."""
 import argparse
 from uuid import UUID
+from shadow import shadow
 from monitor_history import capture, delta, history, HistoryUnavailable
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -59,9 +60,10 @@ def main(argv=None):
     operation.add_argument("--capture", action="store_true")
     operation.add_argument("--history", action="store_true")
     operation.add_argument("--delta", action="store_true")
+    operation.add_argument("--shadow", action="store_true")
     parser.add_argument("--run-id", type=UUID)
     args = parser.parse_args(argv)
-    if (args.run_id and not args.capture) or (args.benchmark and (args.capture or args.history or args.delta)):
+    if (args.run_id and not args.capture) or (args.benchmark and (args.capture or args.history or args.delta or args.shadow)):
         parser.error("History operations require --profile and --run-id requires --capture")
     try:
         targets = profiles()
@@ -75,6 +77,8 @@ def main(argv=None):
             try:
                 if args.capture:
                     result = capture(pool, targets[args.profile], args.profile, args.run_id)
+                elif args.shadow:
+                    result = shadow(pool, targets[args.profile], args.profile)
                 elif args.delta:
                     result = delta(pool, targets[args.profile], args.profile)
                 elif args.history:
