@@ -219,8 +219,12 @@ class BanditAgent:
         # Greedy replay of paired rewards. No-op is observed by construction (zero).
         with self.store() as db:
             self.mixed_table(db)
-            n, mean = db.execute("SELECT count(*),avg(reward) FROM mixed_events WHERE context=?",
-                                 (ctx.key(),)).fetchone()
+            # SQLite AVG accumulation varies across builds. Replay the persisted
+            # doubles with the same compensated sum and order on every platform.
+            rewards = [r for r, in db.execute(
+                "SELECT reward FROM mixed_events WHERE context=? ORDER BY workload",(ctx.key(),))]
+        n = len(rewards)
+        mean = math.fsum(rewards)/n if n else None
         use = n>=4 and mean>0 and ctx.prior.remaining_bytes>=ctx.limits.index_bytes
         return dict(action="add_index" if use else "no_op", support=n, mean=mean, applied=False)
 

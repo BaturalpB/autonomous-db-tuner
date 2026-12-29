@@ -86,6 +86,13 @@ def test_context_and_storage(tmp_path):
     for other in [context(.9),context(omit=True),context(weight=.3)]:
         assert reopened.choose_mixed(other)["action"]=="no_op"
     assert reopened.state()["arms"]["add_index"]["count"]==1
+    # A cancellation near the decision boundary must not flip a positive mean to zero.
+    other = context(weight=.5)
+    with reopened.store() as db:
+        db.executemany("INSERT INTO mixed_events VALUES (?,?,?,?)",
+                       [(other.key(),str(i),v,"{}") for i,v in enumerate((.5,1e-18,-.5,0.))])
+    assert reopened.choose_mixed(other)["mean"]==2.5e-19
+    assert reopened.choose_mixed(other)["action"]=="add_index"
     assert reopened.choose_mixed(context(space=999))["action"]=="no_op"
     with pytest.raises(ValueError):
         agent.learn_mixed(context(space=999),a,b)

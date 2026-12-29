@@ -109,13 +109,13 @@ Her iki denemede bir istek reddedildi, biri geri alındı. Kaynak ve kopyada kal
 |---|---:|---:|---|
 | Test | 357 | 402 | 45 yeni, eski kimlik kaybı 0 |
 | Atlanan / başarısız / hata | 0 / 0 / 0 | 0 / 0 / 0 | Sıfır |
-| Satır | 4.033/4.221 · %95,55 | 4.706/4.912 · %95,81 | ≥%93 |
-| Dal | 1.313/1.434 · %91,56 | 1.494/1.626 · %91,88 | ≥%90 |
-| Birleşik | %94,54 | %94,83 | İzleme |
+| Satır | 4.033/4.221 · %95,55 | 4.707/4.914 · %95,79 | ≥%93 |
+| Dal | 1.313/1.434 · %91,56 | 1.493/1.626 · %91,82 | ≥%90 |
+| Birleşik | %94,54 | %94,80 | İzleme |
 | Modül / kenar / döngü | 60 / 201 / 0 | 63 / 208 / 0 | Döngü yok |
-| JUnit süresi | 251,28 sn | 325,86 sn | Farklı test sayısı ve arka plan yükü |
+| JUnit süresi | 251,28 sn | 315,24 sn | Farklı test sayısı ve arka plan yükü |
 
-[Dosya bazında sonuçlar](evidence43/checks.json) ve [bağımlılık grafiği](evidence43/architecture.json). Yerel temiz kopyada bağımlılık kontrolü, PostgreSQL, HypoPG, pg_stat_statements, Chrome ve CI'ın kapsam ve atlama kontrolleri geçti. Tek Starlette TestClient/httpx kullanım dışı kalma uyarısı sürüyor. 206 çalıştırılmayan satır, 132 kapsanmayan dal var. Test sayısı güvenlik veya doğruluk garantisi vermez.
+[Dosya bazında sonuçlar](evidence43/checks.json) ve [bağımlılık grafiği](evidence43/architecture.json). Yerel temiz kopyada bağımlılık kontrolü, PostgreSQL, HypoPG, pg_stat_statements, Chrome ve CI'ın kapsam ve atlama kontrolleri geçti. Tek Starlette TestClient/httpx kullanım dışı kalma uyarısı sürüyor. 207 çalıştırılmayan satır, 133 kapsanmayan dal var. Test sayısı güvenlik veya doğruluk garantisi vermez.
 
 ## Yeniden üretme ve yükseltme
 
@@ -137,7 +137,7 @@ python -m coverage run -m pytest -q -rs --junitxml=results.xml
 python -m coverage json -o coverage.json
 ~~~
 
-İlk tam yerel koşuda 402 test 292,31 saniyede, paketlenecek dosyaların temiz kopyasında 402 test 325,86 saniyede geçti. Süreler JUnit kaydından alındı. İki koşunun satır ve dal sayıları aynı. Deney kanıtı testleri dondurulmuş JSON dosyalarından ödül, veto, P95, tahmin, kanıt kimliği ve sıra bilgilerini yeniden hesaplar. Tam saatlik test CI içinde bir saniyelik arıza yoluyla ayrıca kontrol edilir. Kısa deney hiçbir zaman bir saatlik kabul sayılmaz.
+İlk tam yerel koşuda 402 test 292,31 saniyede, ikinci koşuda 402 test 325,86 saniyede geçti. Uzak CI bulgusunun ardından son paket kopyasında 402 test 315,24 saniyede geçti. Süreler JUnit kaydından alındı. İlk iki koşunun satır ve dal sayıları aynı. Son koşuda iki yeni kaynak satırı var. Küçük kesinti testinin kapanışında kaynak sayısı ilk sorguda başlangıçla eşleştiği için bekleme dalına girilmedi. Deney kanıtı testleri dondurulmuş JSON dosyalarından ödül, veto, P95, tahmin, kanıt kimliği ve sıra bilgilerini yeniden hesaplar. Tam saatlik test CI içinde bir saniyelik arıza yoluyla ayrıca kontrol edilir. Kısa deney hiçbir zaman bir saatlik kabul sayılmaz.
 
 **Yükseltme.** Mevcut metadata tabloları değişmedi. Yeni alanlar snapshot JSON'una eklenir. Geçişte iki yeni yakalama alın. Yeni SQLite tablosu yalnız çevrimdışı karma değerlendirme kullanıldığında açılır. Üretim politikası ve mevcut öneri uçları eski ağırlıklarını kullanır. Önceki sürüme dönüş için v4.2.9 uygulama dosyalarını geri yükle. Görüntüleyici yetki kısıtı eski sürümde uygulanmadığından önce bu anahtarları devre dışı bırak. Korunan geçmiş kayıtlarını silme. Saklama bakımında silinen veriler ancak yedekten kurtarılabilir.
 
@@ -179,3 +179,9 @@ Bu 100 puan v4.3 iş paketlerinin paydasıdır. İlk 16 maddenin tam eşleşmesi
 **Alıştırma.** Aynı indekste 1.000 yazma 300.000 bayt WAL üretirse 2 saniye ve 1 saniye için iki maliyet sınırını karşılaştır. Sahiplenme kaydı indeksle aynı işlemde geri alınsaydı ikinci işçi ne görürdü?
 
 **Kontrol.** Her iki koşuda 300 bayt/yazma. İlkinde 150.000 bayt/sn ile iki WAL koşulu sağlanır. İkincisinde 300.000 bayt/sn tavanı aşar. Diğer bütçeleri incelemeden veto konur. Sahiplenme de geri alınsaydı kayıt tekrar bekliyor görünür ve aynı onayla ikinci uygulama başlayabilirdi.
+
+## Platformlar arası tekrar doğrulaması
+
+İlk uzak koşuda [performans deneyi](https://github.com/BaturalpB/autonomous-db-tuner/actions/runs/52577790614) geçti. [Python CI](https://github.com/BaturalpB/autonomous-db-tuner/actions/runs/52577768728) 401 başarılı ve bir başarısız testle durdu. SQLite AVG ile aynı kayıtların ortalaması Windows ve Linux ortamlarında 0,5005899362117099 ve 0,5005899362117098 çıktı. Sıfıra yakın ödüllerde yuvarlama farkı seçim yönünü etkileyebilir.
+
+[Karar kodunda](bandit_agent.py) gözlemleri sabit iş yükü sırasıyla okuyup `math.fsum` ile topluyoruz. Kayıtlı 32 ham çift korundu. Tam ve azaltılmış bağlamın 32 tahmininden 20'sinde ortalamanın son basamağı değişti. En büyük fark 1,11 × 10⁻¹⁶. Ödül, seçim, veto, destek sayısı ve kabul eşikleri aynı. Test birebir eşitlik kontrolünü koruyor. Ek iptal örneğinde 0,5 + 10⁻¹⁸ − 0,5 + 0 girdilerinin ortalamasının pozitif kaldığı doğrulanıyor. Hesaplama bağlamdaki gözlem sayısıyla doğrusal bellek kullanıyor. Uzun süreli üretim depolarında bu politika etkin değil.

@@ -5481,7 +5481,7 @@
         {
           "action": "add_index",
           "support": 4,
-          "mean": 0.5005899362117099,
+          "mean": 0.5005899362117098,
           "applied": false,
           "workload": "orders-v1/4/4/balanced/balanced/balanced/balanced/balanced/balanced",
           "blocked": false,
@@ -5517,7 +5517,7 @@
         {
           "action": "add_index",
           "support": 4,
-          "mean": 0.5005899362117099,
+          "mean": 0.5005899362117098,
           "applied": false,
           "workload": "orders-v1/5/4/balanced/balanced/balanced/balanced/balanced/balanced",
           "blocked": false,
@@ -5553,7 +5553,7 @@
         {
           "action": "add_index",
           "support": 4,
-          "mean": 0.5005899362117099,
+          "mean": 0.5005899362117098,
           "applied": false,
           "workload": "orders-v1/6/4/balanced/balanced/balanced/balanced/balanced/balanced",
           "blocked": false,
@@ -5589,7 +5589,7 @@
         {
           "action": "add_index",
           "support": 4,
-          "mean": 0.5005899362117099,
+          "mean": 0.5005899362117098,
           "applied": false,
           "workload": "orders-v1/7/4/balanced/balanced/balanced/balanced/balanced/balanced",
           "blocked": false,
@@ -5622,7 +5622,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/4/4/read_heavy/read_heavy/read_heavy/read_heavy/read_heavy/read_heavy",
           "blocked": false,
@@ -5631,7 +5631,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/4/4/balanced/balanced/balanced/balanced/balanced/balanced",
           "blocked": false,
@@ -5640,7 +5640,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/4/4/write_heavy/write_heavy/write_heavy/write_heavy/write_heavy/write_heavy",
           "blocked": false,
@@ -5649,7 +5649,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/4/4/read_heavy/read_heavy/read_heavy/write_heavy/write_heavy/write_heavy",
           "blocked": false,
@@ -5658,7 +5658,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/5/4/read_heavy/read_heavy/read_heavy/read_heavy/read_heavy/read_heavy",
           "blocked": true,
@@ -5667,7 +5667,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/5/4/balanced/balanced/balanced/balanced/balanced/balanced",
           "blocked": false,
@@ -5676,7 +5676,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/5/4/write_heavy/write_heavy/write_heavy/write_heavy/write_heavy/write_heavy",
           "blocked": false,
@@ -5685,7 +5685,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/5/4/read_heavy/read_heavy/read_heavy/write_heavy/write_heavy/write_heavy",
           "blocked": false,
@@ -5694,7 +5694,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/6/4/read_heavy/read_heavy/read_heavy/read_heavy/read_heavy/read_heavy",
           "blocked": true,
@@ -5703,7 +5703,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/6/4/balanced/balanced/balanced/balanced/balanced/balanced",
           "blocked": false,
@@ -5712,7 +5712,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/6/4/write_heavy/write_heavy/write_heavy/write_heavy/write_heavy/write_heavy",
           "blocked": false,
@@ -5721,7 +5721,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/6/4/read_heavy/read_heavy/read_heavy/write_heavy/write_heavy/write_heavy",
           "blocked": false,
@@ -5730,7 +5730,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/7/4/read_heavy/read_heavy/read_heavy/read_heavy/read_heavy/read_heavy",
           "blocked": false,
@@ -5739,7 +5739,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/7/4/balanced/balanced/balanced/balanced/balanced/balanced",
           "blocked": false,
@@ -5748,7 +5748,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/7/4/write_heavy/write_heavy/write_heavy/write_heavy/write_heavy/write_heavy",
           "blocked": false,
@@ -5757,7 +5757,7 @@
         {
           "action": "add_index",
           "support": 16,
-          "mean": 0.3150520273153368,
+          "mean": 0.31505202731533677,
           "applied": false,
           "workload": "orders-v1/7/4/read_heavy/read_heavy/read_heavy/write_heavy/write_heavy/write_heavy",
           "blocked": false,
