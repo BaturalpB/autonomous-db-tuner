@@ -1,0 +1,191 @@
+{
+  "start": "2026-12-29T16:42:22.491151+00:00",
+  "baseline": [
+    0,
+    0
+  ],
+  "windows": [
+    {
+      "window": 1,
+      "count": 2928,
+      "errors": [],
+      "p95_ms": 77.9999999795109,
+      "elapsed": 300.2029999999795,
+      "event": {
+        "kind": "active",
+        "outcome": "AdminShutdown",
+        "recovery_ms": 157.00000000651926
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 2,
+      "count": 2932,
+      "errors": [],
+      "p95_ms": 77.9999999795109,
+      "elapsed": 600.1870000000345,
+      "event": {
+        "kind": "idle",
+        "outcome": "idle_replaced",
+        "recovery_ms": 125.0
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 3,
+      "count": 2912,
+      "errors": [],
+      "p95_ms": 77.9999999795109,
+      "elapsed": 900.3120000000345,
+      "event": {
+        "kind": "metadata",
+        "outcome": "OperationalError",
+        "recovery_ms": 233.9999999385327
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 4,
+      "count": 2948,
+      "errors": [],
+      "p95_ms": 77.9999999795109,
+      "elapsed": 1200.1870000000345,
+      "event": {
+        "kind": "active",
+        "outcome": "AdminShutdown",
+        "recovery_ms": 141.0000000614673
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 5,
+      "count": 2996,
+      "errors": [],
+      "p95_ms": 62.999999965541065,
+      "elapsed": 1500.1870000000345,
+      "event": {
+        "kind": "idle",
+        "outcome": "idle_replaced",
+        "recovery_ms": 141.0000000614673
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 6,
+      "count": 2972,
+      "errors": [],
+      "p95_ms": 62.999999965541065,
+      "elapsed": 1800.25,
+      "event": {
+        "kind": "metadata",
+        "outcome": "OperationalError",
+        "recovery_ms": 234.99999998603016
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 7,
+      "count": 2908,
+      "errors": [],
+      "p95_ms": 79.00000002700835,
+      "elapsed": 2100.25,
+      "event": {
+        "kind": "active",
+        "outcome": "AdminShutdown",
+        "recovery_ms": 204.00000002700835
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 8,
+      "count": 2892,
+      "errors": [],
+      "p95_ms": 78.00000009592623,
+      "elapsed": 2400.2179999999935,
+      "event": {
+        "kind": "idle",
+        "outcome": "idle_replaced",
+        "recovery_ms": 155.9999999590218
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 9,
+      "count": 2932,
+      "errors": [],
+      "p95_ms": 77.9999999795109,
+      "elapsed": 2700.234000000055,
+      "event": {
+        "kind": "metadata",
+        "outcome": "OperationalError",
+        "recovery_ms": 188.0000000819564
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 10,
+      "count": 2964,
+      "errors": [],
+      "p95_ms": 63.00000008195639,
+      "elapsed": 3000.2029999999795,
+      "event": {
+        "kind": "active",
+        "outcome": "AdminShutdown",
+        "recovery_ms": 157.00000000651926
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 11,
+      "count": 2984,
+      "errors": [],
+      "p95_ms": 62.999999965541065,
+      "elapsed": 3300.2029999999795,
+      "event": {
+        "kind": "idle",
+        "outcome": "idle_replaced",
+        "recovery_ms": 140.99999994505197
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 12,
+      "count": 3004,
+      "errors": [],
+      "p95_ms": 62.000000034458935,
+      "elapsed": 3600.295999999973,
+      "event": {
+        "kind": "metadata",
+        "outcome": "OperationalError",
+        "recovery_ms": 233.9999999385327
+      },
+      "active": 0,
+      "idle": 4
+    }
+  ],
+  "elapsed": 3600.3429999999935,
+  "final": [
+    0,
+    0
+  ],
+  "passed": true,
+  "all_initial": [
+    0,
+    0
+  ],
+  "all_final": [
+    0,
+    0
+  ]
+}

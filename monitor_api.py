@@ -7,8 +7,11 @@ from monitor_history import capture, delta, history, HistoryUnavailable
 import json
 import os
 import re
+import logging
 
 from fastapi import FastAPI, HTTPException, Header, Depends, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 import psycopg
 
 from admission import AdmissionLimit
@@ -47,15 +50,32 @@ def access_rules(env, targets):
         raise ValueError("Invalid monitor access configuration") from None
 
 
+def viewer_keys(env,rules):
+    """Optional restriction for installations with distinct API keys."""
+    try:
+        names = json.loads(env.get("TUNER_MONITOR_VIEWERS","[]"))
+        if not isinstance(names,list) or any(not isinstance(k,str) or not re.fullmatch(
+                "TUNER_KEY_[A-Z0-9_]+",k) for k in names):
+            raise ValueError
+        viewers = {("Bearer " + env[k]).encode() for k in names}
+        if not viewers<=rules.keys() or len(viewers)!=len(names):
+            raise ValueError
+        return viewers
+    except (ValueError,KeyError,TypeError):
+        raise ValueError("Invalid monitor viewer configuration") from None
+
+
 @asynccontextmanager
 async def lifespan(app):
     app.state.targets = profiles()
     app.state.rules = access_rules(os.environ, app.state.targets)
+    app.state.viewers = viewer_keys(os.environ,app.state.rules)
     app.state.pool = MonitorPool(int(os.environ.get("TUNER_POOL_SIZE", "3")))
     try:
         yield
     finally:
         app.state.pool.close()
+        app.state.viewers.clear()
         app.state.rules.clear()
         app.state.targets.clear()
 
@@ -72,9 +92,14 @@ def authorize(response: Response, authorization: list[str] | None = Header(None)
     return allowed
 
 
-app = FastAPI(title="Tuner Monitor", version="4.2.9", lifespan=lifespan,
+app = FastAPI(title="Tuner Monitor", version="4.3.9", lifespan=lifespan,
               dependencies=[Depends(authorize)], openapi_url=None)
 app.add_middleware(AdmissionLimit, limit=8)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request,exc):
+    return JSONResponse({"detail":"Invalid monitor request"},status_code=422)
 
 
 @app.get("/profiles")
@@ -89,7 +114,9 @@ def report(name: str, allowed=Depends(authorize)):
 
 @app.post("/profiles/{name}/runs")
 def record_run(name: str, run_id: UUID | None = Header(None, alias="Idempotency-Key"),
-               allowed=Depends(authorize)):
+               allowed=Depends(authorize), authorization: list[str] | None = Header(None)):
+    if name in allowed and authorization[0].encode() in app.state.viewers:
+        raise HTTPException(403,"Viewer cannot capture")
     return execute(name, allowed, capture, name, run_id)
 
 
@@ -118,6 +145,8 @@ def execute(name, allowed, operation, *args):
     except HistoryUnavailable:
         raise HTTPException(503, "Metadata unavailable") from None
     except psycopg.Error:
+        # Never log the original exception, request, connection, SQL or headers.
+        logging.getLogger("tuner.monitor").warning("monitor_database_unavailable")
         raise HTTPException(503, "Target unavailable") from None
     except ValueError:
         raise HTTPException(422, "Invalid configuration or inventory limit exceeded") from None

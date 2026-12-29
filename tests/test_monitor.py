@@ -417,3 +417,40 @@ def test_workload_delta(pair, metadata, capsys):
         metadata.execute("UPDATE tuner_meta.runs SET snapshot=snapshot-'counters' WHERE run_id=%s",
                          (second,))
         assert client.get(path + "/delta").json()["status"] == "missing_counters"
+
+
+def test_viewer_capture_boundary(pair,metadata,monkeypatch,caplog):
+    import monitor_api
+    monkeypatch.delenv("TUNER_MONITOR_TOKEN")
+    secret = "NOT-FOR-LOGS-"*4
+    monkeypatch.setenv("TUNER_KEY_VIEWER",secret)
+    monkeypatch.setenv("TUNER_KEY_COLLECTOR","z"*32)
+    monkeypatch.setenv("TUNER_MONITOR_ACCESS",'{"TUNER_KEY_VIEWER":["sales"],"TUNER_KEY_COLLECTOR":["sales"]}')
+    monkeypatch.setenv("TUNER_MONITOR_VIEWERS",'["TUNER_KEY_VIEWER"]')
+    with TestClient(app) as client:
+        client.headers["Authorization"] = "Bearer " + secret
+        assert client.get("/profiles/sales/shadow").status_code==200
+        assert client.get("/profiles/clinic/shadow").status_code==404
+        assert client.post("/profiles/clinic/runs").status_code==404
+        assert client.post("/profiles/sales/runs").status_code==403
+        client.headers["Authorization"] = "Bearer " + "z"*32
+        assert client.post("/profiles/sales/runs").status_code==200
+        bad = client.post("/profiles/sales/runs",headers={"Idempotency-Key":secret})
+        assert bad.status_code==422
+        def fail(*args):
+            raise psycopg.OperationalError("SELECT private-literal password=PASSWORD_CANARY " +
+                                           "postgresql://dsn-canary Bearer "+secret)
+        monkeypatch.setattr(monitor_api,"shadow",fail)
+        response = client.get("/profiles/sales/shadow")
+        assert response.status_code==503
+        assert "monitor_database_unavailable" in caplog.text
+        payload = json.dumps(metadata.execute("SELECT snapshot FROM tuner_meta.runs").fetchall())
+        for token in (secret,"private-literal","SELECT ","PASSWORD_CANARY","dsn-canary","Bearer "):
+            assert token not in payload+bad.text+response.text+caplog.text
+
+
+@pytest.mark.parametrize("value",["{}","bad",'["none"]','["TUNER_KEY_X"]','["TUNER_KEY_X","TUNER_KEY_X"]'])
+def test_viewer_config(value):
+    from monitor_api import viewer_keys
+    with pytest.raises(ValueError):
+        viewer_keys({"TUNER_MONITOR_VIEWERS":value,"TUNER_KEY_X":"k"*32},{})

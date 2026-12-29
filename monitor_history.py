@@ -1,5 +1,6 @@
 """Explicit snapshot capture. No schema changes on monitored databases."""
 from monitor_delta import compare
+from shadow_record import digest, records, source
 import os
 from uuid import UUID, uuid4
 
@@ -55,9 +56,10 @@ def capture(pool, target, profile, run_id=None):
         counters = {}
         sample_data = read_target(db, counters)
         timestamp = db.execute("SELECT clock_timestamp()").fetchone()[0]
-    report = render_report(*sample_data, search_path=target.search_path)
+    report = render_report(*sample_data, search_path=target.search_path, link_queries=True)
     summary, details = snapshot(report)
     details["counters"] = counters
+    details["shadow"] = source(report, digest([*key[:3],str(key[3])]),digest(key[1:3]))
     with store.connect() as meta, meta.transaction():
         meta.execute("SET LOCAL statement_timeout = '5s'")
         meta.execute("""
@@ -98,7 +100,7 @@ def history(pool, target, profile, limit=20):
             for i, r, t, s in rows]
 
 
-def delta(pool, target, profile):
+def delta(pool, target, profile, *, evidence=False):
     """Read only the two most recent saved samples. Never trigger another capture."""
     store = repository()
     with pool.session(target) as db:
@@ -107,11 +109,12 @@ def delta(pool, target, profile):
         meta.execute("SET TRANSACTION READ ONLY")
         meta.execute("SET LOCAL statement_timeout = '5s'")
         rows = meta.execute("""
-            SELECT r.run_id, r.captured_at, r.snapshot->'counters'
+            SELECT r.run_id, r.captured_at, r.snapshot->'counters',
+                   CASE WHEN %s THEN r.snapshot->'shadow' END
             FROM tuner_meta.instances i JOIN tuner_meta.runs r ON i.id=r.instance_id
             WHERE (i.profile,i.cluster_id,i.database_oid,i.lineage)=(%s,%s,%s,%s)
             ORDER BY r.captured_at DESC,r.run_id DESC LIMIT 2
-        """, key).fetchall()
+        """, (evidence,*key)).fetchall()
     if len(rows) < 2:
         return dict(status="baseline" if rows else "no_history", observed=None,
                     queries=[], interval_seconds=None)
@@ -121,4 +124,6 @@ def delta(pool, target, profile):
     result.update(previous_run=str(previous[0]), current_run=str(current[0]),
                   start=previous[1].isoformat(), end=current[1].isoformat(),
                   interval_seconds=seconds)
+    if evidence:
+        result['records'] = records(result,previous[3],current[3])
     return result

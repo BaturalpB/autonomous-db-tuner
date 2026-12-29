@@ -38,7 +38,7 @@ def fingerprint(query):
     return sha256(sql.encode()).hexdigest()
 
 
-def advise(tables, edges, rows, *, search_path=()):
+def advise(tables, edges, rows, *, search_path=(), link_queries=False):
     candidates = {}
     workload = defaultdict(lambda: dict(calls=0, total_ms=0.0))
     reasons = Counter()
@@ -73,6 +73,8 @@ def advise(tables, edges, rows, *, search_path=()):
         for schema, table, cols in matches:
             item = candidate((schema, table), list(cols))
             if item:
+                if link_queries:
+                    item.setdefault("queryids",[]).append(str(queryid))
                 suggested = True
                 item["observed_ms"] += ms
         if not reason:

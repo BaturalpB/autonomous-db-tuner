@@ -2,6 +2,7 @@
 from math import isfinite
 
 from monitor_history import delta
+from decision_budget import assess, measurement
 
 
 def rank(rows):
@@ -15,12 +16,13 @@ def rank(rows):
 
 
 def shadow(pool, target, profile):
-    period = delta(pool, target, profile)
+    period = delta(pool, target, profile, evidence=True)
     rows = [((r["userid"],r["queryid"]),r["delta"]["calls"],r["delta"]["mean_ms"])
             for r in period["queries"] if r["status"]=="measured"]
     scores = rank(rows)
     total = sum(x for _,x in scores)
     return dict(mode="shadow", applied=False, status=period["status"],
+                records=period.get("records",[]),
                 current_run=period.get("current_run"), previous_run=period.get("previous_run"),
                 excluded=sum(r["delta"] is None for r in period["queries"]),
                 decision="inspect" if total and period["status"]=="complete" else "abstain",
@@ -42,3 +44,12 @@ def review(before, after, size, capacity, *, committed=False):
         elif (b>=a if field=="weighted_read_ms" else b>a*1.10):
             reasons.append(reason)
     return dict(decision="abstain" if reasons else "manual_review",reasons=reasons,applied=False)
+
+
+def review_mixed(before, after, limits):
+    """Only this v4.3 gate accepts new committed benchmark pairs."""
+    try:
+        return assess(measurement(before), measurement(after), limits)
+    except (ValueError, KeyError, TypeError, OverflowError):
+        return dict(decision="abstain", reasons=["invalid_measurement_or_budget"],
+                    reward=None, applied=False)

@@ -1,5 +1,12 @@
 # Sürüm geçmişi
 
+## 4.3.9 · Yerel sürüm adayı
+
+- 4.3.0–2 · [Geçmiş hedefler](AUDIT-v4.3.md), sürümlü WAL, TPS, yazma ve disk bütçeleri, önceki zaman aralığından politika bağlamı ve ayrı SQLite olayları.
+- 4.3.3–4 · Beş sorgu ailesi için kalibrasyon, dört trafik profili ve aynı ayrılmış kararlar üzerinde özellik çıkarma deneyi.
+- 4.3.5–7 · Gölge kayıtlarını laboratuvar ölçümüyle eşleştirme, ayrı onay rolü, tek kullanımlık başvuru, işlem içi geri alma, isteğe bağlı görüntüleme anahtarları ve kapsamı sınırlı saklama aracı.
+- 4.3.8–9 · [Kesinti, karşılaştırma ve kabul raporu](RELEASE-v4.3.md), [sonraki deneylerin başlangıcı](ROADMAP-v4.4.md).
+
 ## 4.2.9 · Yerel
 
 - 4.2.0 ve 4.2.8 · İki kümeli P95 denetimi, isteğe bağlı Actions iş akışı, havuz kesintisi ve sürekli yük deneyi.

@@ -1,0 +1,183 @@
+{
+  "start": "2026-12-29T16:36:04.650112+00:00",
+  "baseline": [
+    0,
+    0
+  ],
+  "windows": [
+    {
+      "window": 1,
+      "count": 3044,
+      "errors": [],
+      "p95_ms": 62.000000034458935,
+      "elapsed": 300.23400000005495,
+      "event": {
+        "kind": "active",
+        "outcome": "AdminShutdown",
+        "recovery_ms": 187.00000003445894
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 2,
+      "count": 2928,
+      "errors": [],
+      "p95_ms": 77.9999999795109,
+      "elapsed": 600.2030000000959,
+      "event": {
+        "kind": "idle",
+        "outcome": "idle_replaced",
+        "recovery_ms": 156.00000007543713
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 3,
+      "count": 2984,
+      "errors": [],
+      "p95_ms": 62.999999965541065,
+      "elapsed": 900.234000000055,
+      "event": {
+        "kind": "metadata",
+        "outcome": "OperationalError",
+        "recovery_ms": 219.0000000409782
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 4,
+      "count": 2984,
+      "errors": [],
+      "p95_ms": 62.999999965541065,
+      "elapsed": 1200.1870000000345,
+      "event": {
+        "kind": "active",
+        "outcome": "AdminShutdown",
+        "recovery_ms": 155.9999999590218
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 5,
+      "count": 2980,
+      "errors": [],
+      "p95_ms": 63.00000008195639,
+      "elapsed": 1500.140000000014,
+      "event": {
+        "kind": "idle",
+        "outcome": "idle_replaced",
+        "recovery_ms": 140.00000001396984
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 6,
+      "count": 3036,
+      "errors": [],
+      "p95_ms": 47.0000000204891,
+      "elapsed": 1800.234000000055,
+      "event": {
+        "kind": "metadata",
+        "outcome": "OperationalError",
+        "recovery_ms": 187.00000003445894
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 7,
+      "count": 3036,
+      "errors": [],
+      "p95_ms": 47.0000000204891,
+      "elapsed": 2100.25,
+      "event": {
+        "kind": "active",
+        "outcome": "AdminShutdown",
+        "recovery_ms": 202.9999999795109
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 8,
+      "count": 3004,
+      "errors": [],
+      "p95_ms": 62.999999965541065,
+      "elapsed": 2400.1720000000205,
+      "event": {
+        "kind": "idle",
+        "outcome": "idle_replaced",
+        "recovery_ms": 125.0
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 9,
+      "count": 2928,
+      "errors": [],
+      "p95_ms": 94.0000000409782,
+      "elapsed": 2700.25,
+      "event": {
+        "kind": "metadata",
+        "outcome": "OperationalError",
+        "recovery_ms": 202.9999999795109
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 10,
+      "count": 2956,
+      "errors": [],
+      "p95_ms": 77.9999999795109,
+      "elapsed": 3000.1870000000345,
+      "event": {
+        "kind": "active",
+        "outcome": "AdminShutdown",
+        "recovery_ms": 155.9999999590218
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 11,
+      "count": 3012,
+      "errors": [],
+      "p95_ms": 62.999999965541065,
+      "elapsed": 3300.1870000000345,
+      "event": {
+        "kind": "idle",
+        "outcome": "idle_replaced",
+        "recovery_ms": 125.0
+      },
+      "active": 0,
+      "idle": 4
+    },
+    {
+      "window": 12,
+      "count": 3044,
+      "errors": [],
+      "p95_ms": 47.0000000204891,
+      "elapsed": 3600.2810000000754,
+      "event": {
+        "kind": "metadata",
+        "outcome": "OperationalError",
+        "recovery_ms": 219.0000000409782
+      },
+      "active": 0,
+      "idle": 4
+    }
+  ],
+  "elapsed": 3600.328000000096,
+  "final": [
+    0,
+    0
+  ],
+  "passed": true
+}

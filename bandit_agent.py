@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlglot.errors import SqlglotError
 
 from analyzer import candidates
+from decision_budget import Contract, Limits, Window, assess
 from config_tuner import SPACE
 from feedback_analyzer import feedback_summary
 from rewrite_advisor import inspect_query, parse_query
@@ -69,6 +70,27 @@ class Context(Inputs):
             arms.append("add_index")
         arms.extend(["tune_config", "no_op"] if self.cost is not None and self.cost >= 1000 else ["no_op", "tune_config"])
         return arms
+
+
+class PriorWindow(Contract):
+    write_ratio: float = Field(ge=0,le=1)
+    selectivity: float = Field(ge=0,le=1)
+    table_bytes: int = Field(gt=0)
+    remaining_bytes: int = Field(ge=0)
+
+
+class MixedContext(Contract):
+    """Offline only. Separate feature and reward vocabulary from legacy API."""
+    prior: PriorWindow
+    limits: Limits
+    omit_write: bool = False
+
+    def key(self):
+        w = self.prior
+        writes = "-" if self.omit_write else str(int(w.write_ratio*4))
+        return "/".join(("context-43.1",self.limits.key(),writes,
+                         str(int(w.selectivity*100)),str(w.table_bytes.bit_length()),
+                         str(w.remaining_bytes.bit_length())))
 
 
 class Recommendation(Inputs):
@@ -174,6 +196,33 @@ class BanditAgent:
             reason += " · " + ", ".join(SPACE)
         return {"action": chosen, "confidence": n / (n + 5), "reason": reason,
                 "context": ctx.model_dump(), "mean_reward": mean}
+
+    @staticmethod
+    def mixed_table(db):
+        db.execute("""CREATE TABLE IF NOT EXISTS mixed_events (
+            context TEXT NOT NULL, workload TEXT NOT NULL, reward REAL NOT NULL,
+            breakdown TEXT NOT NULL, PRIMARY KEY(context,workload))""")
+
+    def learn_mixed(self, ctx: MixedContext, before: Window, after: Window):
+        import json
+        if ctx.prior.remaining_bytes < ctx.limits.index_bytes:
+            raise ValueError("Capacity below profile budget")
+        result = assess(before,after,ctx.limits)
+        with self.store() as db:
+            self.mixed_table(db)
+            db.execute("""INSERT INTO mixed_events VALUES (?,?,?,?)
+                ON CONFLICT(context,workload) DO NOTHING""",
+                       (ctx.key(),before.workload,result["reward"],json.dumps(result)))
+        return result
+
+    def choose_mixed(self, ctx: MixedContext):
+        # Greedy replay of paired rewards. No-op is observed by construction (zero).
+        with self.store() as db:
+            self.mixed_table(db)
+            n, mean = db.execute("SELECT count(*),avg(reward) FROM mixed_events WHERE context=?",
+                                 (ctx.key(),)).fetchone()
+        use = n>=4 and mean>0 and ctx.prior.remaining_bytes>=ctx.limits.index_bytes
+        return dict(action="add_index" if use else "no_op", support=n, mean=mean, applied=False)
 
     def warm_start(self, rows, *, db_id="local", costs=None):
         """Import verified indexes once per source and measurement. Unmeasured penalties default to zero."""

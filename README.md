@@ -1,4 +1,10 @@
-# Autonomous DB Tuner · v4.2.9
+# Autonomous DB Tuner · v4.3.9
+
+[Karar ölçümleri ve kurulum](RELEASE-v4.3.md) · [16 alanın denetimi](AUDIT-v4.3.md) · [v4.4 hazırlığı](ROADMAP-v4.4.md) · [v5.0 planı](ROADMAP-v5.0.md)
+
+**4.3.9** · İzleme profillerinde iki yeni kayıt sonrası gölge raporuna dönemle ilişkili aday kimlikleri eklenir. Ham sorgu metni metadata deposuna aktarılmaz. Onay deneyi yalnız atılabilir PostgreSQL kopyasında çalışır ve oluşturulan indeks geri alınır. Kalıcı indeks uygulama yolu eklenmedi. Karma trafik ölçümü ve öğrenen politika değerlendirmesi çevrimdışıdır.
+
+**4.3.9 in English** · The read-only shadow report links active candidates across two compatible snapshots. Mixed traffic budgets, family calibration and policy replay run offline. The approval exercise creates and rolls back one index on a disposable clone. No live DDL endpoint is exposed.
 
 **PostgreSQL 16 · HypoPG · pg_stat_statements · SQLGlot · FastAPI**
 

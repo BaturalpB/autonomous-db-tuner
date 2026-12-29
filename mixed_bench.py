@@ -15,6 +15,7 @@ from dotenv import dotenv_values
 from psycopg import sql
 
 from demo.seed import seed
+from decision_budget import measurement
 
 MIX = {"read_heavy": (90, 5, 4, 1), "balanced": (50, 20, 20, 10)}
 SQL = {
@@ -25,9 +26,12 @@ SQL = {
 }
 
 
+PROFILES = {**MIX, "write_heavy": (10, 35, 35, 20)}
+
+
 def schedule(profile, worker, trial):
     rng = Random(100 * trial + worker)
-    ops = [op for op, count in zip(SQL, MIX[profile]) for _ in range(count)]
+    ops = [op for op, count in zip(SQL, PROFILES[profile]) for _ in range(count)]
     rng.shuffle(ops)
     base = 1 + worker * 1000
     return [(op, rng.randint(1, 500) if op == "select" else
@@ -49,6 +53,11 @@ def summarize(samples, elapsed):
 def phase(db, workers, profile, trial, indexed, *, batches=1):
     if type(batches) is not int or not 1<=batches<=10:
         raise ValueError("Use 1..10 disjoint batches")
+    plan = [profile]*batches
+    if profile == "shift":
+        if batches < 2:
+            raise ValueError("Need at least two batches")
+        plan = ["read_heavy" if b<batches//2 else "write_heavy" for b in range(batches)]
     db.execute("DROP TABLE IF EXISTS tuner_v03.bench")
     db.execute("CREATE TABLE bench (LIKE orders INCLUDING INDEXES)")
     db.execute("INSERT INTO bench SELECT * FROM orders ORDER BY id")
@@ -65,14 +74,18 @@ def phase(db, workers, profile, trial, indexed, *, batches=1):
     start = None
     gate = Barrier(len(workers), action=begin, timeout=15)
 
+    shift = Barrier(len(workers), timeout=30)
+
     def replay(pair):
         i, conn = pair
         ops = [(op,key if op=="select" else key+100*b)
-               for b in range(batches)
-               for op,key in schedule(profile,i,trial+b*100)]
+               for b, kind in enumerate(plan)
+               for op,key in schedule(kind,i,trial+b*100)]
         samples = []
         gate.wait()
-        for op, key in ops:
+        for j,(op,key) in enumerate(ops):
+            if profile=="shift" and j==100*(batches//2):
+                shift.wait()
             tick = perf_counter()
             cursor = conn.execute(SQL[op], (key,))
             if op == "select":
@@ -91,7 +104,11 @@ def phase(db, workers, profile, trial, indexed, *, batches=1):
                       (wal_start,)).fetchone()
     metrics = summarize([s for batch, _ in runs for s in batch], max(t for _, t in runs)-start)
     size = db.execute("SELECT pg_relation_size('bench_idx')").fetchone()[0] if indexed else 0
-    return dict(profile=profile, trial=trial, indexed=indexed, index_bytes=size, wal_bytes=int(wal), **metrics)
+    workload = f"orders-v1/{trial}/{len(workers)}/" + "/".join(plan)
+    row = dict(workload=workload, committed=all(c.autocommit for c in workers),
+                profile=profile, trial=trial, indexed=indexed, index_bytes=size, wal_bytes=int(wal), **metrics)
+    measurement(row).metrics()  # Fail at the source on malformed counters or rates.
+    return row
 
 
 def run():

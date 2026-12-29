@@ -1,0 +1,129 @@
+{
+  "record": {
+    "schema_id": "8d2a501cfa1cbdef280eb55f1d8c32900949654131a096642720fb0ee311aa44",
+    "target_id": "6183194e86761e3e8f358b5beca270abd20a46354eba75b0d5b54b4be4c91486",
+    "database_id": "74c85131040fad129151df91fa510db01b85d0d51ba86c225be4a3d961c6065f",
+    "model": "uncalibrated-1",
+    "policy": "observed-43.1",
+    "start": "2026-12-29T16:46:04.998484+00:00",
+    "end": "2026-12-29T16:46:05.091276+00:00",
+    "previous_run": "09dfd743-3fd5-4fbd-9d32-e2470863918d",
+    "current_run": "7c48d23b-95ce-4398-ac26-1c1003ccfbdf",
+    "candidate": {
+      "table": "events",
+      "method": "btree",
+      "schema": "sales",
+      "columns": [
+        "id"
+      ]
+    },
+    "candidate_id": "3d57992a717ee3c69f251eaeb8d820457b3d0f83de48df3436589f7646b17cce",
+    "queryids": [
+      "-6100663462563354526"
+    ],
+    "expected_gain_pct": null,
+    "uncertainty": "unmeasured",
+    "record_id": "63984635dafdf713e9f6a93fae5c446fecf11a6e096b56b4d1b9961dff4d558b"
+  },
+  "calibration": {
+    "record_id": "63984635dafdf713e9f6a93fae5c446fecf11a6e096b56b4d1b9961dff4d558b",
+    "candidate_id": "3d57992a717ee3c69f251eaeb8d820457b3d0f83de48df3436589f7646b17cce",
+    "target_id": "6183194e86761e3e8f358b5beca270abd20a46354eba75b0d5b54b4be4c91486",
+    "lab": "791e8cc8918f4f32174d61f4fbfef1856b10a9699a7ab97c3ee2d51f4adcc29d",
+    "schema_id": "8d2a501cfa1cbdef280eb55f1d8c32900949654131a096642720fb0ee311aa44",
+    "capacity": 5242880,
+    "actual_bytes": 1359872,
+    "model": "hypopg-joint-1",
+    "policy": "observed-43.1",
+    "expected_cost_gain_pct": 99.51032806804375,
+    "measured_read_gain_pct": 99.60483496048349,
+    "paired_range_pct": [
+      99.59683671887115,
+      99.61282329255073
+    ],
+    "read_trials_ms": [
+      12.898,
+      0.052,
+      0.05,
+      12.914000000000001
+    ],
+    "applied": false,
+    "evidence_id": "3d870075c9a5ed3c04da8177c1691455d7f68f7a40a10cb24e0a7c33747e6ef9"
+  },
+  "forecast": {
+    "schema_id": "8d2a501cfa1cbdef280eb55f1d8c32900949654131a096642720fb0ee311aa44",
+    "target_id": "6183194e86761e3e8f358b5beca270abd20a46354eba75b0d5b54b4be4c91486",
+    "database_id": "74c85131040fad129151df91fa510db01b85d0d51ba86c225be4a3d961c6065f",
+    "model": "clone-abba-1",
+    "policy": "observed-43.1",
+    "start": "2026-12-29T16:46:04.998484+00:00",
+    "end": "2026-12-29T16:46:05.091276+00:00",
+    "previous_run": "09dfd743-3fd5-4fbd-9d32-e2470863918d",
+    "current_run": "7c48d23b-95ce-4398-ac26-1c1003ccfbdf",
+    "candidate": {
+      "table": "events",
+      "method": "btree",
+      "schema": "sales",
+      "columns": [
+        "id"
+      ]
+    },
+    "candidate_id": "3d57992a717ee3c69f251eaeb8d820457b3d0f83de48df3436589f7646b17cce",
+    "queryids": [
+      "-6100663462563354526"
+    ],
+    "expected_gain_pct": 99.60483496048349,
+    "uncertainty": {
+      "kind": "paired_range_pct",
+      "values": [
+        99.59683671887115,
+        99.61282329255073
+      ]
+    },
+    "record_id": "63984635dafdf713e9f6a93fae5c446fecf11a6e096b56b4d1b9961dff4d558b",
+    "calibration_id": "3d870075c9a5ed3c04da8177c1691455d7f68f7a40a10cb24e0a7c33747e6ef9",
+    "forecast_id": "b6f0099697c96e10cf23e921f00c5068fa9f2e5741af016123e14fd2486faed2"
+  },
+  "proof": {
+    "record_id": "63984635dafdf713e9f6a93fae5c446fecf11a6e096b56b4d1b9961dff4d558b",
+    "candidate_id": "3d57992a717ee3c69f251eaeb8d820457b3d0f83de48df3436589f7646b17cce",
+    "target_id": "6183194e86761e3e8f358b5beca270abd20a46354eba75b0d5b54b4be4c91486",
+    "lab": "791e8cc8918f4f32174d61f4fbfef1856b10a9699a7ab97c3ee2d51f4adcc29d",
+    "schema_id": "8d2a501cfa1cbdef280eb55f1d8c32900949654131a096642720fb0ee311aa44",
+    "capacity": 5242880,
+    "actual_bytes": 1359872,
+    "model": "hypopg-joint-1",
+    "policy": "observed-43.1",
+    "expected_cost_gain_pct": 99.51032806804375,
+    "measured_read_gain_pct": 99.42134094591468,
+    "paired_range_pct": [
+      99.29099411675969,
+      99.55780164245104
+    ],
+    "read_trials_ms": [
+      12.664000000000001,
+      0.056,
+      0.094,
+      13.258
+    ],
+    "applied": false,
+    "evidence_id": "536bf69243e11d07d76ee8071b947d13d8c412ba76422883d65185c56831f82a"
+  },
+  "error_pp": -0.18349401456880798,
+  "attempts": [
+    {
+      "id": "82630182f676f592cc9920ae5c66ec0c7cd47c8a6242d132343f4702b2921356",
+      "verified_bytes": 1359872,
+      "state": "rolled_back",
+      "applied": false
+    },
+    {
+      "state": "denied"
+    }
+  ],
+  "indexes_after": [
+    0,
+    0
+  ],
+  "passed": true
+}

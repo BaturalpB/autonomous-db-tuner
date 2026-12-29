@@ -137,3 +137,75 @@ def guarded(training, held):
     return dict(methods=results,train_support=len(values),enabled=enabled,applied=False,
                 beats_references=len(held)>=60 and results["guarded"]["reward"]>best,
                 training=training,held=held)
+
+
+# This is a within-family calibration study, separate from schema holdout above.
+FAMILIES = ("lookup","join","group","rank","anti")
+LOW_CV = .10
+
+
+def family_metrics(rows, key):
+    actual = np.array([r["actual_ms"] for r in rows])
+    if not rows or not np.isfinite(actual).all() or min(actual)<=0:
+        raise ValueError("Invalid durations")
+    errors = sorted(abs(r[key]-r["actual_ms"]) for r in rows)
+    if not all(map(isfinite,errors)):
+        raise ValueError("Invalid predictions")
+    cv = float(np.std(actual)/np.mean(actual))
+    return dict(n=len(rows),cv=cv,mae_ms=fmean(errors),p95_ms=errors[ceil(.95*len(rows))-1],
+                r2=metrics(rows,key)["r2"] if cv>=LOW_CV else None)
+
+
+def family_estimate(models, family, x, cost):
+    if family not in FAMILIES or family not in models:
+        if not isfinite(cost) or cost<0:
+            raise ValueError("Invalid planner cost")
+        return dict(source="plan",cost=cost,predicted_ms=None)
+    model = models[family]
+    value = float(model.predict([x])[0])
+    if not isfinite(value):
+        raise ValueError("Invalid estimate")
+    return dict(source="local",cost=cost,predicted_ms=max(0,value))
+
+
+def calibrate(train, validation):
+    from sklearn.dummy import DummyRegressor
+    models, report = {}, {}
+    for name in FAMILIES:
+        fit_rows, held = [[r for r in part if r["family"]==name] for part in (train,validation)]
+        x = [r["x"] for r in fit_rows]
+        y = [r["actual_ms"] for r in fit_rows]
+        methods = dict(median=DummyRegressor(strategy="median"),
+                       ridge=make_pipeline(StandardScaler(),Ridge(alpha=1)),
+                       forest=RandomForestRegressor(n_estimators=64,random_state=42,n_jobs=1))
+        scores = {}
+        for k,model in methods.items():
+            model.fit(x,y)
+            scores[k] = family_metrics(predict(model,held,median(y)),"predicted_ms")
+        best = min(scores,key=lambda k:(scores[k]["mae_ms"],scores[k]["p95_ms"]))
+        models[name] = methods[best]
+        report[name] = dict(selected=best,validation=scores,median=median(y))
+    return models,report
+
+
+def study(train,validation,test):
+    seen = set()
+    for part in (train,validation,test):
+        if set(r["family"] for r in part)!=set(FAMILIES):
+            raise ValueError("Missing family")
+        for r in part:
+            key = r["family"],r["k"]
+            if key in seen:
+                raise ValueError("Repeated family and parameter")
+            seen.add(key)
+    models,report = calibrate(train,validation)
+    scored = []
+    for r in test:
+        name = r["family"]
+        result = family_estimate(models,name,r["x"],r["cost"])
+        scored.append(dict(r,local_ms=result["predicted_ms"],median_ms=report[name]["median"]))
+    for name,info in report.items():
+        rows = [r for r in scored if r["family"]==name]
+        info["test"] = {k:family_metrics(rows,k) for k in ("global_ms","median_ms","local_ms")}
+    return dict(families=report,train=train,validation=validation,test=scored,low_cv=LOW_CV,
+                fallback=family_estimate(models,"unknown",[],100),promoted=False)

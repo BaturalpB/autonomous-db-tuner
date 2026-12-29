@@ -144,7 +144,7 @@ def read_target(db, counters=None):
     return version, readonly, privileged, stats, create, tables, edges, status, rows, selection
 
 
-def render_report(version, readonly, privileged, stats, create, tables, edges, status, rows, selection, *, search_path=()):
+def render_report(version, readonly, privileged, stats, create, tables, edges, status, rows, selection, *, search_path=(), link_queries=False):
     warnings = []
     if privileged or create or any(t["writable"] for t in tables.values()):
         warnings.append("excess_privileges")
@@ -154,4 +154,4 @@ def render_report(version, readonly, privileged, stats, create, tables, edges, s
         warnings.append(status)
     return dict(server_version=version, read_only=readonly, warnings=warnings,
                 statistics=status, selection=selection, tables=list(tables.values()), relationships=edges,
-                **advise(tables, edges, rows, search_path=search_path))
+                **advise(tables, edges, rows, search_path=search_path, link_queries=link_queries))
