@@ -1,5 +1,12 @@
 # Sürüm geçmişi
 
+## 4.4.9 · Sürüm adayı
+
+- 4.4.0–1 · Sınırlı katalog sayfalama, isteğe bağlı geniş sorgu örneği, süre paydaları ve iptal durumları.
+- 4.4.2–4 · Fiziksel sütun ve takma ad çözümü, JOIN USING, NULL, sıralama, destek dışı sorgular ve iki etiketli SQL grubu.
+- 4.4.5–6 · Dört fiziksel indeks sınıfı için PostgreSQL boyut deneyi ve laboratuvarda koşullu kalibrasyon.
+- 4.4.7–9 · Birlikte seçim, arama bütçesi, fiziksel ret, [karşılaştırma raporu](RELEASE-v4.4.md) ve [v4.5 hazırlığı](ROADMAP-v4.5.md).
+
 ## 4.3.9 · Yerel sürüm adayı
 
 - 4.3.0–2 · [Geçmiş hedefler](AUDIT-v4.3.md), sürümlü WAL, TPS, yazma ve disk bütçeleri, önceki zaman aralığından politika bağlamı ve ayrı SQLite olayları.

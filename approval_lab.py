@@ -127,7 +127,7 @@ def rehearse(db, proposal):
             db.execute("SET LOCAL search_path=pg_catalog")
             db.execute("SET LOCAL lock_timeout='500ms'")
             db.execute("SET LOCAL statement_timeout='10s'")
-            if digest(design(item))!=allowed:
+            if item!=design(item) or digest(design(item))!=allowed:
                 raise ValueError("Candidate outside permit")
             db.execute(sql.SQL("LOCK TABLE ONLY {} IN SHARE MODE").format(
                 sql.Identifier(item["schema"],item["table"])))

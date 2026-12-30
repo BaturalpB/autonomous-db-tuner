@@ -2,6 +2,8 @@
 
 [Üst plan](ROADMAP-v5.0.md) · [Başlangıç kodu](monitor.py) · [Geliştirme ölçümü](evidence43/scope44.json)
 
+[Sonuçlar ve sınırlamalar](RELEASE-v4.4.md) · [Ham deneyler](evidence44/) · [Sonraki plan](ROADMAP-v4.5.md)
+
 ## İlk gözlem
 
 v4.3.9 üzerinde `python -m tools.scope44` çalıştırıldı. Deney her seferinde atılabilir bir veritabanı oluşturur. Yalnız geliştirme kontrolüdür.

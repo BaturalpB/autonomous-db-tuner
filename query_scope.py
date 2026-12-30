@@ -28,6 +28,16 @@ def physical_table(ref, tables, path):
     return key
 
 
+def rename(mapping, alias):
+    if not mapping:
+        raise Unresolved("unsupported_projection")
+    renamed = [name(c) for c in alias.args.get("columns") or []] if alias else []
+    visible = renamed + list(mapping)[len(renamed):]
+    if len(set(visible)) != len(mapping) or len(visible) != len(mapping):
+        raise Unresolved("ambiguous_alias")
+    return dict(zip(visible, mapping.values(), strict=True))
+
+
 def bind(ref, tables, path, ctes, visit):
     alias = ref.args.get("alias")
     if ref.args.get("joins"):
@@ -44,14 +54,7 @@ def bind(ref, tables, path, ctes, visit):
             mapping = {col: col for col in tables[key]["columns"]}
     else:
         raise Unresolved("unsupported")
-    if not mapping:
-        raise Unresolved("unsupported_projection")
-    renamed = [name(c) for c in alias.args.get("columns") or []] if alias else []
-    visible = renamed + list(mapping)[len(renamed):]
-    if len(set(visible)) != len(mapping) or len(visible) != len(mapping):
-        raise Unresolved("ambiguous_alias")
-    return (name(alias.this) if alias else name(ref.this),
-            (key, dict(zip(visible, mapping.values(), strict=True))))
+    return name(alias.this) if alias else name(ref.this), (key, rename(mapping,alias))
 
 
 def resolve(col, aliases):
@@ -79,8 +82,13 @@ def projection(tree, aliases):
                                 ("limit", "offset", "group", "distinct", "having")):
         return None, None
     key, mapping = next(iter(aliases.values()))
-    if len(tree.expressions) == 1 and isinstance(tree.expressions[0], exp.Star):
-        return key, mapping
+    if len(tree.expressions) == 1:
+        star = tree.expressions[0]
+        if isinstance(star,exp.Star) or (isinstance(star,exp.Column) and star.is_star
+                                         and name(star.args["table"]) in aliases):
+            if isinstance(star,exp.Column) and star.db and name(star.args["db"])!=key[0]:
+                raise Unresolved("unknown_table")
+            return key,mapping
     out = {}
     for item in tree.expressions:
         node = item.this if isinstance(item, exp.Alias) else item
@@ -96,17 +104,26 @@ def projection(tree, aliases):
 SCALARS = (exp.Literal, exp.Parameter, exp.Placeholder, exp.Boolean)
 
 
+def scalar(node):
+    return isinstance(node, SCALARS) or (isinstance(node,exp.Neg)
+        and isinstance(node.this,exp.Literal) and not node.this.is_string)
+
+
 def simple(node, aliases):
+    if node.args.get("negate"):
+        raise Unresolved("negated_predicate")
+    if isinstance(node,exp.Is) and isinstance(node.expression,exp.Null):
+        return [(*resolve(node.this,aliases),"eq")]
     if isinstance(node, exp.Or):
         arms = [simple(arm.unnest(), aliases) for arm in node.flatten()]
         if not all(a == arms[0] and len(a) == 1 and a[0][2] == "eq" for a in arms):
             raise Unresolved("unsupported")
         return arms[0]
     if isinstance(node, exp.Between):
-        if all(isinstance(node.args[k], SCALARS) for k in ("low", "high")):
+        if all(scalar(node.args[k]) for k in ("low", "high")):
             return [(*resolve(node.this, aliases), "range")]
     if isinstance(node, exp.In) and node.expressions and all(
-            isinstance(x, SCALARS) for x in node.expressions):
+            scalar(x) for x in node.expressions):
         return [(*resolve(node.this, aliases), "eq")]
     if not isinstance(node, (exp.EQ, exp.GT, exp.GTE, exp.LT, exp.LTE)):
         raise Unresolved("unsupported")
@@ -115,7 +132,7 @@ def simple(node, aliases):
     for side in (node.left, node.right):
         if isinstance(side, exp.Column):
             refs.append((*resolve(side, aliases), kind))
-        elif not isinstance(side, SCALARS):
+        elif not scalar(side):
             raise Unresolved("unsupported")
     if not refs:
         raise Unresolved("unsupported")
@@ -138,12 +155,20 @@ def analyze(tree, tables, path=()):
         if clause:
             if clause.args.get("recursive"):
                 raise Unresolved("unsupported")
+            local = set()
             for cte in clause.expressions:
                 alias = cte.args["alias"]
-                if alias.args.get("columns"):
-                    raise Unresolved("unsupported_projection")
-                ctes[name(alias.this)] = cache(
-                    lambda body=cte.this, scope=ctes.copy(): visit(body, scope))
+                if name(alias.this) in local:
+                    raise Unresolved("ambiguous_alias")
+                local.add(name(alias.this))
+                @cache
+                def cte_source(body=cte.this,scope=ctes.copy(),label=alias,
+                               materialized=cte.args.get("materialized")):
+                    if materialized:
+                        raise Unresolved("materialized_cte")
+                    key,mapping = visit(body,scope)
+                    return key,rename(mapping,label)
+                ctes[name(alias.this)] = cte_source
         aliases = {}
         source = query.args.get("from_")
         joins = query.args.get("joins") or []
@@ -161,8 +186,16 @@ def analyze(tree, tables, path=()):
                 cols.append(col)
 
         pending = [j.args["on"] for j in joins if j.args.get("on")]
-        if any(j.args.get("using") or j.args.get("method") for j in joins):
-            issues.append("unsupported")
+        if any(j.args.get("method") for j in joins):
+            raise Unresolved("natural_join")
+        if any(j.args.get("using") for j in joins):
+            if len(joins)!=1:
+                raise Unresolved("ambiguous_using")
+            for field in joins[0].args["using"]:
+                for alias,(key,mapping) in aliases.items():
+                    if name(field) not in mapping:
+                        raise Unresolved("unknown_column")
+                    record(alias,(*key,mapping[name(field)]),"eq")
         if query.args.get("where"):
             pending.append(query.args["where"].this)
         while pending:
@@ -174,6 +207,8 @@ def analyze(tree, tables, path=()):
                 for ref in simple(node, aliases):
                     record(*ref)
             except Unresolved as exc:
+                if isinstance(node,exp.Or) or str(exc) in {"ambiguous_column","unknown_column"}:
+                    raise
                 issues.append(str(exc))
         for kind in ("group", "order"):
             if not query.args.get(kind):
@@ -185,11 +220,26 @@ def analyze(tree, tables, path=()):
             for item in columns:
                 col = item.this if isinstance(item, exp.Ordered) else item
                 try:
-                    if isinstance(col, exp.Column) and not col.table and any(
-                            p.alias and name(p.args["alias"]) == name(col.this) for p in query.expressions):
-                        raise Unresolved("ambiguous_column")
+                    if isinstance(col,exp.Column) and not col.table:
+                        outputs = [p.this for p in query.expressions
+                                   if p.alias and name(p.args["alias"])==name(col.this)]
+                        # PostgreSQL ORDER BY gives the output name precedence.
+                        # GROUP BY prefers input fields in the same situation.
+                        if kind=="order" and outputs:
+                            if len(outputs)!=1 or any(
+                                    isinstance(p,exp.Column) and name(p.this)==name(col.this)
+                                    for p in query.expressions):
+                                raise Unresolved("ambiguous_column")
+                            col = outputs[0]
+                    if isinstance(item,exp.Ordered) and bool(item.args.get("desc"))!=bool(
+                            item.args.get("nulls_first")):
+                        raise Unresolved("unsupported_order")
                     record(*resolve(col, aliases), kind)
                 except Unresolved as exc:
+                    if str(exc) in {"ambiguous_column","unknown_column"}:
+                        raise
+                    for parts in groups.values():
+                        parts[kind].clear()
                     issues.append(str(exc))
                     break
         if query.args.get("having"):

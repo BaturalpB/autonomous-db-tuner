@@ -84,7 +84,7 @@ def test_readonly_and_privilege(monkeypatch):
     with pytest.raises(RuntimeError,match="Read-only"):
         monitor.read_target(db)
     db.execute.return_value.fetchone.return_value = (160000,True,False,False,False)
-    monkeypatch.setattr(monitor,"inventory",lambda _:({},[]))
+    monkeypatch.setattr(monitor,"inventory",lambda _,**kwargs:({},[]))
     monkeypatch.setattr(monitor,"sample",lambda *_:("available",[],None))
     counters = {"rows":[1]}
     assert "limited_statistics" in monitor.render_report(*monitor.read_target(db,counters))["warnings"]

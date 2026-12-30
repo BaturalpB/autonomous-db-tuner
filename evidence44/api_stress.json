@@ -1,0 +1,110 @@
+[
+  {
+    "scenario": "short",
+    "full": false,
+    "status": "sampled",
+    "ms": 183.43,
+    "tables": 501,
+    "warnings": [],
+    "selection": {
+      "eligible": 1006,
+      "eligible_ms": 179.34330299999982,
+      "limit": 100,
+      "pages": 1,
+      "excluded_by_limit": 906,
+      "excluded_ms": 2.4847999999997796,
+      "complete": false
+    },
+    "sampled": 100,
+    "active": 0
+  },
+  {
+    "scenario": "short",
+    "full": true,
+    "status": "sampled",
+    "ms": 997.69,
+    "tables": 501,
+    "warnings": [],
+    "selection": {
+      "eligible": 1006,
+      "eligible_ms": 179.34330299999982,
+      "limit": 1000,
+      "pages": 10,
+      "excluded_by_limit": 6,
+      "excluded_ms": 0.008999999999844022,
+      "complete": false
+    },
+    "sampled": 1000,
+    "active": 0
+  },
+  {
+    "scenario": "short",
+    "full": false,
+    "status": "sampled",
+    "ms": 109.83,
+    "tables": 501,
+    "warnings": [],
+    "selection": {
+      "eligible": 1006,
+      "eligible_ms": 179.34330299999982,
+      "limit": 100,
+      "pages": 1,
+      "excluded_by_limit": 906,
+      "excluded_ms": 2.4847999999997796,
+      "complete": false
+    },
+    "sampled": 100,
+    "active": 0
+  },
+  {
+    "scenario": "wide",
+    "full": false,
+    "status": "sampled",
+    "ms": 3564.0,
+    "tables": 501,
+    "warnings": [],
+    "selection": {
+      "eligible": 1006,
+      "eligible_ms": 148.91250100000002,
+      "limit": 100,
+      "pages": 1,
+      "excluded_by_limit": 906,
+      "excluded_ms": 52.94500000000002,
+      "complete": false
+    },
+    "sampled": 100,
+    "active": 0
+  },
+  {
+    "scenario": "wide",
+    "full": true,
+    "status": "partial",
+    "ms": 8063.1,
+    "tables": 0,
+    "warnings": [
+      "analysis_deadline"
+    ],
+    "selection": null,
+    "sampled": null,
+    "active": 0
+  },
+  {
+    "scenario": "wide",
+    "full": false,
+    "status": "sampled",
+    "ms": 4292.73,
+    "tables": 501,
+    "warnings": [],
+    "selection": {
+      "eligible": 1006,
+      "eligible_ms": 148.91250100000002,
+      "limit": 100,
+      "pages": 1,
+      "excluded_by_limit": 906,
+      "excluded_ms": 52.94500000000002,
+      "complete": false
+    },
+    "sampled": 100,
+    "active": 0
+  }
+]

@@ -1,4 +1,10 @@
-# Autonomous DB Tuner · v4.3.9
+# Autonomous DB Tuner · v4.4.9
+
+[4.4 kabul raporu ve tekrar komutları](RELEASE-v4.4.md) · [Ham ölçümler](evidence44/) · [4.5 deney tasarımı](ROADMAP-v4.5.md)
+
+**4.4.9** · Salt okunur izleyici en fazla 2.500 görünür tabloyu 500'lük sayfalarla tarar. Varsayılan ilk 100 sorgu korunur. `python monitor_cli.py --profile sales --full` veya `GET /profiles/sales?full=true` ile sınır 1.000 olur. `selection.complete` ve `coverage.eligible_workload_pct` alanlarından kapsamı denetleyin. Katalog eksikse `partial` raporu öneri içermez. Boyut kalibrasyonu laboratuvarda isteğe bağlıdır.
+
+**4.4.9 in English** · The read-only monitor pages through up to 2,500 tables. Use `--full` to sample up to 1,000 statements. Check `selection.excluded_ms` for eligible time beyond the limit. Incomplete catalogs produce no suggestions. Size calibration remains opt-in in the lab. Joint search considers index interactions.
 
 [Karar ölçümleri ve kurulum](RELEASE-v4.3.md) · [16 alanın denetimi](AUDIT-v4.3.md) · [v4.4 hazırlığı](ROADMAP-v4.4.md) · [v5.0 planı](ROADMAP-v5.0.md)
 

@@ -90,7 +90,7 @@ def test_expiry_and_mismatch(example):
         lab.approve(operator,proposal)
 
 
-@pytest.mark.parametrize("failure",["schema","permit","capacity","disconnect"])
+@pytest.mark.parametrize("failure",["schema","permit","capacity","disconnect","extra_definition"])
 def test_interrupted_ddl(example,dsn,monkeypatch,failure):
     record,proof,source,db,operator,*_ = example
     proposal = lab.propose(db,record,proof)
@@ -99,6 +99,8 @@ def test_interrupted_ddl(example,dsn,monkeypatch,failure):
         db.execute("ALTER TABLE sales.events ADD COLUMN extra int")
     elif failure=="permit":
         db.execute("UPDATE tuner_guard.permit SET candidate='other'")
+    elif failure=="extra_definition":
+        db.execute("""UPDATE tuner_guard.rehearsals SET item=item || '{"include":["payload"]}'::jsonb""")
     elif failure=="capacity":
         db.execute("UPDATE tuner_guard.rehearsals SET capacity=1")
     else:

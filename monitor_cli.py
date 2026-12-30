@@ -62,7 +62,10 @@ def main(argv=None):
     operation.add_argument("--delta", action="store_true")
     operation.add_argument("--shadow", action="store_true")
     parser.add_argument("--run-id", type=UUID)
+    parser.add_argument("--full",action="store_true",help="Read up to 1000 statements in one observation")
     args = parser.parse_args(argv)
+    if args.full and (args.benchmark or args.history or args.delta or args.shadow):
+        parser.error("--full is only available with a profile report or capture")
     if (args.run_id and not args.capture) or (args.benchmark and (args.capture or args.history or args.delta or args.shadow)):
         parser.error("History operations require --profile and --run-id requires --capture")
     try:
@@ -76,7 +79,7 @@ def main(argv=None):
             pool = MonitorPool(limit)
             try:
                 if args.capture:
-                    result = capture(pool, targets[args.profile], args.profile, args.run_id)
+                    result = capture(pool, targets[args.profile], args.profile, args.run_id,args.full)
                 elif args.shadow:
                     result = shadow(pool, targets[args.profile], args.profile)
                 elif args.delta:
@@ -84,7 +87,7 @@ def main(argv=None):
                 elif args.history:
                     result = history(pool, targets[args.profile], args.profile)
                 else:
-                    result = inspect_target(pool, targets[args.profile])
+                    result = inspect_target(pool, targets[args.profile],args.full)
             finally:
                 pool.close()
     except (psycopg.Error, BusyError, ValueError, HistoryUnavailable):

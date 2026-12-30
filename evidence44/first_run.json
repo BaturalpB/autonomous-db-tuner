@@ -1,0 +1,635 @@
+{
+  "stats": {
+    "all": {
+      "tp": 504,
+      "fp": 24,
+      "fn": 12,
+      "wrong_table": 12,
+      "count": 252,
+      "weight": 2518,
+      "resolved": 1920.0,
+      "unsupported": 72,
+      "precision": 0.9545454545454546,
+      "recall": 0.9767441860465116,
+      "time_share": 0.7625099285146942
+    },
+    "north44": {
+      "tp": 252,
+      "fp": 12,
+      "fn": 6,
+      "wrong_table": 6,
+      "count": 126,
+      "weight": 1260,
+      "resolved": 930.0,
+      "unsupported": 36,
+      "precision": 0.9545454545454546,
+      "recall": 0.9767441860465116,
+      "time_share": 0.7380952380952381
+    },
+    "null": {
+      "tp": 72,
+      "fp": 0,
+      "fn": 0,
+      "wrong_table": 0,
+      "count": 36,
+      "weight": 350,
+      "resolved": 350.0,
+      "unsupported": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "time_share": 1.0
+    },
+    "range": {
+      "tp": 108,
+      "fp": 0,
+      "fn": 0,
+      "wrong_table": 0,
+      "count": 36,
+      "weight": 365,
+      "resolved": 365.0,
+      "unsupported": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "time_share": 1.0
+    },
+    "or": {
+      "tp": 36,
+      "fp": 0,
+      "fn": 0,
+      "wrong_table": 0,
+      "count": 12,
+      "weight": 125,
+      "resolved": 125.0,
+      "unsupported": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "time_share": 1.0
+    },
+    "composite": {
+      "tp": 60,
+      "fp": 0,
+      "fn": 0,
+      "wrong_table": 0,
+      "count": 12,
+      "weight": 114,
+      "resolved": 114.0,
+      "unsupported": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "time_share": 1.0
+    },
+    "order": {
+      "tp": 36,
+      "fp": 0,
+      "fn": 0,
+      "wrong_table": 0,
+      "count": 24,
+      "weight": 252,
+      "resolved": 252.0,
+      "unsupported": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "time_share": 1.0
+    },
+    "group": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "wrong_table": 0,
+      "count": 12,
+      "weight": 119,
+      "resolved": 119.0,
+      "unsupported": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "time_share": 1.0
+    },
+    "join": {
+      "tp": 156,
+      "fp": 12,
+      "fn": 12,
+      "wrong_table": 0,
+      "count": 36,
+      "weight": 348,
+      "resolved": 348.0,
+      "unsupported": 0,
+      "precision": 0.9285714285714286,
+      "recall": 0.9285714285714286,
+      "time_share": 1.0
+    },
+    "using": {
+      "tp": 24,
+      "fp": 0,
+      "fn": 0,
+      "wrong_table": 0,
+      "count": 12,
+      "weight": 132,
+      "resolved": 132.0,
+      "unsupported": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "time_share": 1.0
+    },
+    "unsafe_or": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "wrong_table": 0,
+      "count": 12,
+      "weight": 121,
+      "resolved": 0.0,
+      "unsupported": 12,
+      "precision": null,
+      "recall": null,
+      "time_share": 0.0
+    },
+    "expression": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "wrong_table": 0,
+      "count": 36,
+      "weight": 351,
+      "resolved": 0.0,
+      "unsupported": 36,
+      "precision": null,
+      "recall": null,
+      "time_share": 0.0
+    },
+    "ordering": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "wrong_table": 0,
+      "count": 12,
+      "weight": 126,
+      "resolved": 0.0,
+      "unsupported": 12,
+      "precision": null,
+      "recall": null,
+      "time_share": 0.0
+    },
+    "null_logic": {
+      "tp": 0,
+      "fp": 12,
+      "fn": 0,
+      "wrong_table": 12,
+      "count": 12,
+      "weight": 115,
+      "resolved": 115.0,
+      "unsupported": 12,
+      "precision": 0.0,
+      "recall": null,
+      "time_share": 1.0
+    },
+    "south44": {
+      "tp": 252,
+      "fp": 12,
+      "fn": 6,
+      "wrong_table": 6,
+      "count": 126,
+      "weight": 1258,
+      "resolved": 990.0,
+      "unsupported": 36,
+      "precision": 0.9545454545454546,
+      "recall": 0.9767441860465116,
+      "time_share": 0.7869634340222575
+    }
+  },
+  "misses": [
+    {
+      "id": "f00-12",
+      "missing": [
+        [
+          "north44",
+          "facts",
+          [
+            "x",
+            "y"
+          ]
+        ]
+      ],
+      "extra": [
+        [
+          "north44",
+          "facts",
+          [
+            "y",
+            "x"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f00-19",
+      "missing": [],
+      "extra": [
+        [
+          "north44",
+          "facts",
+          [
+            "y"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f01-12",
+      "missing": [
+        [
+          "south44",
+          "facts",
+          [
+            "z",
+            "x"
+          ]
+        ]
+      ],
+      "extra": [
+        [
+          "south44",
+          "facts",
+          [
+            "x",
+            "z"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f01-19",
+      "missing": [],
+      "extra": [
+        [
+          "south44",
+          "facts",
+          [
+            "x"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f02-12",
+      "missing": [
+        [
+          "north44",
+          "facts",
+          [
+            "y",
+            "z"
+          ]
+        ]
+      ],
+      "extra": [
+        [
+          "north44",
+          "facts",
+          [
+            "z",
+            "y"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f02-19",
+      "missing": [],
+      "extra": [
+        [
+          "north44",
+          "facts",
+          [
+            "z"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f03-12",
+      "missing": [
+        [
+          "south44",
+          "facts",
+          [
+            "z",
+            "x"
+          ]
+        ]
+      ],
+      "extra": [
+        [
+          "south44",
+          "facts",
+          [
+            "x",
+            "z"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f03-19",
+      "missing": [],
+      "extra": [
+        [
+          "south44",
+          "facts",
+          [
+            "x"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f04-12",
+      "missing": [
+        [
+          "north44",
+          "facts",
+          [
+            "y",
+            "z"
+          ]
+        ]
+      ],
+      "extra": [
+        [
+          "north44",
+          "facts",
+          [
+            "z",
+            "y"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f04-19",
+      "missing": [],
+      "extra": [
+        [
+          "north44",
+          "facts",
+          [
+            "z"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f05-12",
+      "missing": [
+        [
+          "south44",
+          "facts",
+          [
+            "x",
+            "y"
+          ]
+        ]
+      ],
+      "extra": [
+        [
+          "south44",
+          "facts",
+          [
+            "y",
+            "x"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f05-19",
+      "missing": [],
+      "extra": [
+        [
+          "south44",
+          "facts",
+          [
+            "y"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f06-12",
+      "missing": [
+        [
+          "north44",
+          "facts",
+          [
+            "z",
+            "y"
+          ]
+        ]
+      ],
+      "extra": [
+        [
+          "north44",
+          "facts",
+          [
+            "y",
+            "z"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f06-19",
+      "missing": [],
+      "extra": [
+        [
+          "north44",
+          "facts",
+          [
+            "y"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f07-12",
+      "missing": [
+        [
+          "south44",
+          "facts",
+          [
+            "y",
+            "z"
+          ]
+        ]
+      ],
+      "extra": [
+        [
+          "south44",
+          "facts",
+          [
+            "z",
+            "y"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f07-19",
+      "missing": [],
+      "extra": [
+        [
+          "south44",
+          "facts",
+          [
+            "z"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f08-12",
+      "missing": [
+        [
+          "north44",
+          "facts",
+          [
+            "x",
+            "y"
+          ]
+        ]
+      ],
+      "extra": [
+        [
+          "north44",
+          "facts",
+          [
+            "y",
+            "x"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f08-19",
+      "missing": [],
+      "extra": [
+        [
+          "north44",
+          "facts",
+          [
+            "y"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f09-12",
+      "missing": [
+        [
+          "south44",
+          "facts",
+          [
+            "y",
+            "z"
+          ]
+        ]
+      ],
+      "extra": [
+        [
+          "south44",
+          "facts",
+          [
+            "z",
+            "y"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f09-19",
+      "missing": [],
+      "extra": [
+        [
+          "south44",
+          "facts",
+          [
+            "z"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f10-12",
+      "missing": [
+        [
+          "north44",
+          "facts",
+          [
+            "z",
+            "y"
+          ]
+        ]
+      ],
+      "extra": [
+        [
+          "north44",
+          "facts",
+          [
+            "y",
+            "z"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f10-19",
+      "missing": [],
+      "extra": [
+        [
+          "north44",
+          "facts",
+          [
+            "y"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11-12",
+      "missing": [
+        [
+          "south44",
+          "facts",
+          [
+            "x",
+            "y"
+          ]
+        ]
+      ],
+      "extra": [
+        [
+          "south44",
+          "facts",
+          [
+            "y",
+            "x"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11-19",
+      "missing": [],
+      "extra": [
+        [
+          "south44",
+          "facts",
+          [
+            "y"
+          ]
+        ]
+      ]
+    }
+  ],
+  "manifest": "9302ae9c2d8538ce59cf2fcb8fa6386a04b76b74aac8e4bb7289d70095380a9a",
+  "passed": false
+}

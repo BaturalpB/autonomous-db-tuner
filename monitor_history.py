@@ -6,7 +6,8 @@ from uuid import UUID, uuid4
 
 from psycopg.types.json import Jsonb
 from db_settings import DatabaseSettings
-from monitor import read_target, render_report
+from time import monotonic
+from monitor import read_target, render_report, SCAN_SECONDS
 
 
 class HistoryUnavailable(Exception):
@@ -48,15 +49,16 @@ def repository():
     return DatabaseSettings(dsn)
 
 
-def capture(pool, target, profile, run_id=None):
+def capture(pool, target, profile, run_id=None, full=False):
     store = repository()
     run_id = run_id or uuid4()
+    deadline = monotonic()+SCAN_SECONDS
     with pool.session(target) as db:
         key = identity(db, profile)
         counters = {}
-        sample_data = read_target(db, counters)
+        sample_data = read_target(db, counters, full=full,deadline=deadline)
         timestamp = db.execute("SELECT clock_timestamp()").fetchone()[0]
-    report = render_report(*sample_data, search_path=target.search_path, link_queries=True)
+    report = render_report(*sample_data, search_path=target.search_path, link_queries=True,deadline=deadline)
     summary, details = snapshot(report)
     details["counters"] = counters
     details["shadow"] = source(report, digest([*key[:3],str(key[3])]),digest(key[1:3]))

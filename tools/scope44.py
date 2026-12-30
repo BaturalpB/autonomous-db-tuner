@@ -39,7 +39,7 @@ def probe(db,reader,steps=(499,500,501,2000),repeats=5):
                 with pool.session(reader) as conn:
                     tick = perf_counter()
                     try:
-                        tables,_ = inventory(conn)
+                        tables,_ = inventory(conn,limit=500)
                         observed.append(len(tables))
                     except ValueError as exc:
                         if "Inventory exceeds" not in str(exc):

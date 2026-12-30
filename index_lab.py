@@ -23,10 +23,16 @@ from simulator import explain, gain, runtime
 
 
 def ddl(item, name=None):
-    return sql.SQL("CREATE INDEX {} ON {} ({})").format(
+    statement = sql.SQL("CREATE INDEX {} ON {} ({})").format(
         sql.Identifier(name) if name else sql.SQL(""),
         sql.Identifier(item["schema"], item["table"]),
         sql.SQL(", ").join(map(sql.Identifier, item["columns"])))
+    if item.get("include"):
+        statement += sql.SQL(" INCLUDE ({})").format(sql.SQL(", ").join(map(sql.Identifier,item["include"])))
+    if item.get("partial"):
+        # Only a boolean column, never accept an arbitrary WHERE fragment.
+        statement += sql.SQL(" WHERE {}").format(sql.Identifier(item["partial"]))
+    return statement
 
 
 def reviewed_sql(text):
@@ -135,12 +141,15 @@ def validate(db, workload, capacity, repetitions=20, *, factors=None):
                         index_bytes=max(a["index_bytes"], b["index_bytes"]))
         before, after = arm(runs[0],runs[3]), arm(runs[1],runs[2])
         estimated_total = sum(w*b for w,b in zip(weights,base))
+        physical_fit = after["index_bytes"] <= capacity
         return dict(**solution, capacity=capacity, candidates=candidates,
+                    physically_verified=selected if physical_fit else [],
+                    rejection=None if physical_fit else "physical_budget",
                     truncated=ranked["candidates_total"]-len(candidates),
                     calls=weights, baseline_costs=base, estimated_costs=estimates,
                     estimated_gain_pct=gain(estimated_total, estimated_total-solution["objective"]),
                     measured_gain_pct=gain(before["weighted_read_ms"],after["weighted_read_ms"]),
-                    within_real_budget=after["index_bytes"] <= capacity,
+                    within_real_budget=physical_fit,
                     review=review(before,after,after["index_bytes"],capacity),
                     before=before, after=after, runs=runs)
 

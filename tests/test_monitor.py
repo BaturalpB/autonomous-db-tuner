@@ -189,7 +189,7 @@ def test_empty_and_limit():
     assert inventory(db) == ({}, [])
     db.execute.return_value = [(i, "s", str(i), -1, [], [], False) for i in range(501)]
     with pytest.raises(ValueError, match="500"):
-        inventory(db)
+        inventory(db,limit=500)
 
 
 def test_no_stats_privilege(pair):
@@ -454,3 +454,25 @@ def test_viewer_config(value):
     from monitor_api import viewer_keys
     with pytest.raises(ValueError):
         viewer_keys({"TUNER_MONITOR_VIEWERS":value,"TUNER_KEY_X":"k"*32},{})
+
+
+def test_extended_cli_and_snapshot(pair,metadata,capsys):
+    name = psycopg.conninfo.conninfo_to_dict(pair["sales"].dsn)["dbname"]
+    with psycopg.connect(os.environ["V34_TEST_DSN"],dbname=name,autocommit=True) as db:
+        for n in range(1,104):
+            db.execute("SELECT "+",".join(["x"]*n)+" FROM sales.child LIMIT 0").fetchall()
+    path = "/profiles/sales"
+    with TestClient(app) as client:
+        client.headers["Authorization"] = "Bearer "+"a"*32
+        limited = client.get(path).json()
+        extended = client.get(path+"?full=true").json()
+        assert limited["selection"]["excluded_by_limit"]==4
+        assert extended["selection"]["complete"] and extended["selection"]["pages"]==2
+        assert extended["coverage"]["sampled"]==104
+        saved = client.post(path+"/runs?full=true").json()
+        assert saved["summary"]["coverage"]["sampled"]==104
+        assert "SELECT " not in json.dumps(metadata.execute("SELECT snapshot FROM tuner_meta.runs").fetchall())
+    main(["--profile","sales","--full"])
+    assert json.loads(capsys.readouterr().out)["selection"]["pages"]==2
+    with pytest.raises(SystemExit):
+        main(["--profile","sales","--full","--history"])

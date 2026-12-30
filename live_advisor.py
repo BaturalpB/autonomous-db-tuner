@@ -2,6 +2,7 @@
 from hashlib import sha256
 from collections import Counter, defaultdict
 import re
+from time import monotonic
 
 import sqlglot
 from sqlglot import exp
@@ -38,7 +39,7 @@ def fingerprint(query):
     return sha256(sql.encode()).hexdigest()
 
 
-def advise(tables, edges, rows, *, search_path=(), link_queries=False):
+def advise(tables, edges, rows, *, search_path=(), link_queries=False, deadline=None):
     candidates = {}
     workload = defaultdict(lambda: dict(calls=0, total_ms=0.0))
     reasons = Counter()
@@ -55,6 +56,8 @@ def advise(tables, edges, rows, *, search_path=(), link_queries=False):
         if item:
             item["foreign_key"] = True
     for queryid, text, calls, ms in rows:
+        if deadline is not None and monotonic()>=deadline:
+            break
         total_ms += ms
         try:
             query = parse_select(text)

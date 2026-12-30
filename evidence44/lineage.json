@@ -1,0 +1,67 @@
+{
+  "postgres": 160016,
+  "projections": [
+    {
+      "id": 0,
+      "schema": "north44",
+      "fields": "xyz"
+    },
+    {
+      "id": 1,
+      "schema": "south44",
+      "fields": "zxy"
+    },
+    {
+      "id": 2,
+      "schema": "north44",
+      "fields": "yzx"
+    },
+    {
+      "id": 3,
+      "schema": "south44",
+      "fields": "zxy"
+    },
+    {
+      "id": 4,
+      "schema": "north44",
+      "fields": "yzx"
+    },
+    {
+      "id": 5,
+      "schema": "south44",
+      "fields": "xyz"
+    },
+    {
+      "id": 6,
+      "schema": "north44",
+      "fields": "zyx"
+    },
+    {
+      "id": 7,
+      "schema": "south44",
+      "fields": "yzx"
+    },
+    {
+      "id": 8,
+      "schema": "north44",
+      "fields": "xyz"
+    },
+    {
+      "id": 9,
+      "schema": "south44",
+      "fields": "yzx"
+    },
+    {
+      "id": 10,
+      "schema": "north44",
+      "fields": "zyx"
+    },
+    {
+      "id": 11,
+      "schema": "south44",
+      "fields": "xyz"
+    }
+  ],
+  "statements": 252,
+  "sha256": "9302ae9c2d8538ce59cf2fcb8fa6386a04b76b74aac8e4bb7289d70095380a9a"
+}

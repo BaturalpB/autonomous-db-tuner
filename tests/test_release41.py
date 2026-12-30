@@ -63,7 +63,7 @@ def test_path():
     ("select * from sales.t where id in (select id from old.t where x=7)", []),
     ("select * from sales.t where a>1 or b<2", []),
     ("select * from sales.t where a=1 or b=3", []),
-    ("select * from sales.t where a is null", []),
+    ("select * from sales.t where a is null", ["a"]),
     ("select * from sales.t order by a asc,b desc", []),
     ("select * from sales.t where unknown=5", []),
     ("select * from sales.t where 1=2", []),
@@ -71,12 +71,12 @@ def test_path():
     ("select * from sales.t where not(a>2)", []),
     ("select * from (select a+1 as a from sales.t) d where a=3", []),
     ("select * from (select a from sales.t limit 3) d where a=3", []),
-    ("with x(y) as (select a from sales.t) select * from x where y=4", []),
+    ("with x(y) as (select a from sales.t) select * from x where y=4", ["a"]),
     ("with recursive x as (select 1) select * from x", []),
     ("select * from sales.t u join old.t v on id=1", []),
     ("select * from sales.t a join old.t a on a.id=2", []),
     ("select * from sales.t order by a+1", []),
-    ("select a as b from sales.t order by b", []),
+    ("select a as b from sales.t order by b", ["a"]),
     ("select * from sales.t order by a,b,c,id", ["abc"]),
 ])
 def test_shapes(q, expected):

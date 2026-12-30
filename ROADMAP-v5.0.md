@@ -88,6 +88,10 @@ WAL için hem bağlayıcı sınır hem kademeli ceza öneriyorum. Önce hedefin 
 | 4.4.7–8 | [portfolio.py](portfolio.py) için çakışan ve birlikte faydalı adaylar. Tam arama ile aynı küçük örneklerde eşleşme. Yaklaşık seçimde karşılaştırılabilir örneklerde medyan kayıp ≤%5. Gerçek alan aşımında uygulama sıfır |
 | 4.4.9 | Şema ve sorgu ailesi bazında kesinlik, duyarlılık, analiz edilen süre payı, katalog süresi ve bellek raporu |
 
+### v4.4.9 ölçümleri
+
+[Sonuç ve tekrar adımları](RELEASE-v4.4.md) · [Veriler](evidence44/) · [v4.5 hazırlığı](ROADMAP-v4.5.md). İkinci 220 SQL üzerinde sayısal eşikler geçildi. İlk 252 SQL'de anahtar sırası uyuşmazlığıyla kesinlik %97,67'de kaldı. Etiketler aynı proje içinde ayrı kodla üretildi. Bağımsız insan incelemesi ve gerçek iş yüküne genelleme henüz doğrulanmadı. Kalibrasyon testlerinin kapsamı dört dar fiziksel biçimle sınırlıdır.
+
 ## 6. v4.5 · Model ve politika seçimi
 
 1. **4.5.0–2** — Eğitim, model seçimi ve son test verilerini zaman, şema ve şablon bazında ayır. v4.2 sonuçları artık geliştirme kanıtıdır. Yeni son test en az dört farklı iş yükü, üç zaman penceresi ve 300 ayrı karar içersin. Gerçek veri için izin ve anonimleştirme yoksa sentetik kanıtı açıkça belirt.

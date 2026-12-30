@@ -92,7 +92,7 @@ def authorize(response: Response, authorization: list[str] | None = Header(None)
     return allowed
 
 
-app = FastAPI(title="Tuner Monitor", version="4.3.9", lifespan=lifespan,
+app = FastAPI(title="Tuner Monitor", version="4.4.9", lifespan=lifespan,
               dependencies=[Depends(authorize)], openapi_url=None)
 app.add_middleware(AdmissionLimit, limit=8)
 
@@ -108,16 +108,16 @@ def targets(allowed=Depends(authorize)):
 
 
 @app.get("/profiles/{name}")
-def report(name: str, allowed=Depends(authorize)):
-    return execute(name, allowed, inspect_target)
+def report(name: str, allowed=Depends(authorize), full: bool = False):
+    return execute(name, allowed, inspect_target, full)
 
 
 @app.post("/profiles/{name}/runs")
-def record_run(name: str, run_id: UUID | None = Header(None, alias="Idempotency-Key"),
+def record_run(name: str, full: bool = False, run_id: UUID | None = Header(None, alias="Idempotency-Key"),
                allowed=Depends(authorize), authorization: list[str] | None = Header(None)):
     if name in allowed and authorization[0].encode() in app.state.viewers:
         raise HTTPException(403,"Viewer cannot capture")
-    return execute(name, allowed, capture, name, run_id)
+    return execute(name, allowed, capture, name, run_id, full)
 
 
 @app.get("/profiles/{name}/runs")
