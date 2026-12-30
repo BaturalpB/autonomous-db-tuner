@@ -1,0 +1,9 @@
+# v4.6 · Kalıcı indeks işlemi için kabul sözleşmesi
+
+Referans v4.5.9 `805c2459623fe8fa2bb6e314f221f32977ebbfed`. Yalnız atılabilir PostgreSQL 16 kümesi. Gerçek pilot ayrı yetki gerektirir.
+
+1. Tek izinli tablo ve sıralı sütun listesi, tek sıradan B-tree. Yetki ve uygulayıcı varsayılan kapalı. İzleyiciye ve uygulayıcı girişine doğrudan DDL yetkisi verme. Kanıt sorumlusu, insan onaylayan ve çalıştıran ayrı roller. Hedef soyunu, şema ve tablo kimliğini, bütçeyi, kanıtı, operatörü ve süreyi doğrula. Serbest SQL, eski onay, bölüm tablosu, aynı indeks, kısmi çözüm, bilinmeyen hedef veya eksik ölçüm durumunda dur.
+2. Hedefte aynı anda tek işlem. Onay sonrası kalıcı DDL ve işlem günlüğü aynı transaction içinde. Bağlantı kaybında katalog uzlaştırması. Bilinmeyen nesneye dokunma. İptal ve durdurma denetimi. Operatörün ayrıca istediği telafi işlemi sadece kayıtla eşleşen indeks üzerinde yapılır.
+3. En az 100 ayrı kayıtla kalıcı oluşturma, bağımsız gözlem, doğrulama ve telafi. En az 20 hata enjeksiyonu. Yanlış hedef, izinsiz DDL, yinelenen yan etki, sahipsiz işlem ve kullanıcı indeks kaybı sıfır. Gerçek kopmalar, aynı isimle değiştirilen kullanıcı indeksi, engellenen kilit ve geçersiz indeks senaryolarını ayrıca kontrol et.
+4. Deneyde v4.3 karma yük denetimini kullan. Bir çiftte aynı sorgu ve her yazma türünde en az 20 işlem. Üst sınırlar 5 MiB indeks, 64 KiB WAL/yazma, 64 MiB WAL/s, yazma P95 100 ms. En az 10 TPS ve boş alan ≥10 MiB. Kilit bekleyerek ilerleme. Hata, eksik ölçüm, %10 üstü yazma gerilemesi, TPS düşüşü veya net kazanç yoksa kabul etme. Geri alınan güvenli retlerle performans kabulünü ayrı say. İş yükü hızlanması bu sürümün çıkış koşulu değil.
+5. Önceki 494 test kimliği korunmalı. Proje satır ≥%93, dal ≥%90, kritik modül dal ≥%95, diğer uygulama modülleri ≥%90. Döngü, atlanan test ve hata sıfır. İzleyici iki PG16 kümesinde 600 tur/hedef/sürüm ve P95 artışı ≤%5. İlk sonucu koru. Canlı pilot ve uzaktan yayın durumunu ayrıca bildir.
