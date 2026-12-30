@@ -4,7 +4,7 @@ from pathlib import Path
 from tools.import_graph import audit
 
 CRITICAL = set("""portfolio query_scope live_advisor decision_budget index_lab approval_lab
-size_calibration shadow orchestrator safety bandit_agent analysis_cache review_keys learning45 policy45""".split())
+size_calibration shadow orchestrator safety bandit_agent analysis_cache review_keys learning45 policy45 executor46""".split())
 
 
 def check(report,graph):

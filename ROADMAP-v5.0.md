@@ -120,7 +120,13 @@ WAL için hem bağlayıcı sınır hem kademeli ceza öneriyorum. Önce hedefin 
 
 Çıkış için en az 100 kontrollü yaşam döngüsünde yanlış hedef, izinsiz DDL, yinelenen yan etki ve sahipsiz işlem sıfır olmalı. En az 20 hata enjeksiyonu sonrasında katalog ve işlem geçmişi uzlaşmalı. Kullanıcıya ait mevcut indeks hiçbir geri alma senaryosunda silinmemeli.
 
+### v4.6.9 laboratuvar sonucu
+
+[Deney protokolü](PROTOCOL-v4.6.md) · [Sonuçlar](RELEASE-v4.6.md) · [Operatör kılavuzu](OPERATOR-v4.6.md). Son kabul çalışmasında 100 işlem yaşam döngüsü, 80 gerçek backend kesintisi, 200 kalıcı DDL. Yetkisiz, yanlış hedefli, çift veya sahipsiz işlem ve kullanıcı indeksi kaybı sıfır. Performans değerlendirmesinde 20 inceleme talebi oluştu. Gerçek pilot yapılmadı. Uygulayıcı hâlâ varsayılan kapalı.
+
 ## 8. v4.7 · Operasyonel dayanıklılık
+
+[Uygulama hazırlığı](ROADMAP-v4.7.md)
 
 * **4.7.0–2** — 1, 4 ve 10 profil, birden fazla worker, havuz dolması ve yavaş hedef deneyleri. Hedef başına toplam bağlantıyı worker, replika, CLI ve yönetim paylarıyla hesapla. Yavaş hedef sağlıklı profili tüketmemeli.
 * **4.7.3–4** — İzleme ve metadata sunucularının ayrı kesintileri, servis yeniden başlatma, profil değişimi ve yetki kaybı. Gözlenemeyen aralıklar belirsiz kalsın. Eski onay yeniden başlamayla çalışmasın.

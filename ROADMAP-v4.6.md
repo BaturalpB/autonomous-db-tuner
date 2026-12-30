@@ -28,3 +28,7 @@ Kabul için en az 100 kontrollü yaşam döngüsü, en az 20 hata enjeksiyonu, s
 4. Planlama maliyetini kaç tekrarın karşıladığını değerlendir. Hiç analiz yapılmayan yolu da maliyet karşılaştırmasına ekle. Yeni veride en güçlü güvenli referansa karşı pozitif alt sınır ve sıfır ihlal görülmeden politikayı yükseltme.
 
 Bu araştırma v4.6'nın onay mekanizmasından bağımsızdır. v4.5.9 için yeni bir yayımlama veya uygulama yetkisi tanımlamaz.
+
+## v4.6.9 · Uygulama sonucu
+
+[Karşılaştırmalı rapor](RELEASE-v4.6.md), [operatör sözleşmesi](OPERATOR-v4.6.md) ve [ham sonuçlar](evidence46/). Kabul serisinde 100 ayrı yaşam döngüsü, 80 kopma ve 200 DDL gözlendi. Güvenlik sayaçları sıfır. Canlı pilotun sonucu açıktır. [Sonraki sürüm](ROADMAP-v4.7.md) hedefler arası yalıtım, yeniden başlatma ve dayanıklılığı ele alacak.

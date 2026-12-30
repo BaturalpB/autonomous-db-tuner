@@ -1,5 +1,13 @@
 # Sürüm geçmişi
 
+## 4.6.9 · Onaylı tek indeks
+
+- 4.6.0–3 · İzleyiciden bağımsız CLI, ayrı roller, kapalı kurulum, izinli anahtar listesi, kanıt ve süre denetimi.
+- 4.6.4–5 · Hedef düzeyinde sıralama, aynı kimlikle teslim ve DDL ile ortak günlük.
+- 4.6.6–7 · Ölçülmüş karma yük sınırları, işlem sonrası gözlem, durdurma anahtarı ve eski izinlerin iptali.
+- 4.6.8–9 · Fiziksel kimlik doğrulaması, açık telafi talebi, kopma ve geçersiz indeks provaları.
+- [İşletim ve geri dönüş](OPERATOR-v4.6.md) · [Karşılaştırma](RELEASE-v4.6.md). Pilot hedefte değişiklik yapılmadı.
+
 ## 4.5.9 · Çevrimdışı model ve politika doğrulaması
 
 - 4.5.0–2 · Ön kayıt, geçmiş şablonların ayrımı, 300 eğitim, 200 seçim ve 300 son test kararı. PostgreSQL 16 üzerinde 960 son test sonucu.

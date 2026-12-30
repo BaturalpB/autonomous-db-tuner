@@ -1,4 +1,12 @@
-# Autonomous DB Tuner · v4.5.9
+# Autonomous DB Tuner · v4.6.9
+
+[Karşılaştırma](RELEASE-v4.6.md) · [Operatör kılavuzu](OPERATOR-v4.6.md) · [Kabul sözleşmesi](PROTOCOL-v4.6.md) · [Kanıtlar](evidence46/) · [v4.7](ROADMAP-v4.7.md)
+
+**4.6.9** · İnsan onayıyla tek bir B-tree indeksini ayrı süreçte uygulama, katalogla uzlaşma ve operatör onaylı telafi. Varsayılan kapalı. Yalnız atılabilir PostgreSQL 16 ortamında sınandı. Canlı izleme yoluna DDL veya ML yetkisi eklenmedi.
+
+**4.6.9 in English** · An opt-in, separately authorized PostgreSQL 16 worker for a single allowlisted B-tree design. The target-local ledger commits with DDL. Reconciliation and operator-requested compensation recheck physical identity. Tested on disposable databases only.
+
+## v4.5.9
 
 [Karşılaştırma ve tekrar komutları](RELEASE-v4.5.md) · [Kabul sözleşmesi](PROTOCOL-v4.5.md) · [Kanıtlar](evidence45/) · [v4.6 hazırlığı](ROADMAP-v4.6.md)
 
