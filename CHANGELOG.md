@@ -1,5 +1,12 @@
 # Sürüm geçmişi
 
+## 4.5.9 · Çevrimdışı model ve politika doğrulaması
+
+- 4.5.0–2 · Ön kayıt, geçmiş şablonların ayrımı, 300 eğitim, 200 seçim ve 300 son test kararı. PostgreSQL 16 üzerinde 960 son test sonucu.
+- 4.5.3–5 · Eğitimde maliyet dönüşümü, Ridge ve Random Forest, v4.4.19 ve önceki gözlemle karşılaştırma, aile ve destek kontrolü.
+- 4.5.6–9 · Altı politika, beş tohum, ortak bütçe, iki eksenli eşleştirilmiş belirsizlik hesabı, destek yetersizliğinde ve kaymada geri çekilme. UCB1 deneysel kaldı.
+- [Sonuçlar ve açıklar](RELEASE-v4.5.md). Kalıcı şema değişikliği, yeni canlı yetki ve otomatik indeks işlemi yok.
+
 ## 4.4.19 · Stabilizasyon
 
 - 4.4.10–12 · Önceki iki SQL seti, JOIN anahtar sırası ve PostgreSQL planıyla doğrulanmış ayrı inceleme bulguları.

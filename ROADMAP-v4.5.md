@@ -29,4 +29,6 @@ v4.3'ün 16 ayrılmış kararında yazma oranının marjinal katkısı sıfırd�
 4. Uygun sorguların toplam süresini, örneklemdeki süreyi, çözümlenen süreyi ve aday bulunabilen süreyi ayrı raporla. Kapsam düşerek elde edilen görünür performans artışlarını ayır.
 5. İlk iki deney dosyası için okuma sırası [planner_eval.py](planner_eval.py) içindeki `check_splits → ranking` ve [bandit_agent.py](bandit_agent.py) içindeki `MixedContext → choose_mixed`. v4.5 deneyine gerçek iş yükü eklenecekse izin ve anonimleştirme kapsamını ayrıca belirle.
 
-Bu belge deney tasarımıdır. Henüz v4.5 puanı veya bağımsız genelleme iddiası yoktur.
+## Sonuç · v4.5.9
+
+[Ön kayıt](PROTOCOL-v4.5.md) ve [sonuç raporu](RELEASE-v4.5.md). Modelin dört ailede kabulü ve sıralama doğrulandı. UCB1 en yüksek ortalama ödüle ulaştı ancak aralık sıfırı içerdi. Her iki deney dosyası artık geçmiş veri. [v4.6 hazırlığı](ROADMAP-v4.6.md) onaylı işlem için öğrenmeyen yolu esas alır.

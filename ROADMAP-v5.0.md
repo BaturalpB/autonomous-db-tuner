@@ -104,6 +104,10 @@ WAL için hem bağlayıcı sınır hem kademeli ceza öneriyorum. Önce hedefin 
 4. **4.5.6–7** — Eylemsizlik, rastgele seçim, sabit öncelik, seçici kural, UCB1 ve epsilon-greedy aynı adaylar ve zaman dilimlerinde sınansın. Her adayın sonuçları gerçekten ölçülemiyorsa o karar için tam pişmanlık raporlama. Tohumlar farklı karar sayılmaz. Zaman ve şema bloklarını birlikte koru.
 5. **4.5.8–9** — Öğrenen politika en güçlü güvenli referansa göre ödül farkının %95 aralığı pozitif ve bütçe ihlali sıfırsa gölge öneriye yükselir. Veri azsa veya kayma varsa geri çekilir. Başarısız öğrenen seçeneği v5.0'ın güvenli kural yolunu engellemez.
 
+### v4.5.9 sonucu
+
+[Ön kayıt](PROTOCOL-v4.5.md) · [Sonuç ve sınırlamalar](RELEASE-v4.5.md) · [Sonraki iş paketleri](ROADMAP-v4.6.md). 300 karar ve 960 eylem ölçümü tamamlandı. Model sıralaması plan maliyetine karşı +42,86 puan. UCB1 için farkın alt sınırı −0,0309, gölge politika kabulü sağlanmadı. Bu test seti ileriye dönük bağımsız test olarak kullanılamaz.
+
 ## 7. v4.6 · İnsan onaylı uygulama
 
 | Paket | Teslim |

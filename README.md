@@ -1,4 +1,12 @@
-# Autonomous DB Tuner · v4.4.19
+# Autonomous DB Tuner · v4.5.9
+
+[Karşılaştırma ve tekrar komutları](RELEASE-v4.5.md) · [Kabul sözleşmesi](PROTOCOL-v4.5.md) · [Kanıtlar](evidence45/) · [v4.6 hazırlığı](ROADMAP-v4.6.md)
+
+**4.5.9** · Ayrı şema, şablon ve zaman bloklarında 300 sentetik PostgreSQL kararının çevrimdışı değerlendirmesi. Dört aile tahmin eşiklerini geçti. Üç indeksli ailede önceki gözlem kullanıldı. Öğrenen politika deneysel kaldı. Canlı izleyicinin izinleri ve sıralaması korundu.
+
+**4.5.9 in English** · Reproduce the offline model and policy study with `python -m tools.evaluate45 replay evidence45` in the recorded environment. Predictions passed for four of five workload families. Policy superiority remains inconclusive. No live execution path was enabled.
+
+## v4.4.19
 
 [Stabilizasyon raporu](RELEASE-v4.4.19.md) · [Ölçüm sözleşmesi](STABILIZATION-v4.4.md) · [Ölçümler](evidence419/) · [v4.5 hazırlığı](ROADMAP-v4.5.md)
 
