@@ -1,5 +1,12 @@
 # Sürüm geçmişi
 
+## 4.4.19 · Stabilizasyon
+
+- 4.4.10–12 · Önceki iki SQL seti, JOIN anahtar sırası ve PostgreSQL planıyla doğrulanmış ayrı inceleme bulguları.
+- 4.4.13–14 · Yalın SELECT analizinde kısa yol, bağlamı ayrılmış önbellek, soğuk başlangıç ve bellek kontrolü.
+- 4.4.15–16 · İkili etkileşimlere dayalı portföy araması, yedi yöntem ve 800 sentetik problem.
+- 4.4.17–19 · Modül bazında kapsam denetimi, eski sürümle eşleştirilmiş regresyon ve [sonuçlar](RELEASE-v4.4.19.md).
+
 ## 4.4.9 · Sürüm adayı
 
 - 4.4.0–1 · Sınırlı katalog sayfalama, isteğe bağlı geniş sorgu örneği, süre paydaları ve iptal durumları.

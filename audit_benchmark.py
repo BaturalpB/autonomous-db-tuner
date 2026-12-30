@@ -83,7 +83,7 @@ def run(repeats, workers, iterations):
                 timestamp=datetime.now(timezone.utc).isoformat())
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repeats", type=int, choices=range(1, 11), default=3)
     parser.add_argument("--workers", type=int, default=4)
@@ -96,3 +96,7 @@ if __name__ == "__main__":
         report["ml"] = evaluate_ml()
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
     print(report["medians"])
+
+
+if __name__ == "__main__":
+    main()

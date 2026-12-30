@@ -186,6 +186,9 @@ def analyze(tree, tables, path=()):
                 cols.append(col)
 
         pending = [j.args["on"] for j in joins if j.args.get("on")]
+        # WHERE equalities keep precedence. For pure multi-column joins the
+        # lexical order of visible names breaks ties independently on each side.
+        join_keys = defaultdict(set)
         if any(j.args.get("method") for j in joins):
             raise Unresolved("natural_join")
         if any(j.args.get("using") for j in joins):
@@ -204,12 +207,23 @@ def analyze(tree, tables, path=()):
                 pending.extend([node.right, node.left])
                 continue
             try:
-                for ref in simple(node, aliases):
-                    record(*ref)
+                refs = simple(node, aliases)
+                if len(refs)==2 and refs[0][2]=="eq" and node.find_ancestor(exp.Join):
+                    for alias,physical,_ in refs:
+                        join_keys[alias].add(physical[-1])
+                else:
+                    for ref in refs:
+                        record(*ref)
             except Unresolved as exc:
                 if isinstance(node,exp.Or) or str(exc) in {"ambiguous_column","unknown_column"}:
                     raise
                 issues.append(str(exc))
+        for alias,fields in join_keys.items():
+            key, mapping = aliases[alias]
+            for visible in sorted(mapping):
+                column = mapping[visible]
+                if column in fields:
+                    record(alias,(*key,column),"eq")
         for kind in ("group", "order"):
             if not query.args.get(kind):
                 continue

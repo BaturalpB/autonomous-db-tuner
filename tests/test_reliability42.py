@@ -49,7 +49,9 @@ def test_paired_order_and_loss(simulation):
     root,state = simulation
     result = rel.compare(root,600)
     assert state["order"] == list("abba"*306)
-    assert result["passed"] and result["targets"][0]["new"]["p95_ms"]==11.0
+    assert not result["passed"] and result["limit"]==.05
+    assert result["targets"][0]["new"]["p95_ms"]==11.0
+    assert not result["targets"][0]["passed"] and result["targets"][1]["passed"]
     assert state["closed"]==["logistics","sales"]
     state["mode"]="loss"
     result = rel.compare(root,600)
@@ -58,6 +60,12 @@ def test_paired_order_and_loss(simulation):
     with pytest.raises(ValueError):
         rel.compare(root,2)
     assert len(state["closed"])==6
+
+
+def test_previous_ten_percent_limit(simulation):
+    root,_ = simulation
+    result = rel.compare(root,600,limit=.10)
+    assert result["passed"] and result["targets"][0]["new"]["p95_ms"]==11.0
 
 
 def test_reject_same_cluster(simulation,monkeypatch):

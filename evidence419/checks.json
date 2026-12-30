@@ -1,0 +1,397 @@
+{
+  "before": {
+    "seconds": 333.867,
+    "count": 428,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "coverage": {
+      "covered_lines": 5211,
+      "num_statements": 5439,
+      "percent_covered": 94.85384932070811,
+      "percent_covered_display": "95",
+      "missing_lines": 228,
+      "excluded_lines": 10,
+      "percent_statements_covered": 95.8080529509101,
+      "percent_statements_covered_display": "96",
+      "num_branches": 1848,
+      "num_partial_branches": 117,
+      "covered_branches": 1701,
+      "missing_branches": 147,
+      "percent_branches_covered": 92.04545454545455,
+      "percent_branches_covered_display": "92"
+    }
+  },
+  "after": {
+    "seconds": 336.877,
+    "count": 469,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "coverage": {
+      "covered_lines": 5599,
+      "num_statements": 5854,
+      "percent_covered": 95.15105356689516,
+      "percent_covered_display": "95",
+      "missing_lines": 255,
+      "excluded_lines": 10,
+      "percent_statements_covered": 95.64400409976085,
+      "percent_statements_covered_display": "96",
+      "num_branches": 2024,
+      "num_partial_branches": 95,
+      "covered_branches": 1897,
+      "missing_branches": 127,
+      "percent_branches_covered": 93.72529644268775,
+      "percent_branches_covered_display": "94"
+    }
+  },
+  "removed_tests": [],
+  "added": 41,
+  "gate": {
+    "failed": [],
+    "modules": {
+      "admission": {
+        "covered": 4,
+        "total": 4,
+        "limit": 90
+      },
+      "agent_eval": {
+        "covered": 31,
+        "total": 32,
+        "limit": 90
+      },
+      "analysis_cache": {
+        "covered": 16,
+        "total": 16,
+        "limit": 95
+      },
+      "analysis_service": {
+        "covered": 4,
+        "total": 4,
+        "limit": 90
+      },
+      "analyzer": {
+        "covered": 50,
+        "total": 52,
+        "limit": 90
+      },
+      "anomaly": {
+        "covered": 20,
+        "total": 20,
+        "limit": 90
+      },
+      "api": {
+        "covered": 9,
+        "total": 10,
+        "limit": 90
+      },
+      "approval_lab": {
+        "covered": 29,
+        "total": 30,
+        "limit": 95
+      },
+      "audit_benchmark": {
+        "covered": 13,
+        "total": 14,
+        "limit": 90
+      },
+      "bandit_agent": {
+        "covered": 32,
+        "total": 32,
+        "limit": 95
+      },
+      "budget_optimizer": {
+        "covered": 21,
+        "total": 22,
+        "limit": 90
+      },
+      "cardinality_analyzer": {
+        "covered": 8,
+        "total": 8,
+        "limit": 90
+      },
+      "complex_workload": {
+        "covered": 6,
+        "total": 6,
+        "limit": 90
+      },
+      "concurrency_bench": {
+        "covered": 22,
+        "total": 24,
+        "limit": 90
+      },
+      "config_eval": {
+        "covered": 17,
+        "total": 18,
+        "limit": 90
+      },
+      "config_tuner": {
+        "covered": 8,
+        "total": 8,
+        "limit": 90
+      },
+      "dataset_builder": {
+        "covered": 43,
+        "total": 44,
+        "limit": 90
+      },
+      "db_settings": {
+        "covered": 14,
+        "total": 14,
+        "limit": 90
+      },
+      "dba_assistant": {
+        "covered": 21,
+        "total": 22,
+        "limit": 90
+      },
+      "dba_report": {
+        "covered": 25,
+        "total": 26,
+        "limit": 90
+      },
+      "decision_budget": {
+        "covered": 24,
+        "total": 24,
+        "limit": 95
+      },
+      "demo": {
+        "covered": 0,
+        "total": 0,
+        "limit": 90
+      },
+      "demo.schema": {
+        "covered": 0,
+        "total": 0,
+        "limit": 90
+      },
+      "demo.seed": {
+        "covered": 4,
+        "total": 4,
+        "limit": 90
+      },
+      "diagnostics": {
+        "covered": 10,
+        "total": 10,
+        "limit": 90
+      },
+      "domain": {
+        "covered": 2,
+        "total": 2,
+        "limit": 90
+      },
+      "external_validation": {
+        "covered": 10,
+        "total": 10,
+        "limit": 90
+      },
+      "feedback_analyzer": {
+        "covered": 8,
+        "total": 8,
+        "limit": 90
+      },
+      "health_score": {
+        "covered": 2,
+        "total": 2,
+        "limit": 90
+      },
+      "history": {
+        "covered": 24,
+        "total": 24,
+        "limit": 90
+      },
+      "index_auditor": {
+        "covered": 18,
+        "total": 18,
+        "limit": 90
+      },
+      "index_lab": {
+        "covered": 38,
+        "total": 40,
+        "limit": 95
+      },
+      "live_advisor": {
+        "covered": 35,
+        "total": 36,
+        "limit": 95
+      },
+      "mixed_bench": {
+        "covered": 23,
+        "total": 24,
+        "limit": 90
+      },
+      "ml_predictor": {
+        "covered": 18,
+        "total": 20,
+        "limit": 90
+      },
+      "monitor": {
+        "covered": 46,
+        "total": 48,
+        "limit": 90
+      },
+      "monitor_api": {
+        "covered": 29,
+        "total": 30,
+        "limit": 90
+      },
+      "monitor_cli": {
+        "covered": 29,
+        "total": 30,
+        "limit": 90
+      },
+      "monitor_delta": {
+        "covered": 24,
+        "total": 24,
+        "limit": 90
+      },
+      "monitor_history": {
+        "covered": 8,
+        "total": 8,
+        "limit": 90
+      },
+      "monitor_pool": {
+        "covered": 36,
+        "total": 36,
+        "limit": 90
+      },
+      "orchestrator": {
+        "covered": 64,
+        "total": 64,
+        "limit": 95
+      },
+      "plan_diff": {
+        "covered": 24,
+        "total": 24,
+        "limit": 90
+      },
+      "planner_eval": {
+        "covered": 52,
+        "total": 52,
+        "limit": 90
+      },
+      "portfolio": {
+        "covered": 85,
+        "total": 86,
+        "limit": 95
+      },
+      "query_assistant": {
+        "covered": 63,
+        "total": 70,
+        "limit": 90
+      },
+      "query_scope": {
+        "covered": 157,
+        "total": 160,
+        "limit": 95
+      },
+      "repositories": {
+        "covered": 2,
+        "total": 2,
+        "limit": 90
+      },
+      "review_keys": {
+        "covered": 16,
+        "total": 16,
+        "limit": 95
+      },
+      "rewrite_advisor": {
+        "covered": 71,
+        "total": 78,
+        "limit": 90
+      },
+      "root_cause": {
+        "covered": 14,
+        "total": 14,
+        "limit": 90
+      },
+      "safety": {
+        "covered": 22,
+        "total": 22,
+        "limit": 95
+      },
+      "schema_seed": {
+        "covered": 0,
+        "total": 0,
+        "limit": 90
+      },
+      "services": {
+        "covered": 8,
+        "total": 8,
+        "limit": 90
+      },
+      "shadow": {
+        "covered": 14,
+        "total": 14,
+        "limit": 95
+      },
+      "shadow_record": {
+        "covered": 8,
+        "total": 8,
+        "limit": 90
+      },
+      "simulator": {
+        "covered": 25,
+        "total": 26,
+        "limit": 90
+      },
+      "size_calibration": {
+        "covered": 38,
+        "total": 38,
+        "limit": 95
+      },
+      "tuner_cli": {
+        "covered": 44,
+        "total": 48,
+        "limit": 90
+      },
+      "workload_collector": {
+        "covered": 6,
+        "total": 6,
+        "limit": 90
+      },
+      "workloads": {
+        "covered": 0,
+        "total": 0,
+        "limit": 90
+      },
+      "workloads.basic": {
+        "covered": 4,
+        "total": 4,
+        "limit": 90
+      },
+      "workloads.catalog": {
+        "covered": 2,
+        "total": 2,
+        "limit": 90
+      },
+      "workloads.complex": {
+        "covered": 0,
+        "total": 0,
+        "limit": 90
+      },
+      "write_overhead": {
+        "covered": 9,
+        "total": 10,
+        "limit": 90
+      }
+    },
+    "cycles": [],
+    "totals": {
+      "covered_lines": 5599,
+      "num_statements": 5854,
+      "percent_covered": 95.15105356689516,
+      "percent_covered_display": "95",
+      "missing_lines": 255,
+      "excluded_lines": 10,
+      "percent_statements_covered": 95.64400409976085,
+      "percent_statements_covered_display": "96",
+      "num_branches": 2024,
+      "num_partial_branches": 95,
+      "covered_branches": 1897,
+      "missing_branches": 127,
+      "percent_branches_covered": 93.72529644268775,
+      "percent_branches_covered_display": "94"
+    }
+  }
+}

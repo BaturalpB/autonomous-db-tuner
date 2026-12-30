@@ -51,5 +51,6 @@ jobs:
           if ET.parse("results.xml").find(".//skipped") is not None:
               raise SystemExit("Skipped tests")
           PY
+          python -m tools.gate419
       - if: always()
         run: docker stop tuner-ci || true

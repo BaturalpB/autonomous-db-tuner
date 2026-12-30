@@ -2,6 +2,10 @@
 
 [Genel kabul ölçütleri](ROADMAP-v5.0.md) · [v4.4 sınırları](RELEASE-v4.4.md) · [v4.3 öğrenme deneyleri](RELEASE-v4.3.md)
 
+## v4.4.19 sonrası veri ayrımı
+
+[Stabilizasyon](RELEASE-v4.4.19.md) sırasında açılan iki SQL manifestosu ve 4407, 4479, 441901, 441902 tohumları sonraki testlerde geliştirme kanıtı sayılır. 300 yeni kararda işlem anındaki arama sürümü ve bütçesi kaydedilmeli. Uygulanabilir önerilerle operatör inceleme ipuçları ayrı kalmalı. Plan sayısı ve seçim maliyeti toplam faydaya dahil edilmeden önce aynı protokol tüm yöntemlere uygulanmalı. Üçlü etkileşimlerin ağır bastığı ayrı bir iş yükü ekle. Eğitim ve testte soğuk ve sıcak analiz sürelerini birbirine karıştırma.
+
 ## İlk karar
 
 v4.3'ün 16 ayrılmış kararında yazma oranının marjinal katkısı sıfırdı. v4.4'te ölçülen SQL aday doğruluğu veritabanı performansını tahmin etmiyor. İndeks adaylarını tanıma, aday maliyetini kestirme, bir eylem seçme ve eylemi uygulama dört ayrı karardır. Öğrenen yöntemler varsayılan olarak devre dışı kalır.

@@ -92,6 +92,10 @@ WAL için hem bağlayıcı sınır hem kademeli ceza öneriyorum. Önce hedefin 
 
 [Sonuç ve tekrar adımları](RELEASE-v4.4.md) · [Veriler](evidence44/) · [v4.5 hazırlığı](ROADMAP-v4.5.md). İkinci 220 SQL üzerinde sayısal eşikler geçildi. İlk 252 SQL'de anahtar sırası uyuşmazlığıyla kesinlik %97,67'de kaldı. Etiketler aynı proje içinde ayrı kodla üretildi. Bağımsız insan incelemesi ve gerçek iş yüküne genelleme henüz doğrulanmadı. Kalibrasyon testlerinin kapsamı dört dar fiziksel biçimle sınırlıdır.
 
+### v4.4.10–19 stabilizasyonu
+
+[Önceden belirlenen eşikler](STABILIZATION-v4.4.md) · [Karşılaştırma](RELEASE-v4.4.19.md). Her iki SQL kümesi artık geliştirme verisidir. Karma OR ve metin fonksiyonları için yeni ipuçları salt inceleme amaçlıdır. Portföy yönteminde üçlü etkileşimlerin kaybı ve artan ortalama plan sayısı sonraki deneylerde izlenecek.
+
 ## 6. v4.5 · Model ve politika seçimi
 
 1. **4.5.0–2** — Eğitim, model seçimi ve son test verilerini zaman, şema ve şablon bazında ayır. v4.2 sonuçları artık geliştirme kanıtıdır. Yeni son test en az dört farklı iş yükü, üç zaman penceresi ve 300 ayrı karar içersin. Gerçek veri için izin ve anonimleştirme yoksa sentetik kanıtı açıkça belirt.

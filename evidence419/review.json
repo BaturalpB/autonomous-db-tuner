@@ -1,0 +1,40 @@
+{
+  "bitmap_or": {
+    "keys": [
+      "customer",
+      "ref"
+    ],
+    "indexes": [
+      "contact_customer",
+      "contact_ref"
+    ],
+    "nodes": [
+      "Bitmap Heap Scan",
+      "BitmapOr",
+      "Bitmap Index Scan",
+      "Bitmap Index Scan"
+    ]
+  },
+  "lower": {
+    "keys": [
+      "label"
+    ],
+    "indexes": [
+      "contact_lower"
+    ],
+    "nodes": [
+      "Index Scan"
+    ]
+  },
+  "upper": {
+    "keys": [
+      "label"
+    ],
+    "indexes": [
+      "contact_upper"
+    ],
+    "nodes": [
+      "Index Scan"
+    ]
+  }
+}

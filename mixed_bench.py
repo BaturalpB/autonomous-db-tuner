@@ -129,7 +129,7 @@ def run():
             admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))
 
 
-if __name__ == "__main__":
+def main():
     rows = run()
     Path(__file__).with_name("mixed-v382.json").write_text(json.dumps(rows, indent=2))
     for profile in MIX:
@@ -138,3 +138,7 @@ if __name__ == "__main__":
             print(profile, indexed, [round(r["tps"]) for r in group], median(r["tps"] for r in group),
                   *[round(median(r[k+"_ms"]["p95"] for r in group), 3) for k in ("all","read","write")],
                   median(r["index_bytes"] for r in group))
+
+
+if __name__ == "__main__":
+    main()

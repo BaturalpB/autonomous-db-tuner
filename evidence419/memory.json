@@ -1,0 +1,42 @@
+{
+  "before": [
+    {
+      "n": 1024,
+      "retained": 25609,
+      "peak": 460953,
+      "entries": 0
+    },
+    {
+      "n": 2048,
+      "retained": 26765,
+      "peak": 462200,
+      "entries": 0
+    },
+    {
+      "n": 3072,
+      "retained": 26971,
+      "peak": 462359,
+      "entries": 0
+    }
+  ],
+  "after": [
+    {
+      "n": 1024,
+      "retained": 1013063,
+      "peak": 1330569,
+      "entries": 1024
+    },
+    {
+      "n": 2048,
+      "retained": 1067125,
+      "peak": 1501981,
+      "entries": 1024
+    },
+    {
+      "n": 3072,
+      "retained": 1067493,
+      "peak": 1502328,
+      "entries": 1024
+    }
+  ]
+}

@@ -56,10 +56,14 @@ def run():
             admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))
 
 
-if __name__ == "__main__":
+def main():
     rows = run()
     Path(__file__).with_name("config-v384.json").write_text(json.dumps(rows, indent=2))
     for key in sorted({(r["method"], r["trials"]) for r in rows}):
         group = [r for r in rows if (r["method"], r["trials"]) == key]
         print(key, median(r["search_ms"] for r in group), median(r["gain_ms"] for r in group),
               sum(r["gain_ms"] > 0 for r in group))
+
+
+if __name__ == "__main__":
+    main()

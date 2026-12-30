@@ -1,4 +1,10 @@
-# Autonomous DB Tuner · v4.4.9
+# Autonomous DB Tuner · v4.4.19
+
+[Stabilizasyon raporu](RELEASE-v4.4.19.md) · [Ölçüm sözleşmesi](STABILIZATION-v4.4.md) · [Ölçümler](evidence419/) · [v4.5 hazırlığı](ROADMAP-v4.5.md)
+
+**4.4.19** · JOIN anahtarları aynı eşitlikler için tutarlı sırada oluşturulur. Gözlem raporundaki isteğe bağlı `review_candidates` alanı karma OR ve bazı metin fonksiyonları için yalnız operatör incelemesi önerir. İzleyici her süreçte en fazla 1.024 analiz sonucu tutar. Sorgu istatistikleri ve indeks varlığı yeniden değerlendirilir. Portföy araması birlikte ölçülen faydayı kullanır.
+
+**4.4.19 in English** · Stable join keys, review-only hints for simple OR and text expressions, bounded context-aware reuse of analysis results, faster flat projections and pairwise ranking with measured joint scores. No new execution permission.
 
 [4.4 kabul raporu ve tekrar komutları](RELEASE-v4.4.md) · [Ham ölçümler](evidence44/) · [4.5 deney tasarımı](ROADMAP-v4.5.md)
 

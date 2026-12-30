@@ -20,7 +20,7 @@ def p95(values):
     return sorted(values)[math.ceil(.95*len(values))-1]
 
 
-def regression(before, after, draws=2000):
+def regression(before, after, draws=2000, *, limit=.10):
     if not before or len(before) != len(after) or len(before) % 2:
         raise ValueError("Need paired AB/BA rounds")
     old, new = summarize(before), summarize(after)
@@ -35,11 +35,11 @@ def regression(before, after, draws=2000):
         differences.append(p95([after[i] for i in ids])-p95([before[i] for i in ids]))
     differences.sort()
     change = new["p95_ms"]/old["p95_ms"] - 1
-    return dict(result, change_pct=100*change, passed=change <= .10+1e-12,
+    return dict(result, change_pct=100*change, passed=change <= limit+1e-12,
                 interval_ms=[differences[math.ceil(draws*q)-1] for q in (.025,.975)])
 
 
-def compare(baseline, rounds=600):
+def compare(baseline, rounds=600, *, limit=.05):
     root = Path(__file__).resolve().parents[1]
     baseline = Path(baseline).resolve()
     if baseline == root or not (baseline/"monitor.py").is_file() or rounds < 2 or rounds%2:
@@ -57,8 +57,8 @@ def compare(baseline, rounds=600):
                 for batch,x in zip(samples[arm],runs[arm](),strict=True):
                     if step >= 0:
                         batch.append(x)
-    results = [regression(a,b) for a,b in zip(*samples)]
-    return dict(targets=results, rounds=rounds, passed=rounds>=600 and all(t["passed"] for t in results))
+    results = [regression(a,b,limit=limit) for a,b in zip(*samples)]
+    return dict(targets=results, rounds=rounds, limit=limit, passed=rounds>=600 and all(t["passed"] for t in results))
 
 
 def soak(dsn, seconds=300):

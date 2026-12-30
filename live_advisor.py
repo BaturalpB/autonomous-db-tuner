@@ -10,6 +10,8 @@ from sqlglot.errors import SqlglotError
 
 
 from query_scope import analyze, name
+from analysis_cache import context, lookup, clear_analysis_cache, flat_projection
+from review_keys import inspect_predicate
 
 
 MAX_CANDIDATES = 64
@@ -39,7 +41,21 @@ def fingerprint(query):
     return sha256(sql.encode()).hexdigest()
 
 
+def analyze_text(text,tables,path):
+    flat = flat_projection(text,tables)
+    if flat:
+        return flat
+    query = parse_select(text)
+    if query is None:
+        return None
+    matches, reason = analyze(query,tables,path)
+    hints = inspect_predicate(query,tables,path) if not matches and reason=="unsupported" else ()
+    return fingerprint(query), tuple(sorted(matches)), reason, hints
+
+
 def advise(tables, edges, rows, *, search_path=(), link_queries=False, deadline=None):
+    scope = context(tables,search_path)
+    reviews = {}
     candidates = {}
     workload = defaultdict(lambda: dict(calls=0, total_ms=0.0))
     reasons = Counter()
@@ -60,12 +76,16 @@ def advise(tables, edges, rows, *, search_path=(), link_queries=False, deadline=
             break
         total_ms += ms
         try:
-            query = parse_select(text)
-            if query is None:
+            result = lookup(scope,text,lambda: analyze_text(text,tables,search_path))
+            if result is None:
                 reasons["rejected"] += 1
                 continue
-            digest = fingerprint(query)
-            matches, reason = analyze(query, tables, search_path)
+            digest, matches, reason, hints = result
+            for kind,schema,table,fields in hints:
+                hint = reviews.setdefault((kind,schema,table,fields),dict(
+                    kind=kind,schema=schema,table=table,fields=list(fields),
+                    review_only=True,observed_ms=0.))
+                hint["observed_ms"] += ms
         except (SqlglotError, RecursionError, ValueError, TypeError, AttributeError, IndexError):
             reasons["parse_error"] += 1
             continue
@@ -98,4 +118,6 @@ def advise(tables, edges, rows, *, search_path=(), link_queries=False, deadline=
         -x["observed_ms"], -len(x["columns"]), x["schema"], x["table"], x["columns"]))
     return dict(coverage=coverage, workload=sorted(queries, key=lambda x: -x["total_ms"]),
                 skipped=skipped, candidates_total=len(ranked),
-                suggestions=ranked[:MAX_CANDIDATES])
+                suggestions=ranked[:MAX_CANDIDATES],
+                **({"review_candidates": sorted(reviews.values(),
+                    key=lambda x: -x["observed_ms"])[:MAX_CANDIDATES]} if reviews else {}))

@@ -40,9 +40,9 @@ def test_manifest_and_coverage():
     assert study["passed"] and study["stats"]["all"]["wrong_table"]==0
     assert study["stats"]==saved("holdout_after")["stats"]
     historical = accuracy44.evaluate(advise)
-    assert historical["stats"]==saved("accuracy")["stats"]
-    # Known label discrepancy in the first manifest is kept visible.
-    assert all(r["id"].endswith("-12") for r in historical["misses"])
+    assert len(saved("accuracy")["misses"])==12
+    assert historical["passed"] and historical["misses"]==[]
+    assert historical["stats"]["all"]["tp"]==516
 
 
 def test_postgres_label_witnesses(dsn):
@@ -168,7 +168,11 @@ def test_search_replay():
     result = saved("search")
     assert result["passed"]
     for seed,part in [(4407,"cases"),(4479,"confirmation")]:
-        assert search44.synthetic(200,seed)==result[part]
+        current = search44.synthetic(200,seed)
+        assert len(current)==len(result[part])==200
+        assert [r["optimum"] for r in current]==[r["optimum"] for r in result[part]]
+        assert all(r["approx"]==r["optimum"] and r["within_budget"] and r["evaluations"]<=96
+                   and r["exact_match"] is not False for r in current)
         assert sum(x["exact_match"] is True for x in result[part])==100
         assert all(x["evaluations"]<=96 and x["within_budget"] for x in result[part])
     assert result["median_loss"]<=5 and result["confirmation_median"]<=5
