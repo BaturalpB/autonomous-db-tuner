@@ -1,4 +1,4 @@
-"""Autonomous DB Tuner v4.7.9"""
+"""Autonomous DB Tuner v4.8.9"""
 
 import argparse
 import sqlite3
@@ -28,7 +28,7 @@ from workloads.basic import WORKLOAD
 
 
 def report(rows, predict=False):
-    print("Autonomous DB Tuner v4.7.9")
+    print("Autonomous DB Tuner v4.8.9")
     header = ["Sorgu", "Önerilen indeks", "HypoPG", "Önce ms", "Sonra ms", "Kazanç ms", "Gerçek %"]
     if predict:
         header.extend(['Tahmin önce ms', 'Tahmin sonra ms'])

@@ -1,0 +1,741 @@
+{
+  "modules": 74,
+  "edges": 233,
+  "top_level_cycles": [],
+  "cycles": [],
+  "imports": {
+    "admission": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 3,
+      "fan_out": 0
+    },
+    "agent_eval": {
+      "top": [
+        "bandit_agent",
+        "config_tuner",
+        "demo.seed",
+        "orchestrator",
+        "simulator",
+        "workloads.basic"
+      ],
+      "nested_only": [],
+      "fan_in": 1,
+      "fan_out": 6
+    },
+    "analysis_cache": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 1,
+      "fan_out": 0
+    },
+    "analysis_service": {
+      "top": [
+        "complex_workload",
+        "demo.seed",
+        "domain",
+        "history",
+        "workloads.basic"
+      ],
+      "nested_only": [
+        "ml_predictor"
+      ],
+      "fan_in": 2,
+      "fan_out": 6
+    },
+    "analyzer": {
+      "top": [
+        "safety"
+      ],
+      "nested_only": [],
+      "fan_in": 9,
+      "fan_out": 1
+    },
+    "anomaly": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 5,
+      "fan_out": 0
+    },
+    "api": {
+      "top": [
+        "admission",
+        "analysis_service",
+        "anomaly",
+        "bandit_agent",
+        "budget_optimizer",
+        "concurrency_bench",
+        "config_tuner",
+        "db_settings",
+        "dba_assistant",
+        "dba_report",
+        "diagnostics",
+        "domain",
+        "feedback_analyzer",
+        "health_score",
+        "history",
+        "index_auditor",
+        "ml_predictor",
+        "plan_diff",
+        "query_assistant",
+        "rewrite_advisor",
+        "root_cause",
+        "services",
+        "workload_collector",
+        "write_overhead"
+      ],
+      "nested_only": [],
+      "fan_in": 0,
+      "fan_out": 24
+    },
+    "approval_lab": {
+      "top": [
+        "index_lab",
+        "monitor",
+        "shadow_record"
+      ],
+      "nested_only": [],
+      "fan_in": 0,
+      "fan_out": 3
+    },
+    "audit_benchmark": {
+      "top": [
+        "concurrency_bench",
+        "ml_predictor"
+      ],
+      "nested_only": [],
+      "fan_in": 0,
+      "fan_out": 2
+    },
+    "bandit_agent": {
+      "top": [
+        "analyzer",
+        "config_tuner",
+        "decision_budget",
+        "feedback_analyzer",
+        "rewrite_advisor",
+        "workloads.catalog"
+      ],
+      "nested_only": [],
+      "fan_in": 8,
+      "fan_out": 6
+    },
+    "budget_optimizer": {
+      "top": [
+        "db_settings",
+        "portfolio",
+        "simulator",
+        "workloads.basic"
+      ],
+      "nested_only": [],
+      "fan_in": 2,
+      "fan_out": 4
+    },
+    "cardinality_analyzer": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 9,
+      "fan_out": 0
+    },
+    "complex_workload": {
+      "top": [
+        "analyzer",
+        "demo.seed",
+        "history",
+        "simulator",
+        "workloads.complex"
+      ],
+      "nested_only": [
+        "ml_predictor"
+      ],
+      "fan_in": 2,
+      "fan_out": 6
+    },
+    "concurrency_bench": {
+      "top": [
+        "analyzer",
+        "demo.seed",
+        "simulator",
+        "workloads.complex"
+      ],
+      "nested_only": [],
+      "fan_in": 3,
+      "fan_out": 4
+    },
+    "config_eval": {
+      "top": [
+        "config_tuner",
+        "demo.seed",
+        "simulator",
+        "workloads.basic"
+      ],
+      "nested_only": [],
+      "fan_in": 0,
+      "fan_out": 4
+    },
+    "config_tuner": {
+      "top": [
+        "simulator",
+        "workloads.basic"
+      ],
+      "nested_only": [],
+      "fan_in": 5,
+      "fan_out": 2
+    },
+    "dataset_builder": {
+      "top": [
+        "analyzer",
+        "db_settings",
+        "demo.seed",
+        "simulator",
+        "workloads.catalog"
+      ],
+      "nested_only": [
+        "ml_predictor"
+      ],
+      "fan_in": 0,
+      "fan_out": 6
+    },
+    "db_settings": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 9,
+      "fan_out": 0
+    },
+    "dba_assistant": {
+      "top": [
+        "bandit_agent",
+        "cardinality_analyzer",
+        "dba_report",
+        "feedback_analyzer",
+        "health_score",
+        "history",
+        "query_assistant",
+        "root_cause",
+        "workloads.catalog"
+      ],
+      "nested_only": [
+        "db_settings"
+      ],
+      "fan_in": 2,
+      "fan_out": 10
+    },
+    "dba_report": {
+      "top": [
+        "cardinality_analyzer",
+        "health_score",
+        "history",
+        "root_cause"
+      ],
+      "nested_only": [],
+      "fan_in": 3,
+      "fan_out": 4
+    },
+    "decision_budget": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 5,
+      "fan_out": 0
+    },
+    "demo": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 0,
+      "fan_out": 0
+    },
+    "demo.schema": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 2,
+      "fan_out": 0
+    },
+    "demo.seed": {
+      "top": [
+        "demo.schema"
+      ],
+      "nested_only": [],
+      "fan_in": 9,
+      "fan_out": 1
+    },
+    "desk48": {
+      "top": [
+        "monitor_history",
+        "monitor_pool",
+        "resilience47",
+        "review48",
+        "shadow_record",
+        "watchdog47"
+      ],
+      "nested_only": [],
+      "fan_in": 1,
+      "fan_out": 6
+    },
+    "diagnostics": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 9,
+      "fan_out": 0
+    },
+    "domain": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 5,
+      "fan_out": 0
+    },
+    "executor46": {
+      "top": [
+        "decision_budget",
+        "shadow_record"
+      ],
+      "nested_only": [],
+      "fan_in": 1,
+      "fan_out": 2
+    },
+    "external_validation": {
+      "top": [
+        "ml_predictor",
+        "simulator"
+      ],
+      "nested_only": [],
+      "fan_in": 2,
+      "fan_out": 2
+    },
+    "feedback_analyzer": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 5,
+      "fan_out": 0
+    },
+    "health_score": {
+      "top": [
+        "anomaly",
+        "cardinality_analyzer",
+        "history",
+        "index_auditor"
+      ],
+      "nested_only": [],
+      "fan_in": 3,
+      "fan_out": 4
+    },
+    "history": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 13,
+      "fan_out": 0
+    },
+    "index_auditor": {
+      "top": [
+        "safety"
+      ],
+      "nested_only": [],
+      "fan_in": 3,
+      "fan_out": 1
+    },
+    "index_lab": {
+      "top": [
+        "db_settings",
+        "live_advisor",
+        "monitor",
+        "portfolio",
+        "shadow",
+        "simulator",
+        "size_calibration"
+      ],
+      "nested_only": [],
+      "fan_in": 1,
+      "fan_out": 7
+    },
+    "learning45": {
+      "top": [
+        "external_validation",
+        "planner_eval"
+      ],
+      "nested_only": [],
+      "fan_in": 0,
+      "fan_out": 2
+    },
+    "live_advisor": {
+      "top": [
+        "analysis_cache",
+        "query_scope",
+        "review_keys"
+      ],
+      "nested_only": [],
+      "fan_in": 2,
+      "fan_out": 3
+    },
+    "mixed_bench": {
+      "top": [
+        "decision_budget",
+        "demo.seed"
+      ],
+      "nested_only": [],
+      "fan_in": 0,
+      "fan_out": 2
+    },
+    "ml_predictor": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 7,
+      "fan_out": 0
+    },
+    "monitor": {
+      "top": [
+        "live_advisor"
+      ],
+      "nested_only": [],
+      "fan_in": 5,
+      "fan_out": 1
+    },
+    "monitor_api": {
+      "top": [
+        "admission",
+        "diagnostics",
+        "monitor",
+        "monitor_history",
+        "monitor_pool",
+        "resilience47",
+        "shadow"
+      ],
+      "nested_only": [],
+      "fan_in": 0,
+      "fan_out": 7
+    },
+    "monitor_cli": {
+      "top": [
+        "diagnostics",
+        "monitor",
+        "monitor_history",
+        "monitor_pool",
+        "shadow"
+      ],
+      "nested_only": [],
+      "fan_in": 0,
+      "fan_out": 5
+    },
+    "monitor_delta": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 1,
+      "fan_out": 0
+    },
+    "monitor_history": {
+      "top": [
+        "db_settings",
+        "monitor",
+        "monitor_delta",
+        "shadow_record"
+      ],
+      "nested_only": [],
+      "fan_in": 4,
+      "fan_out": 4
+    },
+    "monitor_pool": {
+      "top": [
+        "db_settings",
+        "diagnostics"
+      ],
+      "nested_only": [],
+      "fan_in": 3,
+      "fan_out": 2
+    },
+    "operator_api": {
+      "top": [
+        "admission",
+        "desk48",
+        "diagnostics"
+      ],
+      "nested_only": [],
+      "fan_in": 0,
+      "fan_out": 3
+    },
+    "orchestrator": {
+      "top": [
+        "bandit_agent",
+        "budget_optimizer",
+        "cardinality_analyzer",
+        "config_tuner",
+        "diagnostics",
+        "domain",
+        "repositories",
+        "rewrite_advisor",
+        "simulator",
+        "workload_collector",
+        "workloads.basic",
+        "workloads.catalog",
+        "write_overhead"
+      ],
+      "nested_only": [],
+      "fan_in": 3,
+      "fan_out": 13
+    },
+    "plan_diff": {
+      "top": [
+        "simulator"
+      ],
+      "nested_only": [],
+      "fan_in": 1,
+      "fan_out": 1
+    },
+    "planner_eval": {
+      "top": [
+        "agent_eval",
+        "external_validation",
+        "ml_predictor",
+        "shadow"
+      ],
+      "nested_only": [
+        "bandit_agent"
+      ],
+      "fan_in": 1,
+      "fan_out": 5
+    },
+    "policy45": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 0,
+      "fan_out": 0
+    },
+    "policy_backup": {
+      "top": [
+        "bandit_agent",
+        "history",
+        "orchestrator"
+      ],
+      "nested_only": [],
+      "fan_in": 0,
+      "fan_out": 3
+    },
+    "portfolio": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 2,
+      "fan_out": 0
+    },
+    "query_assistant": {
+      "top": [
+        "analyzer",
+        "anomaly",
+        "cardinality_analyzer",
+        "db_settings",
+        "feedback_analyzer",
+        "history",
+        "rewrite_advisor",
+        "simulator",
+        "workloads.catalog"
+      ],
+      "nested_only": [],
+      "fan_in": 2,
+      "fan_out": 9
+    },
+    "query_scope": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 2,
+      "fan_out": 0
+    },
+    "repositories": {
+      "top": [
+        "bandit_agent",
+        "history"
+      ],
+      "nested_only": [],
+      "fan_in": 1,
+      "fan_out": 2
+    },
+    "resilience47": {
+      "top": [
+        "diagnostics"
+      ],
+      "nested_only": [],
+      "fan_in": 2,
+      "fan_out": 1
+    },
+    "review48": {
+      "top": [
+        "decision_budget",
+        "executor46",
+        "shadow_record",
+        "watchdog47"
+      ],
+      "nested_only": [],
+      "fan_in": 1,
+      "fan_out": 4
+    },
+    "review_keys": {
+      "top": [
+        "query_scope"
+      ],
+      "nested_only": [],
+      "fan_in": 1,
+      "fan_out": 1
+    },
+    "rewrite_advisor": {
+      "top": [
+        "analyzer",
+        "cardinality_analyzer",
+        "safety",
+        "simulator"
+      ],
+      "nested_only": [],
+      "fan_in": 7,
+      "fan_out": 4
+    },
+    "root_cause": {
+      "top": [
+        "anomaly",
+        "cardinality_analyzer",
+        "feedback_analyzer",
+        "history",
+        "rewrite_advisor",
+        "workloads.catalog"
+      ],
+      "nested_only": [],
+      "fan_in": 4,
+      "fan_out": 6
+    },
+    "safety": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 5,
+      "fan_out": 0
+    },
+    "schema_seed": {
+      "top": [
+        "demo.schema",
+        "demo.seed",
+        "workloads.basic"
+      ],
+      "nested_only": [],
+      "fan_in": 0,
+      "fan_out": 3
+    },
+    "services": {
+      "top": [
+        "analyzer",
+        "bandit_agent",
+        "cardinality_analyzer",
+        "diagnostics",
+        "domain",
+        "history",
+        "orchestrator",
+        "rewrite_advisor",
+        "simulator",
+        "workloads.basic",
+        "workloads.catalog"
+      ],
+      "nested_only": [],
+      "fan_in": 2,
+      "fan_out": 11
+    },
+    "shadow": {
+      "top": [
+        "decision_budget",
+        "monitor_history"
+      ],
+      "nested_only": [],
+      "fan_in": 4,
+      "fan_out": 2
+    },
+    "shadow_record": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 5,
+      "fan_out": 0
+    },
+    "simulator": {
+      "top": [
+        "analyzer",
+        "safety"
+      ],
+      "nested_only": [],
+      "fan_in": 15,
+      "fan_out": 2
+    },
+    "size_calibration": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 1,
+      "fan_out": 0
+    },
+    "tuner_cli": {
+      "top": [
+        "analysis_service",
+        "anomaly",
+        "complex_workload",
+        "concurrency_bench",
+        "db_settings",
+        "dba_report",
+        "diagnostics",
+        "domain",
+        "history",
+        "index_auditor",
+        "rewrite_advisor",
+        "root_cause",
+        "services",
+        "workload_collector",
+        "workloads.basic",
+        "write_overhead"
+      ],
+      "nested_only": [
+        "dba_assistant"
+      ],
+      "fan_in": 0,
+      "fan_out": 17
+    },
+    "watchdog47": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 2,
+      "fan_out": 0
+    },
+    "workload_collector": {
+      "top": [
+        "cardinality_analyzer",
+        "history"
+      ],
+      "nested_only": [],
+      "fan_in": 3,
+      "fan_out": 2
+    },
+    "workloads": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 0,
+      "fan_out": 0
+    },
+    "workloads.basic": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 11,
+      "fan_out": 0
+    },
+    "workloads.catalog": {
+      "top": [
+        "workloads.basic",
+        "workloads.complex"
+      ],
+      "nested_only": [],
+      "fan_in": 7,
+      "fan_out": 2
+    },
+    "workloads.complex": {
+      "top": [],
+      "nested_only": [],
+      "fan_in": 3,
+      "fan_out": 0
+    },
+    "write_overhead": {
+      "top": [
+        "analyzer",
+        "demo.seed",
+        "safety",
+        "simulator",
+        "workloads.basic"
+      ],
+      "nested_only": [],
+      "fan_in": 3,
+      "fan_out": 5
+    }
+  }
+}

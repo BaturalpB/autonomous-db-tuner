@@ -58,6 +58,8 @@ def packet(spec,record,proof,sample,ttl,nonce,coverage):
     if type(ttl)!=int or not 1<=ttl<=900 or not isinstance(nonce,str) or not 1<=len(nonce)<=64:
         raise ValueError("Invalid request")
     return dict(spec=spec,record_id=record["record_id"],proof_id=proof["evidence_id"],
+                families=sorted({digest(q)[:16] for q in record["queryids"]}),
+                cost_gain_pct=proof["expected_cost_gain_pct"],
                 clone_bytes=proof["actual_bytes"],gain_pct=proof["measured_read_gain_pct"],
                 schema_id=record["schema_id"],measured_at=sample.measured_at.isoformat(),
                 before=sample.model_dump(mode="json"),checked=True,ttl=ttl,nonce=nonce)
@@ -90,7 +92,7 @@ def act(db,action,key,sample=None):
         return call(db,action,"")
     if action=="request":
         return call(db,action,digest(key),key)
-    if action in ("inspect","cancel","reconcile"):
+    if action in ("inspect","reject","cancel","reconcile"):
         return call(db,action,key)
     if action in ("apply","revert"):
         # An interrupted delivery first observes committed catalogue and journal state.

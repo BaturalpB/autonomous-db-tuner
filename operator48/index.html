@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İndeks incelemesi · DB Tuner</title>
+<link rel="stylesheet" href="/desk.css"><script defer src="/desk.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<header><div class="wrap top">
+<div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><ellipse cx="18" cy="8" rx="13" ry="5"/><path d="M5 8v19c0 7 26 7 26 0V8M5 17c0 7 26 7 26 0"/></svg>DB Tuner <small>Operatör</small></div>
+<div class="switch"><button id="demo" aria-pressed="true">Örnek rapor</button><button id="live" aria-pressed="false">Canlı hedef</button></div>
+<button id="leave" hidden>Çıkış</button>
+</div></header>
+<main class="wrap" id="main">
+<div class="title"><div><p class="eyebrow" id="mode">SİMÜLASYON</p><h1>İndeks incelemesi</h1></div>
+<div class="buttons">
+<label id="profileBox" hidden>Profil <select id="profile"></select></label>
+<button id="refresh" hidden>↻ Yenile</button>
+<button id="export" disabled>↓ JSON indir</button></div></div>
+<div id="notice" role="status" aria-live="polite"></div>
+<section id="context" aria-label="Ölçüm ve yetki"></section>
+<div id="body" hidden>
+<div class="workspace">
+<article id="review">
+<div class="space"><h2>Fiziksel tasarım</h2><span id="badge" class="tag"></span></div>
+<label id="jobBox">İş kaydı <select id="job"></select></label>
+<div id="candidate"></div>
+<div id="reasons"></div><div id="actions" class="buttons"></div>
+</article>
+<aside><div id="impact"></div><div id="timeline"><h2>İşlem geçmişi</h2><p id="copy"></p><ol id="events"></ol></div></aside>
+<article id="results">
+<div class="space"><h2>Maliyet ve etki</h2><span class="muted" id="legend">B-tree</span></div>
+<div id="bars"></div>
+<div class="scroll" tabindex="0" aria-label="Ölçüm tablosu"><table>
+<thead><tr><th>Gösterge</th><th>Önce</th><th>Sonuç</th><th>Eşik</th></tr></thead>
+<tbody id="metrics"></tbody></table></div>
+<p class="muted">Çizgi, ölçümün bulunmadığını gösterir. WAL farkı küme genelinde ölçülür. Kilit alma süresi yazıcı beklemesinden farklıdır.</p>
+</article>
+</div></div>
+<footer>Autonomous DB Tuner · v4.8.9 <span>PostgreSQL 16</span></footer>
+</main>
+<dialog id="connect" aria-labelledby="connectTitle">
+<form id="login"><h2 id="connectTitle">Canlı hedefe bağlan</h2>
+<p>Operatör erişim anahtarını girin. Anahtar yalnızca bu sekmenin belleğinde tutulur.</p>
+<label>Erişim anahtarı<input id="key" type="password" autocomplete="off" required minlength="32" maxlength="512"></label>
+<div class="buttons"><button type="button" id="back">Vazgeç</button><button class="primary">Bağlan</button></div></form>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirmTitle"><h2 id="confirmTitle"></h2>
+<p id="question"></p><div class="buttons"><button id="dismiss" autofocus>Vazgeç</button><button id="accept" class="primary">Doğrula</button></div></dialog>
+</body></html>

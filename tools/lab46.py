@@ -47,7 +47,7 @@ def laboratory(dsn):
             urls = {r:make_conninfo(dsn,dbname=db.info.dbname,user=roles[r],password=passwords[r])
                     for r in ROLES[1:]}
             conns = {r:sessions.enter_context(psycopg.connect(url,autocommit=True)) for r,url in urls.items()}
-            yield SimpleNamespace(db=db,urls=urls,roles=roles,record=record,proof=proof,
+            yield SimpleNamespace(db=db,meta=meta,urls=urls,roles=roles,record=record,proof=proof,
                                   coverage=coverage,spec=spec,clone=clone,**conns)
 
 

@@ -18,7 +18,7 @@ jobs:
           python-version: "3.11"
       - run: |
           mkdir "$RUNNER_TEMP/baseline"
-          git archive 340dfd9be16bae275260d2d8d1b54d42cbbf8c52 | tar -x -C "$RUNNER_TEMP/baseline"
+          git archive 4a9e8fdcf78f228f26276d4590454690deafdc98 | tar -x -C "$RUNNER_TEMP/baseline"
           python -m pip install -r requirements.txt
           docker build -t tuner-ci .
           for port in 55948 55949; do

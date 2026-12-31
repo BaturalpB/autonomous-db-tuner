@@ -1,0 +1,23 @@
+{
+  "passed": 17,
+  "browser": 14,
+  "seconds": {
+    "test_api_scope_and_delivery": 4.01,
+    "test_invalid_config_and_data": 2.357,
+    "test_blockers_and_redaction": 1.024,
+    "test_browser_demo_keyboard_mobile": 2.585,
+    "test_browser_unauthorized_viewer": 1.431,
+    "test_browser_approve_twice_then_cancel": 1.872,
+    "test_browser_reject_and_history": 2.288,
+    "test_browser_expired_approval": 1.511,
+    "test_browser_offline": 1.529,
+    "test_browser_stop": 1.666,
+    "test_browser_missing_statistics": 1.375,
+    "test_browser_observation_gap": 1.525,
+    "test_browser_mirror_conflict": 1.342,
+    "test_browser_wrong_physical_index": 1.449,
+    "test_browser_export_and_undo": 3.494,
+    "test_browser_profile_switch": 5.206,
+    "test_browser_lost_response": 2.337
+  }
+}

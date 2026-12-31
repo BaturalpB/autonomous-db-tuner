@@ -135,7 +135,7 @@ WAL için hem bağlayıcı sınır hem kademeli ceza öneriyorum. Önce hedefin 
 
 ## 9. v4.8 · Operatör deneyimi
 
-[İş paketleri ve tarayıcı senaryoları](ROADMAP-v4.8.md)
+[İş paketleri ve tarayıcı senaryoları](ROADMAP-v4.8.md) · [Karşılaştırma](RELEASE-v4.8.md)
 
 * **4.8.0–2** — Demo ile gerçek hedef ekranlarını ayır. Profil, hedef kimliği, yetki, örneklem sınırı, son başarılı ölçüm ve ölçüm yaşı her karar ekranında görünür olsun.
 * **4.8.3–5** — Öneri ayrıntısında sorgu ailesi, fiziksel sütun, alternatifler, tahmin ve ölçüm, okuma, yazma, WAL ve alanı göster. Ret nedenlerini ölçüm eşiğiyle birlikte açıkla. SQL veya sır ifşa etme.
@@ -143,6 +143,8 @@ WAL için hem bağlayıcı sınır hem kademeli ceza öneriyorum. Önce hedefin 
 * **4.8.8–9** — Aynı kayıt için CLI, API, panel ve dışa aktarılan raporda karar ve birimler tutarlı. Çevrimdışı çalışma, klavye erişimi, hata ve boş veri ekranları. En az 10 uçtan uca operatör senaryosu.
 
 ## 10. v4.9 · Sürüm adayı
+
+[Deney sırası ve açık riskler](ROADMAP-v4.9.md)
 
 1. **4.9.0–2** — Özellikleri dondur. Temiz Windows ve Linux kurulumları, v4.2.9'dan yükseltme, boş ve dolu metadata, desteklenen eski kayıtlar, geri yükleme ve önceki sürüme dönüş testi.
 2. **4.9.3–5** — Ayrı bir ortamda 24 saatlik yük ve geri dönüş provası. Yetki varsa en az yedi takvim günü gerçek hedefte salt okunur gölge pilotu. Yetki yoksa gerçek pilot sonucu açık kalır. Üretim uygunluğu iddiası ertelenir.

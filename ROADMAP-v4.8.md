@@ -2,6 +2,12 @@
 
 [Ürün planı](ROADMAP-v5.0.md) · [Dayanıklılık sonuçları](RELEASE-v4.7.md) · [Mevcut operasyon sözleşmesi](OPERATOR-v4.7.md)
 
+## Yerel kabul
+
+[Sonuç ve karşılaştırma](RELEASE-v4.8.md) · [Kurulum](OPERATOR-v4.8.md) · [Sonraki sürüm](ROADMAP-v4.9.md)
+
+539 test, 0 atlama, 14 tarayıcı senaryosu, iki hedefte 600 tur/sürüm ve 100 HTTP raporu yerel eşikleri geçti. Önceki v4.7.9 Python CI başarılı. Yeni dalın uzak durumunu GitHub Actions'ta ilgili commit ile denetle. Pilot kararı ayrı tutulur.
+
 ## Giriş kararı
 
 v4.7 sonuçlarının yanında açık riskleri ayrı göster. Uzak CI durumunu doğrulamadan birleşim kararı verme. Gerçek pilot, eğitim verisi, bakım penceresi ve güvenilir fiziksel disk ölçümü ayrı yetkilendirme gerektirir. Öğrenen politika deneysel ve yürütme kapalı kalır.

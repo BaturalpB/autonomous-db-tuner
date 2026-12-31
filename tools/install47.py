@@ -35,6 +35,7 @@ def install(db,watcher):
               (extract(epoch FROM pg_postmaster_start_time())*1000000)::bigint""")
         db.execute("""UPDATE tuner46.control SET enabled=false,stopped=true,generation=generation+1,
                       watcher=%s,heartbeat=NULL""",(watcher,))
+        db.execute("ALTER TABLE tuner46.jobs ADD COLUMN IF NOT EXISTS ddl jsonb")
         script = (base/"execution46.sql").read_text(encoding="utf8")
         db.execute(script[script.index("CREATE OR REPLACE FUNCTION tuner46.operable"):])
         db.execute((base/"watchdog47.sql").read_text(encoding="utf8"))

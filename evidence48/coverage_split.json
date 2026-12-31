@@ -1,0 +1,60 @@
+{
+  "baseline": {
+    "application": {
+      "covered_lines": 4795,
+      "num_statements": 4890,
+      "covered_branches": 1653,
+      "num_branches": 1702,
+      "files": 71,
+      "line": 98.05725971370143,
+      "branch": 97.12103407755582
+    },
+    "tools": {
+      "covered_lines": 2066,
+      "num_statements": 2365,
+      "covered_branches": 553,
+      "num_branches": 680,
+      "files": 37,
+      "line": 87.35729386892177,
+      "branch": 81.32352941176471
+    },
+    "all": {
+      "covered_lines": 6861,
+      "num_statements": 7255,
+      "covered_branches": 2206,
+      "num_branches": 2382,
+      "files": 108,
+      "line": 94.56926257753274,
+      "branch": 92.6112510495382
+    }
+  },
+  "candidate": {
+    "application": {
+      "covered_lines": 5080,
+      "num_statements": 5175,
+      "covered_branches": 1742,
+      "num_branches": 1792,
+      "files": 74,
+      "line": 98.16425120772946,
+      "branch": 97.20982142857143
+    },
+    "tools": {
+      "covered_lines": 2147,
+      "num_statements": 2457,
+      "covered_branches": 556,
+      "num_branches": 686,
+      "files": 40,
+      "line": 87.38298738298738,
+      "branch": 81.04956268221575
+    },
+    "all": {
+      "covered_lines": 7227,
+      "num_statements": 7632,
+      "covered_branches": 2298,
+      "num_branches": 2478,
+      "files": 114,
+      "line": 94.69339622641509,
+      "branch": 92.7360774818402
+    }
+  }
+}

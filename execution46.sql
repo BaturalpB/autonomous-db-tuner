@@ -19,7 +19,7 @@ CREATE TABLE tuner46.jobs (
     id text PRIMARY KEY CHECK(id ~ '^[a-f0-9]{64}$'),
     sealed jsonb NOT NULL, permit jsonb NOT NULL, stamp jsonb NOT NULL,
     expires timestamptz NOT NULL, state text NOT NULL,
-    approved_by name, owned jsonb, observation jsonb,
+    approved_by name, owned jsonb, observation jsonb, ddl jsonb,
     changed timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE TABLE tuner46.events (
@@ -95,6 +95,7 @@ DECLARE
   j tuner46.jobs%ROWTYPE;
   ns text; tab text; idx text; keys text; rel oid;
   info jsonb; why text := 'ok'; next_state text;
+  mark pg_lsn; stamp_start timestamptz; lock_ms numeric;
   permit jsonb; live boolean; same_object boolean;
 BEGIN
   IF current_setting('transaction_isolation') <> 'read committed' THEN
@@ -106,7 +107,7 @@ BEGIN
   SELECT * INTO STRICT cfg FROM tuner46.control;
   IF NOT COALESCE(CASE
       WHEN op IN ('request','observe') THEN session_user=cfg.witness
-      WHEN op IN ('approve','cancel','undo','stop') THEN session_user=cfg.reviewer
+      WHEN op IN ('approve','reject','cancel','undo','stop') THEN session_user=cfg.reviewer
       WHEN op IN ('apply','revert','reconcile') THEN session_user=cfg.worker
       WHEN op='inspect' THEN session_user IN (cfg.reviewer,cfg.witness,cfg.worker)
     END,false) THEN RAISE EXCEPTION 'role or action denied'; END IF;
@@ -164,6 +165,8 @@ BEGIN
     END IF;
     j.approved_by := session_user;
     next_state := 'approved';
+  ELSIF op='reject' AND j.state='pending' THEN
+    next_state := 'rejected'; why := 'operator';
   ELSIF op='cancel' AND j.state IN ('pending','approved') THEN
     next_state := 'cancelled';
   ELSIF op='apply' AND j.state='approved' THEN
@@ -174,7 +177,9 @@ BEGIN
       next_state := 'denied'; why := 'outstanding_job';
     ELSE
       BEGIN
+        stamp_start := clock_timestamp();
         EXECUTE format('LOCK TABLE ONLY %I.%I IN SHARE MODE NOWAIT',ns,tab);
+        lock_ms := 1000*extract(epoch FROM clock_timestamp()-stamp_start);
         IF to_regclass(format('%I.%I',ns,tab))::oid IS DISTINCT FROM rel
            OR tuner46.signature(rel) IS DISTINCT FROM j.stamp
            OR to_regclass(format('%I.%I',ns,idx)) IS NOT NULL
@@ -190,6 +195,7 @@ BEGIN
         END IF;
         SELECT string_agg(format('%I',v),',' ORDER BY pos) INTO keys
           FROM jsonb_array_elements_text(cfg.spec->'candidate'->'columns') WITH ORDINALITY a(v,pos);
+        mark := pg_current_wal_insert_lsn();
         EXECUTE format('CREATE INDEX %I ON ONLY %I.%I USING btree (%s)',idx,ns,tab,keys);
         j.owned := tuner46.index_info(ns,idx);
         IF (j.owned->>'valid')::boolean IS NOT TRUE OR (j.owned->>'table')::oid<>rel
@@ -197,6 +203,8 @@ BEGIN
           OR clock_timestamp()>=j.expires
           OR NOT EXISTS(SELECT 1 FROM tuner46.control c WHERE c.enabled AND NOT c.stopped
              AND to_jsonb(c)-'enabled'-'stopped'-'heartbeat'=j.permit) THEN RAISE EXCEPTION 'physical check failed'; END IF;
+        j.ddl := jsonb_build_object('create_wal_bytes',pg_wal_lsn_diff(pg_current_wal_insert_lsn(),mark),
+                                    'create_lock_ms',lock_ms);
         next_state := 'applied';
       EXCEPTION WHEN OTHERS THEN
         j.owned := NULL;
@@ -227,15 +235,20 @@ BEGIN
     IF cfg.stopped OR NOT cfg.enabled OR NOT tuner46.operable(cfg)
        OR cfg.boot_at IS DISTINCT FROM (j.permit->>'boot_at')::bigint THEN RAISE EXCEPTION 'stopped'; END IF;
     BEGIN
+      stamp_start := clock_timestamp();
       EXECUTE format('LOCK TABLE ONLY %I.%I IN ACCESS EXCLUSIVE MODE NOWAIT',ns,tab);
+      lock_ms := 1000*extract(epoch FROM clock_timestamp()-stamp_start);
       info := tuner46.index_info(ns,idx);
       IF clock_timestamp()>j.changed+interval '60 seconds'
         OR same_object IS NOT TRUE OR (info-'bytes') IS DISTINCT FROM (j.owned-'bytes')
         OR to_regclass(format('%I.%I',ns,tab))::oid IS DISTINCT FROM rel THEN
         RAISE EXCEPTION 'identity lost';
       END IF;
+      mark := pg_current_wal_insert_lsn();
       EXECUTE format('DROP INDEX %I.%I RESTRICT',ns,idx);
       IF to_regclass(format('%I.%I',ns,idx)) IS NOT NULL THEN RAISE EXCEPTION 'still present'; END IF;
+      j.ddl := COALESCE(j.ddl,'{}'::jsonb) || jsonb_build_object(
+        'drop_wal_bytes',pg_wal_lsn_diff(pg_current_wal_insert_lsn(),mark),'drop_lock_ms',lock_ms);
       next_state := 'reverted';
     EXCEPTION WHEN OTHERS THEN
       next_state := 'manual'; why := SQLSTATE;
@@ -251,7 +264,7 @@ BEGIN
   END IF;
   IF next_state IS NOT NULL THEN
     UPDATE tuner46.jobs SET state=next_state,approved_by=j.approved_by,owned=j.owned,
-           changed=clock_timestamp(),observation=j.observation WHERE id=k RETURNING * INTO j;
+           changed=clock_timestamp(),observation=j.observation,ddl=j.ddl WHERE id=k RETURNING * INTO j;
     INSERT INTO tuner46.events(job,state,reason) VALUES(k,j.state,why);
   END IF;
   RETURN jsonb_build_object('id',k,'state',j.state,'expires',j.expires,'changed',j.changed,

@@ -9,7 +9,7 @@ import sqlite3
 import psycopg
 
 HEX = r"[a-f0-9]{64}"
-STATES = frozenset(("pending","approved","cancelled","denied","applied","verified",
+STATES = frozenset(("pending","approved","rejected","cancelled","denied","applied","verified",
                     "review","undo_requested","reverted","manual","stopped"))
 
 
@@ -40,6 +40,8 @@ def mirror(path,ident,rows):
             if state not in STATES or (job is not None and not re.fullmatch(HEX,job)):
                 raise ValueError("Invalid event")
             db.execute("INSERT INTO audit VALUES (?,?,?,?,?)",(ident,seq,job,state,at_us))
+        db.execute("CREATE TABLE IF NOT EXISTS checks48(target TEXT PRIMARY KEY, checked INTEGER)")
+        db.execute("INSERT OR REPLACE INTO checks48 VALUES (?,strftime('%s','now'))",(ident,))
         return len(rows)-len(prefix)
 
 

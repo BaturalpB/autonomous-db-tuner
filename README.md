@@ -1,4 +1,12 @@
-# Autonomous DB Tuner · v4.7.9
+# Autonomous DB Tuner · v4.8.9
+
+[Karşılaştırmalı sonuçlar](RELEASE-v4.8.md) · [Panel kurulumu ve geri dönüş](OPERATOR-v4.8.md) · [Kabul sözleşmesi](PROTOCOL-v4.8.md) · [Kanıtlar](evidence48/) · [v4.9](ROADMAP-v4.9.md)
+
+**4.8.9** · Örnek rapor ile canlı profil ayrıldı. Aynı karar CLI, API, tarayıcı ve JSON'da tek sözleşmeyle sunulur. İnsan onayı ve telafi talebi PostgreSQL'e kaydedilir. Uygulama ve geri alma ayrı worker gerektirir. Yeni operatör servisi açıkça yapılandırılmalı. İzleme API'sinin hakları değişmedi.
+
+**4.8.9 in English** · A dedicated operator console with profile-scoped access, evidence checks, approval, rejection, cancellation, emergency stop and compensation requests. Execution remains off by default. A separate worker handles authorized physical changes. Only disposable PostgreSQL 16 targets were used.
+
+## v4.7.9
 
 [Karşılaştırma](RELEASE-v4.7.md) · [Operatör kılavuzu](OPERATOR-v4.7.md) · [Kabul sözleşmesi](PROTOCOL-v4.7.md) · [Kanıtlar](evidence47/) · [v4.8](ROADMAP-v4.8.md)
 

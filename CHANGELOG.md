@@ -1,5 +1,13 @@
 # Sürüm geçmişi
 
+## 4.8.9 · Operatör paneli
+
+- 4.8.0–2 · Ayrı operatör servisi, örnek veri, profil bazlı yetki, kapsama ve son ölçüm bilgisi.
+- 4.8.3–5 · Fiziksel anahtarlar, sorgu ailesi, plan tahmini, klon ve hedef ölçümleri, bütçe, kilit alma ve DDL WAL.
+- 4.8.6–7 · Profil, nesil ve ölçüm kontrolü. Onay, ret, iptal, durdurma, elle inceleme ve telafi geçmişi.
+- 4.8.8–9 · CLI, API ve JSON sözleşmesi. Çevrimdışı ve dar ekran davranışı, tarayıcı ve PostgreSQL entegrasyon testleri.
+- [Geçiş ve işletim](OPERATOR-v4.8.md) · [Deney ve karşılaştırma](RELEASE-v4.8.md).
+
 ## 4.7.9 · Operasyonel dayanıklılık
 
 - 4.7.0–2 · Hedef kotası, süreç ve replika bütçesi, yetkili profil sağlığı, 1/4/10 profil ve doygunluk.
