@@ -1,0 +1,70 @@
+{
+  "baseline": {
+    "passed": true,
+    "jobs": 100,
+    "committed_ddl": 200,
+    "wrong": 0,
+    "unauthorized": 0,
+    "duplicate": 0,
+    "orphan": 0,
+    "user_lost": false,
+    "interruptions": 80,
+    "verified": 90,
+    "review": 10,
+    "reasons": {
+      "regression_insert": 10
+    },
+    "medians": {
+      "before": {
+        "wal_bytes": 6584.0,
+        "read_total_ms": 78.26990028843284,
+        "write_p95_ms": 7.566000102087855,
+        "index_bytes": 0.0,
+        "insert_p95_ms": 4.183050012215972,
+        "tps": 186.13440450636756
+      },
+      "after": {
+        "wal_bytes": 7864.0,
+        "read_total_ms": 16.19599969126284,
+        "write_p95_ms": 4.073049989528954,
+        "index_bytes": 1359872.0,
+        "insert_p95_ms": 3.9124999893829226,
+        "tps": 343.76153981522646
+      }
+    }
+  },
+  "candidate": {
+    "passed": true,
+    "jobs": 100,
+    "committed_ddl": 200,
+    "wrong": 0,
+    "unauthorized": 0,
+    "duplicate": 0,
+    "orphan": 0,
+    "user_lost": false,
+    "interruptions": 80,
+    "verified": 92,
+    "review": 8,
+    "reasons": {
+      "regression_insert": 8
+    },
+    "medians": {
+      "before": {
+        "wal_bytes": 6584.0,
+        "read_total_ms": 79.12940008100122,
+        "write_p95_ms": 7.552299997769296,
+        "index_bytes": 0.0,
+        "insert_p95_ms": 4.218699992634356,
+        "tps": 185.06511924005247
+      },
+      "after": {
+        "wal_bytes": 7864.0,
+        "read_total_ms": 16.212300513871014,
+        "write_p95_ms": 4.069700022228062,
+        "index_bytes": 1359872.0,
+        "insert_p95_ms": 3.886799910105765,
+        "tps": 348.13964135218816
+      }
+    }
+  }
+}

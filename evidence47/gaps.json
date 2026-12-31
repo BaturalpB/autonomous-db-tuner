@@ -1,0 +1,20 @@
+{
+  "separate_servers": true,
+  "events": [
+    {
+      "outage": "metadata",
+      "recovery_ms": 255.18940016627312,
+      "first": "observation_gap",
+      "second": "complete"
+    },
+    {
+      "outage": "target",
+      "recovery_ms": 175.1034001354128,
+      "first": "observation_gap",
+      "second": "complete"
+    }
+  ],
+  "restart": "observation_gap",
+  "new_lineage": "no_history",
+  "simulated_8h_gap": "observation_gap"
+}

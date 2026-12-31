@@ -1,0 +1,19 @@
+{
+  "before": {
+    "events": 150,
+    "delivered": 40,
+    "pending": 130
+  },
+  "after": {
+    "events": 150,
+    "delivered": 150,
+    "pending": 0
+  },
+  "acknowledged": 130,
+  "new_rewards": 110,
+  "rows": 151,
+  "duplicate": 0,
+  "lost": 0,
+  "second_replay": 0,
+  "reference_match": true
+}

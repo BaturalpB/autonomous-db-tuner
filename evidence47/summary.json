@@ -1,0 +1,554 @@
+{
+  "control": {
+    "total": 57792,
+    "errors": 0,
+    "success": 1.0,
+    "p95": 19.21
+  },
+  "candidate": {
+    "total": 57792,
+    "errors": 0,
+    "success": 1.0,
+    "p95": 19.61
+  },
+  "elapsed_s": 28800.229544299887,
+  "windows": 96,
+  "max_gap_s": 1.025635400088504,
+  "p95_change_pct": 2.0822488287350227,
+  "final": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "trends": {
+    "rss": {
+      "first": 24150016.0,
+      "last": 23908352.0,
+      "minimum": 21684224,
+      "maximum": 52690944
+    },
+    "handles": {
+      "first": 261.0,
+      "last": 268.0,
+      "minimum": 261,
+      "maximum": 275
+    },
+    "connections": {
+      "first": 4.0,
+      "last": 4.0,
+      "minimum": 4,
+      "maximum": 4
+    },
+    "locks": {
+      "first": 0.0,
+      "last": 0.0,
+      "minimum": 0,
+      "maximum": 0
+    },
+    "queued": {
+      "first": 0.0,
+      "last": 0.0,
+      "minimum": 0,
+      "maximum": 0
+    },
+    "active": {
+      "first": 0.0,
+      "last": 0.0,
+      "minimum": 0,
+      "maximum": 0
+    },
+    "idle": {
+      "first": 4.0,
+      "last": 4.0,
+      "minimum": 4,
+      "maximum": 4
+    }
+  },
+  "faults": [
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 179.07149996608496
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 131.88220001757145
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 191.36050017550588
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 166.11199988983572
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 133.51920014247298
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 179.4342000503093
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 165.16889980994165
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 135.97760000266135
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 149.99669999815524
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 149.4581000879407
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 136.86409988440573
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 135.3418999351561
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 149.43240000866354
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 133.64259991794825
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 147.35699980519712
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 149.5959002058953
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 129.9320999532938
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 128.80569999106228
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 144.235200015828
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 126.48100010119379
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 146.32259984500706
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 147.46550004929304
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 132.50280008651316
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 120.90469989925623
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 152.33640000224113
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 133.26069992035627
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 156.2569998204708
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 164.3062001094222
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 135.4920999146998
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 162.24720003083348
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 156.92170010879636
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 131.5454998984933
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 159.7398000303656
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 150.54349997080863
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 136.24309981241822
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 203.50159984081984
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 157.39599987864494
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 132.37430015578866
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 163.5203999467194
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 148.82600004784763
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 136.43569988198578
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 142.37860008142889
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 149.24269984476268
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 132.03340000472963
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 133.8766000699252
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 146.76999999210238
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 137.74329982697964
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 152.88489987142384
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 152.19759987667203
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 138.25189997442067
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 170.67370004951954
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 151.3022999279201
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 132.73980002850294
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 159.3954002019018
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 148.77850003540516
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 131.94549991749227
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 159.24639999866486
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 152.86329993978143
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 129.84289997257292
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 149.49719980359077
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 152.10140007548034
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 132.4071001727134
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 157.95869985595345
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 146.49900002405047
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 133.6306999437511
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 145.5272000748664
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 144.6326000150293
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 131.7627001553774
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 147.3894000519067
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 147.53819978795946
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 131.3547999598086
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 153.73039990663528
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 148.80249998532236
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 137.58959993720055
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 136.77730015479028
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 147.21610001288354
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 134.17980005033314
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 175.34710001200438
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 173.6520000267774
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 135.91880002059042
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 160.67599994130433
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 147.26629992946982
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 136.09990011900663
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 175.87050003930926
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 159.83449993655086
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 131.7207000683993
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 206.83969999663532
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 147.34370005317032
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 131.76449993625283
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 155.50410002470016
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 147.07329985685647
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 129.3001000303775
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 148.6680000089109
+    },
+    {
+      "kind": "active",
+      "outcome": "AdminShutdown",
+      "recovery_ms": 149.6955999173224
+    },
+    {
+      "kind": "idle",
+      "outcome": "idle_replaced",
+      "recovery_ms": 132.778599858284
+    },
+    {
+      "kind": "metadata",
+      "outcome": "OperationalError",
+      "recovery_ms": 188.80430003628135
+    }
+  ],
+  "passed": true,
+  "started": "2026-12-31T05:12:59.498355+00:00",
+  "finished": "2026-12-31T13:13:00.025514+00:00",
+  "normal_pairs": 28896
+}

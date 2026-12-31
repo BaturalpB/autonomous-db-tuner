@@ -1,0 +1,187 @@
+{
+  "rows": [
+    {
+      "action": "apply",
+      "wal_bytes": 1230192,
+      "operation_ms": 72.68119999207556,
+      "control_insert_ms": 8.713599992915988,
+      "insert_ms": 77.7243000920862,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "revert",
+      "wal_bytes": 1408,
+      "operation_ms": 6.064999848604202,
+      "control_insert_ms": 2.285199938341975,
+      "insert_ms": 64.9915998801589,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "apply",
+      "wal_bytes": 1230088,
+      "operation_ms": 37.44239988736808,
+      "control_insert_ms": 4.8299001064151525,
+      "insert_ms": 115.55480002425611,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "revert",
+      "wal_bytes": 1336,
+      "operation_ms": 4.194000037387013,
+      "control_insert_ms": 2.8448000084608793,
+      "insert_ms": 62.24540015682578,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "apply",
+      "wal_bytes": 1230000,
+      "operation_ms": 30.860599828884006,
+      "control_insert_ms": 2.258300082758069,
+      "insert_ms": 72.0494999550283,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "revert",
+      "wal_bytes": 1344,
+      "operation_ms": 3.482900094240904,
+      "control_insert_ms": 1.8186999950557947,
+      "insert_ms": 62.74600001052022,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "apply",
+      "wal_bytes": 1230136,
+      "operation_ms": 32.19039994291961,
+      "control_insert_ms": 1.99709995649755,
+      "insert_ms": 68.77040001563728,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "revert",
+      "wal_bytes": 1336,
+      "operation_ms": 4.514799918979406,
+      "control_insert_ms": 2.117800060659647,
+      "insert_ms": 62.72169994190335,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "apply",
+      "wal_bytes": 1230000,
+      "operation_ms": 35.85899993777275,
+      "control_insert_ms": 1.672700047492981,
+      "insert_ms": 68.8328999094665,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "revert",
+      "wal_bytes": 1344,
+      "operation_ms": 3.84159991517663,
+      "control_insert_ms": 2.1926001645624638,
+      "insert_ms": 63.37270000949502,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "apply",
+      "wal_bytes": 1230000,
+      "operation_ms": 31.6039000172168,
+      "control_insert_ms": 1.8724999390542507,
+      "insert_ms": 68.52560001425445,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "revert",
+      "wal_bytes": 1360,
+      "operation_ms": 3.240099875256419,
+      "control_insert_ms": 2.8701999690383673,
+      "insert_ms": 64.29299991577864,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "apply",
+      "wal_bytes": 1230088,
+      "operation_ms": 30.56359989568591,
+      "control_insert_ms": 2.0483999978750944,
+      "insert_ms": 72.10129988379776,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "revert",
+      "wal_bytes": 1336,
+      "operation_ms": 2.930699847638607,
+      "control_insert_ms": 1.5257000923156738,
+      "insert_ms": 62.85300012677908,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "apply",
+      "wal_bytes": 1230000,
+      "operation_ms": 34.56850000657141,
+      "control_insert_ms": 2.280100015923381,
+      "insert_ms": 67.9762999061495,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "revert",
+      "wal_bytes": 1336,
+      "operation_ms": 3.5186000168323517,
+      "control_insert_ms": 2.0056001376360655,
+      "insert_ms": 62.2707000002265,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "apply",
+      "wal_bytes": 1230000,
+      "operation_ms": 33.07690005749464,
+      "control_insert_ms": 1.614999957382679,
+      "insert_ms": 66.46050000563264,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "revert",
+      "wal_bytes": 1440,
+      "operation_ms": 3.3601000905036926,
+      "control_insert_ms": 2.539099892601371,
+      "insert_ms": 63.9448999427259,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "apply",
+      "wal_bytes": 1230064,
+      "operation_ms": 32.62479999102652,
+      "control_insert_ms": 2.2825999185442924,
+      "insert_ms": 72.71669991314411,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    },
+    {
+      "action": "revert",
+      "wal_bytes": 1336,
+      "operation_ms": 3.224699990823865,
+      "control_insert_ms": 1.8337001092731953,
+      "insert_ms": 63.37690004147589,
+      "observed_lock": "RowExclusiveLock",
+      "intentional_hold_ms": 50
+    }
+  ],
+  "mirror_events": 51,
+  "missing": 0,
+  "duplicates": 0
+}

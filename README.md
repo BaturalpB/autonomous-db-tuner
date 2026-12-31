@@ -1,4 +1,12 @@
-# Autonomous DB Tuner · v4.6.9
+# Autonomous DB Tuner · v4.7.9
+
+[Karşılaştırma](RELEASE-v4.7.md) · [Operatör kılavuzu](OPERATOR-v4.7.md) · [Kabul sözleşmesi](PROTOCOL-v4.7.md) · [Kanıtlar](evidence47/) · [v4.8](ROADMAP-v4.8.md)
+
+**4.7.9** · Hedefe göre işlem sınırı, gözlem boşluğu, ayrı denetçi, fiziksel kopya karantinası, olay kopyası ve çift depo kurtarma provası. Uygulama varsayılan kapalı. Mevcut v4.6 kurulumuna denetçi eklemek için ayrı DBA geçişi gerekir.
+
+**4.7.9 in English** · Per-target admission, observation gaps, a restricted watchdog, restored-cluster quarantine, journal mirroring and paired policy recovery. Execution stays off by default. The watchdog requires explicit database provisioning.
+
+## v4.6.9
 
 [Karşılaştırma](RELEASE-v4.6.md) · [Operatör kılavuzu](OPERATOR-v4.6.md) · [Kabul sözleşmesi](PROTOCOL-v4.6.md) · [Kanıtlar](evidence46/) · [v4.7](ROADMAP-v4.7.md)
 

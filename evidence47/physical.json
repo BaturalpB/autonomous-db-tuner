@@ -1,0 +1,10 @@
+{
+  "same_system": true,
+  "unexpired": true,
+  "clone_denied": 2,
+  "clone_ddl": 0,
+  "original_cancelled": 2,
+  "quarantine_after_restart": true,
+  "base_backup_ms": 10557.217000052333,
+  "restart_and_probe_ms": 1104.371199849993
+}

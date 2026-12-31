@@ -2,6 +2,12 @@
 
 [Genel plan](ROADMAP-v5.0.md) · [v4.6 sonuçları](RELEASE-v4.6.md) · [Operatör akışı](OPERATOR-v4.6.md)
 
+## Yerel kapanış
+
+[Karşılaştırma](RELEASE-v4.7.md) · [Kaynak ve süre doğrulaması](evidence47/audit.json) · [İşletim](OPERATOR-v4.7.md) · [Sıradaki sürüm](ROADMAP-v4.8.md)
+
+522 test, 96 pencere ve 28.800,23 saniyelik koşu yerel eşikleri geçti. Normal rapor başarısı %100, toplam P95 farkı +%2,08. Beş kısa pencerede %10 aşıldığı için pencereler ayrıca izlenmeli. Deney dondurulmuş rapor yoluna aittir. Denetçi, API ve yedekleme için ayrı kısa kontroller var. Uzak CI takibi ertelendi. Canlı pilot açılmadı.
+
 ## Önce güvenli duruş
 
 | Paket | Deney | Kabul kanıtı |

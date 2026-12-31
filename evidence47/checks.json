@@ -1,0 +1,427 @@
+{
+  "before": {
+    "seconds": 431.722,
+    "count": 510,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "coverage": {
+      "covered_lines": 6324,
+      "num_statements": 6606,
+      "percent_covered": 95.22948225186525,
+      "percent_covered_display": "95",
+      "missing_lines": 282,
+      "excluded_lines": 10,
+      "percent_statements_covered": 95.73115349682107,
+      "percent_statements_covered_display": "96",
+      "num_branches": 2240,
+      "num_partial_branches": 104,
+      "covered_branches": 2100,
+      "missing_branches": 140,
+      "percent_branches_covered": 93.75,
+      "percent_branches_covered_display": "94"
+    }
+  },
+  "after": {
+    "seconds": 405.584,
+    "count": 522,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "coverage": {
+      "covered_lines": 6861,
+      "num_statements": 7255,
+      "percent_covered": 94.08529625402096,
+      "percent_covered_display": "94",
+      "missing_lines": 394,
+      "excluded_lines": 10,
+      "percent_statements_covered": 94.56926257753274,
+      "percent_statements_covered_display": "95",
+      "num_branches": 2382,
+      "num_partial_branches": 116,
+      "covered_branches": 2206,
+      "missing_branches": 176,
+      "percent_branches_covered": 92.6112510495382,
+      "percent_branches_covered_display": "93"
+    }
+  },
+  "removed_tests": [],
+  "added": 12,
+  "gate": {
+    "failed": [],
+    "modules": {
+      "admission": {
+        "covered": 4,
+        "total": 4,
+        "limit": 90
+      },
+      "agent_eval": {
+        "covered": 31,
+        "total": 32,
+        "limit": 90
+      },
+      "analysis_cache": {
+        "covered": 16,
+        "total": 16,
+        "limit": 95
+      },
+      "analysis_service": {
+        "covered": 4,
+        "total": 4,
+        "limit": 90
+      },
+      "analyzer": {
+        "covered": 50,
+        "total": 52,
+        "limit": 90
+      },
+      "anomaly": {
+        "covered": 20,
+        "total": 20,
+        "limit": 90
+      },
+      "api": {
+        "covered": 9,
+        "total": 10,
+        "limit": 90
+      },
+      "approval_lab": {
+        "covered": 29,
+        "total": 30,
+        "limit": 95
+      },
+      "audit_benchmark": {
+        "covered": 13,
+        "total": 14,
+        "limit": 90
+      },
+      "bandit_agent": {
+        "covered": 32,
+        "total": 32,
+        "limit": 95
+      },
+      "budget_optimizer": {
+        "covered": 21,
+        "total": 22,
+        "limit": 90
+      },
+      "cardinality_analyzer": {
+        "covered": 8,
+        "total": 8,
+        "limit": 90
+      },
+      "complex_workload": {
+        "covered": 6,
+        "total": 6,
+        "limit": 90
+      },
+      "concurrency_bench": {
+        "covered": 22,
+        "total": 24,
+        "limit": 90
+      },
+      "config_eval": {
+        "covered": 17,
+        "total": 18,
+        "limit": 90
+      },
+      "config_tuner": {
+        "covered": 8,
+        "total": 8,
+        "limit": 90
+      },
+      "dataset_builder": {
+        "covered": 43,
+        "total": 44,
+        "limit": 90
+      },
+      "db_settings": {
+        "covered": 14,
+        "total": 14,
+        "limit": 90
+      },
+      "dba_assistant": {
+        "covered": 21,
+        "total": 22,
+        "limit": 90
+      },
+      "dba_report": {
+        "covered": 25,
+        "total": 26,
+        "limit": 90
+      },
+      "decision_budget": {
+        "covered": 24,
+        "total": 24,
+        "limit": 95
+      },
+      "demo": {
+        "covered": 0,
+        "total": 0,
+        "limit": 90
+      },
+      "demo.schema": {
+        "covered": 0,
+        "total": 0,
+        "limit": 90
+      },
+      "demo.seed": {
+        "covered": 4,
+        "total": 4,
+        "limit": 90
+      },
+      "diagnostics": {
+        "covered": 10,
+        "total": 10,
+        "limit": 90
+      },
+      "domain": {
+        "covered": 2,
+        "total": 2,
+        "limit": 90
+      },
+      "executor46": {
+        "covered": 35,
+        "total": 36,
+        "limit": 95
+      },
+      "external_validation": {
+        "covered": 10,
+        "total": 10,
+        "limit": 90
+      },
+      "feedback_analyzer": {
+        "covered": 8,
+        "total": 8,
+        "limit": 90
+      },
+      "health_score": {
+        "covered": 2,
+        "total": 2,
+        "limit": 90
+      },
+      "history": {
+        "covered": 24,
+        "total": 24,
+        "limit": 90
+      },
+      "index_auditor": {
+        "covered": 18,
+        "total": 18,
+        "limit": 90
+      },
+      "index_lab": {
+        "covered": 38,
+        "total": 40,
+        "limit": 95
+      },
+      "learning45": {
+        "covered": 20,
+        "total": 20,
+        "limit": 95
+      },
+      "live_advisor": {
+        "covered": 35,
+        "total": 36,
+        "limit": 95
+      },
+      "mixed_bench": {
+        "covered": 23,
+        "total": 24,
+        "limit": 90
+      },
+      "ml_predictor": {
+        "covered": 18,
+        "total": 20,
+        "limit": 90
+      },
+      "monitor": {
+        "covered": 46,
+        "total": 48,
+        "limit": 90
+      },
+      "monitor_api": {
+        "covered": 33,
+        "total": 34,
+        "limit": 90
+      },
+      "monitor_cli": {
+        "covered": 29,
+        "total": 30,
+        "limit": 90
+      },
+      "monitor_delta": {
+        "covered": 24,
+        "total": 24,
+        "limit": 90
+      },
+      "monitor_history": {
+        "covered": 10,
+        "total": 10,
+        "limit": 90
+      },
+      "monitor_pool": {
+        "covered": 36,
+        "total": 36,
+        "limit": 90
+      },
+      "orchestrator": {
+        "covered": 64,
+        "total": 64,
+        "limit": 95
+      },
+      "plan_diff": {
+        "covered": 24,
+        "total": 24,
+        "limit": 90
+      },
+      "planner_eval": {
+        "covered": 52,
+        "total": 52,
+        "limit": 90
+      },
+      "policy45": {
+        "covered": 36,
+        "total": 36,
+        "limit": 95
+      },
+      "policy_backup": {
+        "covered": 23,
+        "total": 24,
+        "limit": 95
+      },
+      "portfolio": {
+        "covered": 85,
+        "total": 86,
+        "limit": 95
+      },
+      "query_assistant": {
+        "covered": 63,
+        "total": 70,
+        "limit": 90
+      },
+      "query_scope": {
+        "covered": 157,
+        "total": 160,
+        "limit": 95
+      },
+      "repositories": {
+        "covered": 2,
+        "total": 2,
+        "limit": 90
+      },
+      "resilience47": {
+        "covered": 10,
+        "total": 10,
+        "limit": 95
+      },
+      "review_keys": {
+        "covered": 16,
+        "total": 16,
+        "limit": 95
+      },
+      "rewrite_advisor": {
+        "covered": 71,
+        "total": 78,
+        "limit": 90
+      },
+      "root_cause": {
+        "covered": 14,
+        "total": 14,
+        "limit": 90
+      },
+      "safety": {
+        "covered": 22,
+        "total": 22,
+        "limit": 95
+      },
+      "schema_seed": {
+        "covered": 0,
+        "total": 0,
+        "limit": 90
+      },
+      "services": {
+        "covered": 8,
+        "total": 8,
+        "limit": 90
+      },
+      "shadow": {
+        "covered": 14,
+        "total": 14,
+        "limit": 95
+      },
+      "shadow_record": {
+        "covered": 8,
+        "total": 8,
+        "limit": 90
+      },
+      "simulator": {
+        "covered": 25,
+        "total": 26,
+        "limit": 90
+      },
+      "size_calibration": {
+        "covered": 38,
+        "total": 38,
+        "limit": 95
+      },
+      "tuner_cli": {
+        "covered": 44,
+        "total": 48,
+        "limit": 90
+      },
+      "watchdog47": {
+        "covered": 14,
+        "total": 14,
+        "limit": 95
+      },
+      "workload_collector": {
+        "covered": 6,
+        "total": 6,
+        "limit": 90
+      },
+      "workloads": {
+        "covered": 0,
+        "total": 0,
+        "limit": 90
+      },
+      "workloads.basic": {
+        "covered": 4,
+        "total": 4,
+        "limit": 90
+      },
+      "workloads.catalog": {
+        "covered": 2,
+        "total": 2,
+        "limit": 90
+      },
+      "workloads.complex": {
+        "covered": 0,
+        "total": 0,
+        "limit": 90
+      },
+      "write_overhead": {
+        "covered": 9,
+        "total": 10,
+        "limit": 90
+      }
+    },
+    "cycles": [],
+    "totals": {
+      "covered_lines": 6861,
+      "num_statements": 7255,
+      "percent_covered": 94.08529625402096,
+      "percent_covered_display": "94",
+      "missing_lines": 394,
+      "excluded_lines": 10,
+      "percent_statements_covered": 94.56926257753274,
+      "percent_statements_covered_display": "95",
+      "num_branches": 2382,
+      "num_partial_branches": 116,
+      "covered_branches": 2206,
+      "missing_branches": 176,
+      "percent_branches_covered": 92.6112510495382,
+      "percent_branches_covered_display": "93"
+    }
+  }
+}

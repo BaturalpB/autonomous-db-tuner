@@ -126,7 +126,7 @@ WAL için hem bağlayıcı sınır hem kademeli ceza öneriyorum. Önce hedefin 
 
 ## 8. v4.7 · Operasyonel dayanıklılık
 
-[Uygulama hazırlığı](ROADMAP-v4.7.md)
+[Kabul planı](ROADMAP-v4.7.md) · [Karşılaştırma ve açık riskler](RELEASE-v4.7.md)
 
 * **4.7.0–2** — 1, 4 ve 10 profil, birden fazla worker, havuz dolması ve yavaş hedef deneyleri. Hedef başına toplam bağlantıyı worker, replika, CLI ve yönetim paylarıyla hesapla. Yavaş hedef sağlıklı profili tüketmemeli.
 * **4.7.3–4** — İzleme ve metadata sunucularının ayrı kesintileri, servis yeniden başlatma, profil değişimi ve yetki kaybı. Gözlenemeyen aralıklar belirsiz kalsın. Eski onay yeniden başlamayla çalışmasın.
@@ -134,6 +134,8 @@ WAL için hem bağlayıcı sınır hem kademeli ceza öneriyorum. Önce hedefin 
 * **4.7.7–9** — 8 saatlik dayanıklılık. Kesinti dışı başarı ≥%99,9, bağımsız kontrol yüküne göre P95 artışı ≤%10. Bağlantı, bellek, dosya tanıtıcısı, kuyruk ve kilit eğrileri raporlansın. Enjekte edilen her arıza için ayrı toparlanma süresi verilsin.
 
 ## 9. v4.8 · Operatör deneyimi
+
+[İş paketleri ve tarayıcı senaryoları](ROADMAP-v4.8.md)
 
 * **4.8.0–2** — Demo ile gerçek hedef ekranlarını ayır. Profil, hedef kimliği, yetki, örneklem sınırı, son başarılı ölçüm ve ölçüm yaşı her karar ekranında görünür olsun.
 * **4.8.3–5** — Öneri ayrıntısında sorgu ailesi, fiziksel sütun, alternatifler, tahmin ve ölçüm, okuma, yazma, WAL ve alanı göster. Ret nedenlerini ölçüm eşiğiyle birlikte açıkla. SQL veya sır ifşa etme.

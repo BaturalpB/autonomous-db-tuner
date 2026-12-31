@@ -1,5 +1,13 @@
 # Sürüm geçmişi
 
+## 4.7.9 · Operasyonel dayanıklılık
+
+- 4.7.0–2 · Hedef kotası, süreç ve replika bütçesi, yetkili profil sağlığı, 1/4/10 profil ve doygunluk.
+- 4.7.3–4 · Ölçüm sürekliliği, yaşam işareti, sınırlı denetçi ve eski izinlerin iptali.
+- 4.7.5–6 · PostgreSQL ve SQLite kurtarması, olay kopyası, fiziksel yedek karantinası, DDL WAL ve yazıcı beklemesi.
+- 4.7.7–9 · Eşleştirilmiş çalışma, kaynak eğrileri, arıza toparlanması ve ham kayıttan doğrulama.
+- [Geçiş](OPERATOR-v4.7.md) · [Karşılaştırma ve sınırlar](RELEASE-v4.7.md).
+
 ## 4.6.9 · Onaylı tek indeks
 
 - 4.6.0–3 · İzleyiciden bağımsız CLI, ayrı roller, kapalı kurulum, izinli anahtar listesi, kanıt ve süre denetimi.

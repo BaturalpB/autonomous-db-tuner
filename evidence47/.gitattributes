@@ -1,0 +1,2 @@
+# Preserve the exact Windows capture bytes used by audit47.
+samples.jsonl -text whitespace=cr-at-eol
