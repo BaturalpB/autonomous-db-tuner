@@ -94,7 +94,7 @@ def authorize(response: Response, authorization: list[str] | None = Header(None)
     return allowed
 
 
-app = FastAPI(title="Tuner Monitor", version="4.6.9", lifespan=lifespan,
+app = FastAPI(title="Tuner Monitor", version="4.7.9", lifespan=lifespan,
               dependencies=[Depends(authorize)], openapi_url=None)
 app.add_middleware(AdmissionLimit, limit=8)
 
@@ -141,7 +141,15 @@ def shadow_report(name: str, allowed=Depends(authorize)):
 def profile_health(name: str, allowed=Depends(authorize)):
     if name not in allowed:
         raise HTTPException(404,"Unknown profile")
-    return app.state.isolation.snapshot(name)
+    stats = app.state.isolation.snapshot(name)
+    pool = app.state.pool
+    with pool.lock:
+        idle = sum(target==app.state.targets[name] for target,_ in pool.idle)
+    return dict(stats,idle_connections=idle,pool_limit=pool.limit)
+
+
+class PartialTimeout(TimeoutError):
+    """Carry the sanitized monitor fallback through the timeout counter."""
 
 
 def execute(name, allowed, operation, *args):
@@ -149,7 +157,12 @@ def execute(name, allowed, operation, *args):
         raise HTTPException(404, "Unknown profile")
     try:
         with app.state.isolation.request(name):
-            return operation(app.state.pool, app.state.targets[name], *args)
+            result = operation(app.state.pool, app.state.targets[name], *args)
+            if isinstance(result,dict) and "database_timeout" in result.get("warnings",[]):
+                raise PartialTimeout(result)
+            return result
+    except PartialTimeout as exc:
+        return exc.args[0]
     except BusyError:
         raise HTTPException(503, "Monitor busy", headers={"Retry-After": "1"}) from None
     except HistoryUnavailable:

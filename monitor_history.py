@@ -50,6 +50,18 @@ def repository():
 
 
 def capture(pool, target, profile, run_id=None, full=False):
+    # A failed capture or collector restart breaks the observation chain.
+    # Store only an opaque generation in the persisted counters.
+    chain = vars(pool).setdefault("_capture_chain",{})
+    generation = chain.setdefault(profile,str(uuid4()))
+    try:
+        return _capture(pool,target,profile,run_id,full,generation)
+    except Exception:
+        chain[profile] = str(uuid4())
+        raise
+
+
+def _capture(pool,target,profile,run_id,full,generation):
     store = repository()
     run_id = run_id or uuid4()
     deadline = monotonic()+SCAN_SECONDS
@@ -60,7 +72,7 @@ def capture(pool, target, profile, run_id=None, full=False):
         timestamp = db.execute("SELECT clock_timestamp()").fetchone()[0]
     report = render_report(*sample_data, search_path=target.search_path, link_queries=True,deadline=deadline)
     summary, details = snapshot(report)
-    details["counters"] = counters
+    details["counters"] = dict(counters,continuity=generation)
     details["shadow"] = source(report, digest([*key[:3],str(key[3])]),digest(key[1:3]))
     with store.connect() as meta, meta.transaction():
         meta.execute("SET LOCAL statement_timeout = '5s'")
@@ -123,6 +135,12 @@ def delta(pool, target, profile, *, evidence=False):
     current, previous = rows
     seconds = (current[1] - previous[1]).total_seconds()
     result = compare(previous[2], current[2], seconds)
+    active = getattr(pool,"_capture_chain",{}).get(profile)
+    if previous[2] and current[2] and (
+            previous[2].get("continuity")!=current[2].get("continuity")
+            or active and current[2].get("continuity")!=active
+            or seconds>900):
+        result = dict(status="observation_gap",observed=None,queries=[])
     result.update(previous_run=str(previous[0]), current_run=str(current[0]),
                   start=previous[1].isoformat(), end=current[1].isoformat(),
                   interval_seconds=seconds)

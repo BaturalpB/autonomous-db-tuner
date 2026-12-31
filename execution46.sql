@@ -5,6 +5,8 @@ CREATE TABLE tuner46.control (
     enabled boolean NOT NULL DEFAULT false,
     stopped boolean NOT NULL DEFAULT true,
     generation bigint NOT NULL DEFAULT 1,
+    boot_at bigint NOT NULL DEFAULT (extract(epoch FROM pg_postmaster_start_time())*1000000)::bigint,
+    watcher name, heartbeat timestamptz,
     system_id text NOT NULL, database_oid oid NOT NULL,
     spec jsonb NOT NULL, baseline jsonb NOT NULL,
     witness name NOT NULL, reviewer name NOT NULL, worker name NOT NULL,
@@ -75,7 +77,17 @@ RETURNS boolean LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
     false) FROM v
 $$;
 
-CREATE FUNCTION tuner46.operation(k text, op text, arg jsonb) RETURNS jsonb
+CREATE OR REPLACE FUNCTION tuner46.operable(c tuner46.control) RETURNS boolean
+LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $$
+    SELECT c.boot_at=(extract(epoch FROM pg_postmaster_start_time())*1000000)::bigint
+      AND (c.watcher IS NULL OR COALESCE(c.heartbeat BETWEEN statement_timestamp()-interval '30 seconds'
+          AND statement_timestamp(),false))
+      AND 3=(SELECT count(*) FROM pg_roles r WHERE r.rolname IN (c.witness,c.worker,c.reviewer)
+           AND rolcanlogin AND NOT rolsuper AND has_schema_privilege(r.oid,'tuner46','USAGE')
+           AND has_function_privilege(r.oid,'tuner46.operation(text,text,jsonb)','EXECUTE'))
+$$;
+
+CREATE OR REPLACE FUNCTION tuner46.operation(k text, op text, arg jsonb) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp
 SET lock_timeout = '500ms' AS $$
 DECLARE
@@ -102,11 +114,11 @@ BEGIN
      OR cfg.database_oid IS DISTINCT FROM (SELECT oid FROM pg_database WHERE datname=current_database())
      OR pg_is_in_recovery() THEN RAISE EXCEPTION 'wrong target'; END IF;
   IF op='stop' THEN
-    INSERT INTO tuner46.stops DEFAULT VALUES;
     UPDATE tuner46.control SET stopped=true, generation=generation+1;
+    INSERT INTO tuner46.stops DEFAULT VALUES;
     RETURN jsonb_build_object('state','stopped');
   END IF;
-  permit := to_jsonb(cfg)-'enabled'-'stopped';
+  permit := to_jsonb(cfg)-'enabled'-'stopped'-'heartbeat';
   ns := cfg.spec->'candidate'->>'schema';
   tab := cfg.spec->'candidate'->>'table';
   idx := 't46_'||left(k,40);
@@ -115,7 +127,7 @@ BEGIN
       AND c.relpersistence='p' AND c.relowner=current_user::regrole;
   SELECT * INTO j FROM tuner46.jobs WHERE id=k FOR UPDATE;
   IF op='request' AND j.id IS NULL THEN
-    IF rel IS NULL OR NOT cfg.enabled OR cfg.stopped
+    IF rel IS NULL OR NOT cfg.enabled OR cfg.stopped OR NOT tuner46.operable(cfg)
         OR (arg->'spec') IS DISTINCT FROM cfg.spec
         OR cfg.baseline IS DISTINCT FROM tuner46.signature(rel)
         OR arg->>'schema_id' IS DISTINCT FROM cfg.spec->>'schema_id'
@@ -140,7 +152,7 @@ BEGIN
   ELSIF op='request' AND j.sealed IS DISTINCT FROM arg THEN
     RAISE EXCEPTION 'immutable request';
   END IF;
-  live := cfg.enabled AND NOT cfg.stopped AND permit=j.permit AND clock_timestamp()<j.expires
+  live := tuner46.operable(cfg) AND cfg.enabled AND NOT cfg.stopped AND permit=j.permit AND clock_timestamp()<j.expires
           AND rel IS NOT NULL AND j.stamp=tuner46.signature(rel);
   info := tuner46.index_info(ns,idx);
   same_object := info IS NOT NULL AND j.owned IS NOT NULL AND
@@ -184,7 +196,7 @@ BEGIN
           OR (j.owned->>'bytes')::bigint NOT BETWEEN 1 AND (cfg.spec->'limits'->>'index_bytes')::bigint
           OR clock_timestamp()>=j.expires
           OR NOT EXISTS(SELECT 1 FROM tuner46.control c WHERE c.enabled AND NOT c.stopped
-             AND to_jsonb(c)-'enabled'-'stopped'=j.permit) THEN RAISE EXCEPTION 'physical check failed'; END IF;
+             AND to_jsonb(c)-'enabled'-'stopped'-'heartbeat'=j.permit) THEN RAISE EXCEPTION 'physical check failed'; END IF;
         next_state := 'applied';
       EXCEPTION WHEN OTHERS THEN
         j.owned := NULL;
@@ -202,6 +214,7 @@ BEGIN
        AND tuner46.in_budget(arg->'sample',cfg.spec->'limits',(info->>'bytes')::bigint)
        AND (arg->'sample'->>'measured_at')::timestamptz=(arg->>'measured_at')::timestamptz
        AND NOT EXISTS (SELECT 1 FROM pg_locks WHERE relation=rel AND NOT granted)
+       AND clock_timestamp()<=j.changed+interval '60 seconds' AND tuner46.operable(cfg)
        AND permit=j.permit AND NOT cfg.stopped AND cfg.enabled THEN
       next_state := 'verified';
     ELSE
@@ -211,7 +224,8 @@ BEGIN
     IF arg->>'confirm' IS DISTINCT FROM k THEN RAISE EXCEPTION 'undo denied'; END IF;
     next_state := 'undo_requested';
   ELSIF op='revert' AND j.state='undo_requested' THEN
-    IF cfg.stopped OR NOT cfg.enabled THEN RAISE EXCEPTION 'stopped'; END IF;
+    IF cfg.stopped OR NOT cfg.enabled OR NOT tuner46.operable(cfg)
+       OR cfg.boot_at IS DISTINCT FROM (j.permit->>'boot_at')::bigint THEN RAISE EXCEPTION 'stopped'; END IF;
     BEGIN
       EXECUTE format('LOCK TABLE ONLY %I.%I IN ACCESS EXCLUSIVE MODE NOWAIT',ns,tab);
       info := tuner46.index_info(ns,idx);

@@ -79,6 +79,9 @@ def main(argv=None):
             pool = MonitorPool(limit)
             try:
                 if args.capture:
+                    # Consecutive one-shot invocations share a stream. A dedicated
+                    # service uses its own collector epoch and detects restarts.
+                    pool._capture_chain = {args.profile:"cli-47"}
                     result = capture(pool, targets[args.profile], args.profile, args.run_id,args.full)
                 elif args.shadow:
                     result = shadow(pool, targets[args.profile], args.profile)

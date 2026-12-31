@@ -9,6 +9,7 @@ from fastapi import HTTPException
 import concurrency_bench as bench
 import monitor
 import monitor_api as api
+from db_settings import DatabaseSettings
 import monitor_cli as cli
 from plan_diff import plan_diff, summary
 from rewrite_advisor import measurable, parse_query, projected_key
@@ -92,12 +93,16 @@ def test_readonly_and_privilege(monkeypatch):
 
 
 def test_api_redaction(monkeypatch):
-    monkeypatch.setattr(api,"app",SimpleNamespace(state=SimpleNamespace(pool=None,targets={"a":None})))
+    targets = {"a":DatabaseSettings("dbname=test")}
+    state = SimpleNamespace(pool=None,targets=targets,isolation=api.Isolation(targets,1))
+    monkeypatch.setattr(api,"app",SimpleNamespace(state=state))
     for error,code in [(ValueError,422),(psycopg.Error,503),(api.HistoryUnavailable,503),
                        (api.BusyError,503)]:
         with pytest.raises(HTTPException) as failure:
             api.execute("a",{"a"},MagicMock(side_effect=error("secret")))
         assert failure.value.status_code == code and "secret" not in failure.value.detail
+        stats = state.isolation.snapshot("a")
+        assert stats["active"]==0 and "secret" not in str(stats)
 
 
 def test_cli_errors(monkeypatch):
