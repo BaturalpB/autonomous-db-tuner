@@ -34,6 +34,9 @@ class Isolation:
         self.keys = {name:endpoint(t) for name,t in targets.items()}
         self.used = dict.fromkeys(self.keys.values(),0)
         self.limit = min(7,limit-1) if len(self.used)>1 and limit>1 else limit
+        # Leave capacity for a third endpoint even if two others saturate.
+        if len(self.used)>=3:
+            self.limit = min(7,max(1,(limit-1)//2))
         self.stats = {name:dict(active=0,peak=0,rejected=0,completed=0,failures=0,timeouts=0,
                                 queued=0,last_success=None) for name in targets}
 

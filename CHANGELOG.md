@@ -1,5 +1,12 @@
 # Sürüm geçmişi
 
+## 4.8.19 · Stabilizasyon ve optimizasyon
+
+- 4.8.10–11 · Karşılaştırma protokolü, kopma sonrası ayrı süreçten onay ve uygulama koruması. Operatör hedefi için çevrimdışı kurulum ve ayrı işaretleyici rolü gerekir.
+- 4.8.12–14 · Tek süreçte SQLite yazıcı sırası, eski satırların parçalı doğrulanması, iki yavaş hedefte kapasite ve izleme havuzunda daha az ağ turu.
+- 4.8.15–17 · Gerçek HTTP karar yarışı, tarayıcıdaki değerler, ayrı kapsam eşikleri ve ham kayıt doğrulaması.
+- 4.8.18–19 · Üç süreli prova, iki kümede eşli kıyas, kaynak eğrileri ve [sınırlar](RELEASE-v4.8.19.md).
+
 ## 4.8.9 · Operatör paneli
 
 - 4.8.0–2 · Ayrı operatör servisi, örnek veri, profil bazlı yetki, kapsama ve son ölçüm bilgisi.

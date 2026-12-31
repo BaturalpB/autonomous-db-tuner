@@ -5,6 +5,7 @@ import json
 import os
 import re
 import sqlite3
+from threading import Lock
 
 import psycopg
 
@@ -26,23 +27,34 @@ def config(env):
     return result
 
 
+# One writer per observer process. SQLite still serializes independent processes.
+_WRITER = Lock()
+
+
 def mirror(path,ident,rows):
-    # Verify prefix equality. Sequence gaps are legal on transaction rollback.
-    with closing(sqlite3.connect(path,timeout=3)) as db, db:
+    # Compare the entire prefix, but never materialize another history-sized list.
+    with _WRITER, closing(sqlite3.connect(path,timeout=3)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         db.execute("""CREATE TABLE IF NOT EXISTS audit(
-            target TEXT,seq INTEGER,job TEXT,state TEXT,at_us INTEGER,PRIMARY KEY(target,seq))""")
-        prefix = db.execute("SELECT seq,job,state,at_us FROM audit WHERE target=? ORDER BY seq",
-                            (ident,)).fetchall()
-        if prefix!=rows[:len(prefix)]:
-            raise ValueError("Diverged journal")
-        for seq,job,state,at_us in rows[len(prefix):]:
-            if state not in STATES or (job is not None and not re.fullmatch(HEX,job)):
-                raise ValueError("Invalid event")
-            db.execute("INSERT INTO audit VALUES (?,?,?,?,?)",(ident,seq,job,state,at_us))
+            target TEXT,seq INTEGER,job TEXT,state TEXT,at_us INTEGER,
+            PRIMARY KEY(target,seq)) WITHOUT ROWID""")
+        cursor = db.execute("SELECT seq,job,state,at_us FROM audit WHERE target=? ORDER BY seq",
+                            (ident,))
+        pos = 0
+        while batch := cursor.fetchmany(2048):
+            if batch!=rows[pos:pos+len(batch)]:
+                raise ValueError("Diverged journal")
+            pos += len(batch)
+        def additions():
+            for i in range(pos,len(rows)):
+                seq,job,state,at_us = rows[i]
+                if state not in STATES or (job is not None and not re.fullmatch(HEX,job)):
+                    raise ValueError("Invalid event")
+                yield ident,seq,job,state,at_us
+        db.executemany("INSERT INTO audit VALUES (?,?,?,?,?)",additions())
         db.execute("CREATE TABLE IF NOT EXISTS checks48(target TEXT PRIMARY KEY, checked INTEGER)")
         db.execute("INSERT OR REPLACE INTO checks48 VALUES (?,strftime('%s','now'))",(ident,))
-        return len(rows)-len(prefix)
+        return len(rows)-pos
 
 
 def check(ident,dsn,path,startup):
@@ -50,7 +62,7 @@ def check(ident,dsn,path,startup):
         with psycopg.connect(dsn,connect_timeout=3,options="-c statement_timeout=4000 -c lock_timeout=500") as db:
             status, = db.execute("SELECT tuner46.sweep(%s,%s)",(ident,startup)).fetchone()
             rows = db.execute("""SELECT seq,job,state,(extract(epoch FROM occurred)*1000000)::bigint
-                                 FROM tuner46.audit47 ORDER BY seq""").fetchall()
+                                 FROM tuner46.audit47 ORDER BY seq""",binary=True).fetchall()
         if not status["matched"]:
             return dict(target=ident,alarm="wrong_target",gap=True)
         added = mirror(path,ident,rows)

@@ -35,7 +35,7 @@ def verify(folder):
             raise ValueError(f"Invalid window {i}")
     times = [s["seconds"] for r in samples for s in r["resources"]]
     gaps = [b-a for a,b in zip([0]+times,times+[report["elapsed_s"]])]
-    if not gaps or min(gaps)<0 or max(gaps)>60:
+    if not gaps or min(gaps)<0 or max(gaps)>30:
         raise ValueError("Instrumentation gap")
     rebuilt = summarize(samples,report["elapsed_s"],report["final"],report["max_gap_s"])
     if any(report[k]!=v for k,v in rebuilt.items()) or not rebuilt["passed"]:

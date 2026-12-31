@@ -20,10 +20,10 @@ from tools.lab48 import desk,settings
 
 
 @contextmanager
-def serve():
+def serve(keepalive=5):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1",0))
-        server = uvicorn.Server(uvicorn.Config(app,log_level="error",ws="none"))
+        server = uvicorn.Server(uvicorn.Config(app,log_level="error",ws="none",timeout_keep_alive=keepalive))
         thread = Thread(target=server.run,kwargs={"sockets":[sock]},daemon=True)
         thread.start()
         try:

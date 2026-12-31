@@ -94,7 +94,7 @@ def authorize(response: Response, authorization: list[str] | None = Header(None)
     return allowed
 
 
-app = FastAPI(title="Tuner Monitor", version="4.8.9", lifespan=lifespan,
+app = FastAPI(title="Tuner Monitor", version="4.8.19", lifespan=lifespan,
               dependencies=[Depends(authorize)], openapi_url=None)
 app.add_middleware(AdmissionLimit, limit=8)
 

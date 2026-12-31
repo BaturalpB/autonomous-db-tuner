@@ -23,9 +23,11 @@ def desk(dsn,folder):
     role = sql.Identifier(name)
     with psycopg.connect(dsn,autocommit=True) as db:
         db.execute(sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(role,sql.Literal(password)))
+        marker,secret = "mark_"+uuid4().hex,uuid4().hex
+        db.execute(sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(sql.Identifier(marker),sql.Literal(secret)))
         try:
             with observer(dsn) as lab:
-                install(lab.db)
+                install(lab.db,marker)
                 lab.db.execute(sql.SQL("""GRANT pg_read_all_stats TO {};
                    GRANT USAGE ON SCHEMA sales TO {};
                    GRANT EXECUTE ON FUNCTION pg_catalog.pg_control_system() TO {}""").format(role,role,role))
@@ -38,11 +40,14 @@ def desk(dsn,folder):
                 lab.pool = MonitorPool(2)
                 lab.metadata = make_conninfo(dsn,dbname=lab.meta.info.dbname)
                 try:
-                    with patch.dict(os.environ,TUNER_METADATA_DSN=lab.metadata):
+                    lab.marker = make_conninfo(dsn,user=marker,password=secret,dbname=lab.db.info.dbname)
+                    with patch.dict(os.environ,TUNER_METADATA_DSN=lab.metadata,TUNER48_MARKER_SALES=lab.marker):
                         def sample():
                             lab.db.execute("SELECT * FROM sales.events WHERE id=125").fetchall()
                             capture(lab.pool,lab.settings,"sales")
                         lab.sample = sample
+                        # Warm both marker phases before comparing two stable samples.
+                        sample()
                         sample()
                         sample()
                         assert not lab.scan()["alarm"]
@@ -50,6 +55,7 @@ def desk(dsn,folder):
                 finally:
                     lab.pool.close()
         finally:
+            db.execute(sql.SQL("DROP ROLE {}").format(sql.Identifier(marker)))
             db.execute(sql.SQL("DROP ROLE {}").format(role))
 
 

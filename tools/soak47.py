@@ -42,7 +42,7 @@ def sample(process,admin,meta,pool,gate,start):
         rss = process.memory_info().rss
     count,locks = resources(admin,meta)
     stats = gate.snapshot("sales")
-    return dict(seconds=perf_counter()-start,rss=rss,handles=handles,connections=count,locks=locks,
+    return dict(seconds=perf_counter()-start,rss=rss,handles=handles,threads=process.num_threads(),connections=count,locks=locks,
                 active=pool.active,idle=len(pool.idle),queued=stats["queued"],
                 rejected=stats["rejected"],timeouts=stats["timeouts"],peak=stats["peak"])
 
@@ -70,10 +70,13 @@ def summarize(records,elapsed,final,largest_gap):
         if values:
             trends[k] = dict(first=median(values[:60]),last=median(values[-60:]),
                              minimum=min(values),maximum=max(values))
-    passed = (elapsed>=DURATION and len(records)==WINDOWS and largest_gap<=30
+    timestamps = [item["seconds"] for item in curve]
+    continuous = (bool(timestamps) and 0<=timestamps[0]<=30 and 0<=elapsed-timestamps[-1]<=30
+                  and all(0<b-a<=30 for a,b in zip(timestamps,timestamps[1:])))
+    passed = (continuous and elapsed>=DURATION and len(records)==WINDOWS and largest_gap<=30
               and all(r["window"]==i+1 and r["fault"]["kind"]==FAULTS[i%3]
                       and r["fault"]["recovery_ms"]>0 and r["resources"]
-                      and len(r["control"])==len(r["candidate"])>=2
+                      and len(r["control"])==len(r["candidate"])>=2*ceil(DURATION/WINDOWS/30)
                       for i,r in enumerate(records))
               and min(a["success"],b["success"])>=.999 and change is not None and change<=10
               and not any(final) and trends["active"]["maximum"]==0
@@ -84,7 +87,7 @@ def summarize(records,elapsed,final,largest_gap):
                 p95_change_pct=change,final=final,trends=trends,faults=faults,passed=passed)
 
 
-def run(baseline,out,seconds=DURATION,windows=WINDOWS,pace=1.):
+def run(baseline,out,seconds=DURATION,windows=WINDOWS,pace=1.,*,control_id='340dfd9',observer=None):
     import psutil
     if baseline.resolve()==Path.cwd() or not (baseline/"monitor.py").is_file():
         raise ValueError("Independent baseline required")
@@ -130,26 +133,32 @@ def run(baseline,out,seconds=DURATION,windows=WINDOWS,pace=1.):
                 fault(name,pool,target,admin,meta.info.dbname)
             start_utc = utc()
             (out/"start.json").write_text(json.dumps(dict(started=start_utc,duration=seconds,
-                windows=windows,pace=pace,control="340dfd9",platform=sys.platform)))
+                windows=windows,pace=pace,control=control_id,platform=sys.platform)))
             start = last = next_sample = perf_counter()
+            if observer:
+                observer.start(start)
             largest_gap = 0.
             n = 0
             for i in range(windows):
-                record = dict(window=i+1,candidate=[],control=[],resources=[])
+                record = dict(window=i+1,candidate=[],control=[],resources=[],ticks=[])
                 deadline = start+seconds*(i+1)/windows
                 while True:
                     tick = perf_counter()
                     largest_gap = max(largest_gap,tick-last)
                     last = tick
+                    record["ticks"].append([n,tick-start])
                     if n%2==0:
                         record["control"].extend(reference())
-                    record["candidate"].extend(threads.map(inspect,range(2)))
+                    batch = threads.map(inspect,range(2))
+                    if observer and tick>=next_sample:
+                        observer.sample(pool,gate,start)
+                    record["candidate"].extend(batch)
                     if n%2:
                         record["control"].extend(reference())
                     n += 1
                     if tick>=next_sample or not record["resources"]:
                         record["resources"].append(sample(proc,admin,meta,pool,gate,start))
-                        next_sample = tick+29
+                        next_sample = tick+(10 if observer else 29)
                     if perf_counter()>=deadline:
                         break
                     sleep(max(0,min(deadline,tick+pace)-perf_counter()))
@@ -160,6 +169,8 @@ def run(baseline,out,seconds=DURATION,windows=WINDOWS,pace=1.):
                 write(stream,record)
             elapsed = perf_counter()-start
             largest_gap = max(largest_gap,perf_counter()-last)
+            if observer:
+                observer.finish()
             pool.close()
         for _ in range(100):
             final = [*resources(admin,meta),*census(control_db,conninfo_to_dict(control)["user"])]
@@ -168,6 +179,8 @@ def run(baseline,out,seconds=DURATION,windows=WINDOWS,pace=1.):
             sleep(.05)
         with (out/"samples.jsonl").open() as f:
             report = summarize([json.loads(line) for line in f],elapsed,final,largest_gap)
+        if observer:
+            report["legacy_8h_gate"] = report.pop("passed")
         report.update(started=start_utc,finished=utc(),normal_pairs=n)
         (out/"summary.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
         return report

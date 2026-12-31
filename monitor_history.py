@@ -54,8 +54,23 @@ def capture(pool, target, profile, run_id=None, full=False):
     # Store only an opaque generation in the persisted counters.
     chain = vars(pool).setdefault("_capture_chain",{})
     generation = chain.setdefault(profile,str(uuid4()))
+    marker = os.getenv("TUNER48_MARKER_"+profile.upper())
+    token = uuid4()
     try:
-        return _capture(pool,target,profile,run_id,full,generation)
+        if marker:
+            with DatabaseSettings(marker).connect() as db:
+                db.execute("SELECT tuner46.mark48(%s,NULL,NULL,NULL)",(token,))
+        saved = _capture(pool,target,profile,run_id,full,generation)
+        if marker and saved["created"]:
+            span = delta(pool,target,profile)
+            previous = span["previous_run"] if (span["status"]=="complete" and
+                        span["current_run"]==saved["run_id"]) else None
+            with pool.session(target) as db:
+                key = identity(db,profile)
+            with DatabaseSettings(marker).connect() as db:
+                db.execute("SELECT tuner46.mark48(%s,%s,%s,%s)",
+                    (token,saved["run_id"],previous,digest([*key[:3],str(key[3])])))
+        return saved
     except Exception:
         chain[profile] = str(uuid4())
         raise

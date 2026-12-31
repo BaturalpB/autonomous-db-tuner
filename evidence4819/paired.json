@@ -1,0 +1,96 @@
+{
+  "background_load": {
+    "targets": [
+      {
+        "old": {
+          "errors": 0,
+          "error_rate": 0.0,
+          "p50_ms": 23.8565,
+          "p95_ms": 48.252
+        },
+        "new": {
+          "errors": 0,
+          "error_rate": 0.0,
+          "p50_ms": 22.134,
+          "p95_ms": 44.59
+        },
+        "passed": true,
+        "change_pct": -7.589322722374203,
+        "interval_ms": [
+          -8.627000000000002,
+          1.1649999999999991
+        ]
+      },
+      {
+        "old": {
+          "errors": 0,
+          "error_rate": 0.0,
+          "p50_ms": 22.7825,
+          "p95_ms": 44.65
+        },
+        "new": {
+          "errors": 0,
+          "error_rate": 0.0,
+          "p50_ms": 20.4575,
+          "p95_ms": 42.914
+        },
+        "passed": true,
+        "change_pct": -3.8880179171332574,
+        "interval_ms": [
+          -6.905000000000001,
+          1.421999999999997
+        ]
+      }
+    ],
+    "rounds": 600,
+    "limit": 0.05,
+    "passed": true
+  },
+  "isolated": {
+    "targets": [
+      {
+        "old": {
+          "errors": 0,
+          "error_rate": 0.0,
+          "p50_ms": 13.279,
+          "p95_ms": 21.85
+        },
+        "new": {
+          "errors": 0,
+          "error_rate": 0.0,
+          "p50_ms": 12.4555,
+          "p95_ms": 19.797
+        },
+        "passed": true,
+        "change_pct": -9.395881006864993,
+        "interval_ms": [
+          -3.437000000000001,
+          -0.843
+        ]
+      },
+      {
+        "old": {
+          "errors": 0,
+          "error_rate": 0.0,
+          "p50_ms": 13.2685,
+          "p95_ms": 22.004
+        },
+        "new": {
+          "errors": 0,
+          "error_rate": 0.0,
+          "p50_ms": 12.276,
+          "p95_ms": 20.182
+        },
+        "passed": true,
+        "change_pct": -8.280312670423573,
+        "interval_ms": [
+          -3.599,
+          -0.7949999999999982
+        ]
+      }
+    ],
+    "rounds": 600,
+    "limit": 0.05,
+    "passed": true
+  }
+}

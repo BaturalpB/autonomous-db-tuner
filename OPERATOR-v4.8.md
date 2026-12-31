@@ -1,4 +1,4 @@
-# v4.8.9 · Operatör kılavuzu
+# v4.8.19 · Operatör kılavuzu
 
 [Önceki roller ve yedekleme](OPERATOR-v4.7.md) · [Sürüm raporu](RELEASE-v4.8.md) · [Kabul ölçütleri](PROTOCOL-v4.8.md)
 
@@ -11,6 +11,17 @@
 3. Yeni [denetçiyi](tools/watch47.py) kendi kimliği ve özel TUNER47_AUDIT dosyasıyla başlat. Yalnız bu süreç kopyayı günceller. Denetçiyi eski sürümde bırakmak yeni rejected durumunun ve kopya yaşının okunmasını engeller.
 4. Profil, soy, TLS kimliği, denetçi işareti, olay sırası ve eski işlerin sonucunu incele. Eski bekleyen onaylar yeniden kullanılamaz. Canlı uygulama varsayılan kapalı kalsın. Operatörün panel üzerinden kilidi açma yetkisi yoktur.
 5. Paneli ayrı bir işletim hesabında çalıştır. DBA, worker ve witness anahtarlarını bu sürece verme. Panelin kimlik bilgileri salt okunur izleyici, salt okunur metadata, salt okunur olay kopyası ve hedefin özel reviewer bağlantısıdır. Bir yetki alanı için tek ayrı süreç kullan. Uygulama veritabanında yapılan işlem reviewer oturumuna kaydedilir. Tek tek insanların kimliği için kurum içi erişim katmanı ve ayrı denetim kaydı gerekir.
+
+## v4.8.9'dan geçiş ve ölçüm sürekliliği
+
+Kurulumdan **önce** tüm eski toplayıcıları durdur. DBA yalnız ölçüm işaretlemek için üyeliği ve ek yetkisi bulunmayan bir LOGIN rolü oluştursun. İkinci adımda DBA oturumuna `TUNER48_MARKER_ROLE` olarak bu rolün adını ver. İsim verilmezse kurulum ölçüm iznini sıfırlar ve onaylar kapalı kalır. Önceki rol değişiyorsa eski hesabın oturumlarını, yetkilerini ve sırlarını ayrıca kaldır. Sunucudaki yetki listesi kontrolü tek başına tüm olası dolaylı hakları doğrulamaz.
+
+Yalnız ilgili profilin **tek** toplayıcı sürecine aynı hedefe giden `TUNER48_MARKER_SALES` bağlantısını tanımla. İzleme bağlantısı salt okunur kalır. Panel ve tarayıcı bu sırrı almamalı. İşaretsiz veya eski toplayıcıyı bu profilde kullanma. Toplayıcıyı yeniden başlattığında yeni ölçüm zinciri oluşur. Ölçüm başlangıcı hedefte eski onayları düşürür. Onay ile uygulama arasına başarılı bir ölçüm girse bile yeni bir iş ve onay gerekir. İşaretleyici her aşamada kısa ömürlü ek bir bağlantı kullanır. Kapasiteye dahil et.
+
+1. Toplayıcı en az iki ardışık başarılı ölçüm tamamlasın. İlk açılışta kısmi istatistikler varsa daha fazla örnek gerekebilir. İki kayıt tek başına yeterli değildir. Dönem tam olmalı ve paneldeki son UUID hedefte doğrulanmalıdır.
+2. Geçmiş kaydı başarısız olursa önce toplayıcının ve iki veri deposunun bağlantısını düzelt. Eski onayı yeniden oynatma. Güncel paneli yenile ve tam dönem bekle. Doğrudan eski CLI onayı bu hedeflerde kullanılamaz.
+3. İlk işaretin hedefe ulaşamadığı kesintide hedef bu girişimi hemen bilemez. Toplayıcı alarmlarında kararları durdur. Gerekirse bağımsız reviewer ile acil durdurma uygula. 900 saniyelik ölçüm ve 30 saniyelik denetçi tazeliği sınırları farklıdır. Denetçinin canlı olması ölçümün başarılı olduğunu göstermez.
+4. Geri dönüşte uygulayıcıları durdur, bekleyen işleri ve fiziksel durumu uzlaştır. Eski süreçleri yeni şemaya bağlama. Geri yüklemeyi kapalı, ayrı bir ortamda doğrula. Otomatik ters geçiş v4.9 kabulü kapsamındadır.
 
 ## Bağlantı ve yetki sözleşmesi
 

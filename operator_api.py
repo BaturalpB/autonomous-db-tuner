@@ -24,7 +24,7 @@ async def lifespan(app):
         app.state.desk.rules.clear()
 
 
-app = FastAPI(title="Tuner Operator",version="4.8.9",lifespan=lifespan,openapi_url=None)
+app = FastAPI(title="Tuner Operator",version="4.8.19",lifespan=lifespan,openapi_url=None)
 app.add_middleware(AdmissionLimit,limit=8)
 
 

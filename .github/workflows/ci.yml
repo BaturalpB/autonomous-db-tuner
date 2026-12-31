@@ -5,7 +5,7 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 35
     env:
       DATABASE_URL: postgresql://postgres:ci_test@localhost:5432/postgres
       OPENBLAS_NUM_THREADS: "1"
@@ -18,22 +18,26 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - name: Install browser for live dashboard tests
         run: |
-          python -m pip install playwright coverage==7.18.0
+          python -m pip install playwright coverage==7.18.0 -r requirements-lab.txt
           python -m playwright install --with-deps chromium
       - name: Start PostgreSQL 16 with HypoPG and statement tracking
         run: |
           docker build -t tuner-ci .
           docker run -d --rm --name tuner-ci --memory=768m -p 127.0.0.1:5432:5432 \
             -e POSTGRES_PASSWORD=ci_test tuner-ci -c shared_preload_libraries=pg_stat_statements -c pg_stat_statements.max=20000
+          docker run -d --rm --name tuner-control --memory=768m -p 127.0.0.1:5433:5432 \
+            -e POSTGRES_PASSWORD=ci_test tuner-ci -c shared_preload_libraries=pg_stat_statements -c pg_stat_statements.max=20000
           for attempt in {1..30}; do
-            if docker exec tuner-ci pg_isready -h 127.0.0.1 -U postgres; then exit 0; fi
+            if docker exec tuner-ci pg_isready -h 127.0.0.1 -U postgres && docker exec tuner-control pg_isready -h 127.0.0.1 -U postgres; then exit 0; fi
             sleep 1
           done
           docker logs tuner-ci
           exit 1
       - run: python -m coverage run -m pytest -q -rs --junitxml=results.xml
         env:
+          LAB_B: postgresql://postgres:ci_test@localhost:5433/postgres
           V34_TEST_DSN: ${{ env.DATABASE_URL }}
+      - run: node --check operator48/desk.js
       - run: python -m coverage report
       - name: Report statement and branch coverage separately
         run: |
@@ -45,7 +49,7 @@ jobs:
           for kind, denominator in (("lines", "num_statements"), ("branches", "num_branches")):
               hit, total = totals["covered_" + kind], totals[denominator]
               print(f"{kind}: {hit}/{total} ({hit / total:.2%})")
-              if not total or hit / total < {"lines": .93, "branches": .90}[kind]:
+              if not total or hit / total < {"lines": .96, "branches": .95}[kind]:
                   raise SystemExit(f"Insufficient {kind} coverage")
           import xml.etree.ElementTree as ET
           if ET.parse("results.xml").find(".//skipped") is not None:
@@ -53,4 +57,4 @@ jobs:
           PY
           python -m tools.gate419
       - if: always()
-        run: docker stop tuner-ci || true
+        run: docker stop tuner-ci tuner-control || true

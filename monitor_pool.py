@@ -68,6 +68,16 @@ class MonitorPool:
                 self.idle.pop(0)[1].close()
             return None
 
+    @staticmethod
+    def _begin(db):
+        # Fixed SQL only. Starting the snapshot doubles as the liveness probe.
+        db.execute("""
+            BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
+            SET LOCAL search_path = pg_catalog;
+            SET LOCAL statement_timeout = '4s';
+            SET LOCAL lock_timeout = '500ms'
+        """)
+
     @contextmanager
     def session(self, target):
         if not self.slots.acquire(False):
@@ -78,21 +88,17 @@ class MonitorPool:
             db = self._take(target)
             if db is not None:
                 try:
-                    db.execute("SELECT 1")
-                except psycopg.Error:
+                    self._begin(db)
+                except psycopg.OperationalError:
                     db.close()
                     db = None
             if db is None:
                 db = target.connect()
-            with db.transaction():
-                # One round trip for fixed settings. No user or profile SQL here.
-                db.execute("""
-                    SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
-                    SET LOCAL search_path = pg_catalog;
-                    SET LOCAL statement_timeout = '4s';
-                    SET LOCAL lock_timeout = '500ms'
-                """)
-                yield db
+                self._begin(db)
+            # Never retry after lending a session. Exceptions close the connection
+            # in finally and PostgreSQL rolls the read-only transaction back.
+            yield db
+            db.execute("ROLLBACK")
             db.execute("DISCARD ALL")
             reusable = True
         finally:

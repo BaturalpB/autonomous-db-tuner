@@ -1,4 +1,10 @@
-# Autonomous DB Tuner · v4.8.9
+# Autonomous DB Tuner · v4.8.19
+
+[Stabilizasyon raporu](RELEASE-v4.8.19.md) · [Ön kayıt](STABILIZATION-v4.8.md) · [Kurulum](OPERATOR-v4.8.md) · [Ölçümler](evidence4819/)
+
+Ölçüm girişimleri hedefte onayla aynı kilidi kullanır. v4.8.9'dan geçerken `tools.install48` kurulumunu güncelle ve yalnız toplayıcıya ayrı ölçüm rolü ver. Kararlar varsayılan olarak kapalıdır. Uzun günlük kopyası, profil kotaları ve havuz yeniden kullanımı güncellendi. 24 saatlik kabul ve saha pilotu v4.9 kapsamındadır.
+
+## v4.8.9
 
 [Karşılaştırmalı sonuçlar](RELEASE-v4.8.md) · [Panel kurulumu ve geri dönüş](OPERATOR-v4.8.md) · [Kabul sözleşmesi](PROTOCOL-v4.8.md) · [Kanıtlar](evidence48/) · [v4.9](ROADMAP-v4.9.md)
 

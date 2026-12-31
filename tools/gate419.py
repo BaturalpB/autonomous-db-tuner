@@ -31,7 +31,27 @@ def check(report,graph):
     return dict(failed=failed,modules=files,cycles=graph["cycles"],totals=totals)
 
 
+def release48(report,graph):
+    result = check(report,graph)
+    sets = {"all":[],"tools":[],"application":[],"auditor":[]}
+    for path,data in report["files"].items():
+        name = path.replace(chr(92),"/")
+        sets["all"].append(data["summary"])
+        sets["tools" if name.startswith("tools/") else "application"].append(data["summary"])
+        if name=="tools/audit48.py":
+            sets["auditor"].append(data["summary"])
+    for group,lines,branches in (("all",96,95),("application",98,97),("tools",90,90),("auditor",95,95)):
+        for hit,total,limit in (("covered_lines","num_statements",lines),
+                                ("covered_branches","num_branches",branches)):
+            n=sum(s[total] for s in sets[group])
+            covered=sum(s[hit] for s in sets[group])
+            result.setdefault("ratios",{}).setdefault(group,{})[hit]=[covered,n]
+            if not n or covered*100<n*limit:
+                result["failed"].append(group+"."+hit)
+    return result
+
+
 if __name__=="__main__":
-    result = check(json.loads(Path("coverage.json").read_text()), audit(Path.cwd()))
+    result = release48(json.loads(Path("coverage.json").read_text()), audit(Path.cwd()))
     print(json.dumps(result,indent=2))
     raise SystemExit(bool(result["failed"]))

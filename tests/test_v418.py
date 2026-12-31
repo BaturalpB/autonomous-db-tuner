@@ -53,15 +53,23 @@ def test_scope_and_rotation(monkeypatch):
         assert client.get("/profiles", headers={"Authorization": "Bearer " + "c"*32}).json() == ["sales"]
 
 
-def test_cleanup_exception_releases_slot():
+@pytest.mark.parametrize("phase", ["BEGIN", "ROLLBACK", "DISCARD"])
+def test_cleanup_exception_releases_slot(phase):
     pool = MonitorPool(1)
     target = Mock()
     db = target.connect.return_value
-    db.transaction.side_effect = RuntimeError("disconnected")
+    executed = []
+    def fail_at(statement):
+        executed.append(statement.split()[0])
+        if executed[-1] == phase:
+            raise RuntimeError("disconnected")
+    db.execute.side_effect = fail_at
     db.close.side_effect = RuntimeError("cleanup failed")
     with pytest.raises(RuntimeError, match="cleanup failed"):
         with pool.session(target):
             pass
-    assert pool.active == 0 and pool.slots.acquire(False)
+    assert executed[-1] == phase
+    db.close.assert_called_once_with()
+    assert not pool.idle and pool.active == 0 and pool.slots.acquire(False)
     pool.slots.release()
     pool.close()

@@ -1,4 +1,4 @@
-"""1/4/10 independent databases, two concurrent processes, bounded thread fanout."""
+"""1/4/8/10 independent databases, two concurrent processes, bounded thread fanout."""
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 from contextlib import ExitStack
 import json
@@ -32,8 +32,8 @@ def worker(readers,barrier):
             assert r["workload"] and r["statistics"]=="available"
         times[k].append(1000*(perf_counter()-begin))
 
-    def blocked():
-        with gate.request("0"),pool.session(targets["0"]) as db:
+    def blocked(name):
+        with gate.request(name),pool.session(targets[name]) as db:
             waiting.wait(10)
             db.execute("SELECT pg_sleep(.15)")
             assert release.wait(10)
@@ -50,17 +50,18 @@ def worker(readers,barrier):
         with ThreadPoolExecutor(3) as threads:
             for _ in range(10):
                 list(threads.map(report,targets))
-            waiting = Barrier(gate.limit+1)
+            names = ['0','1'] if len(targets)>2 else ['0']*gate.limit
+            waiting = Barrier(len(names)+1)
             release = Event()
-            slow = [threads.submit(blocked) for _ in range(gate.limit)]
+            slow = [threads.submit(blocked,name) for name in names]
             try:
                 waiting.wait(10)
                 reject("0")
                 if len(targets)>1:
-                    report("1")
+                    report("2")
                     assert pool.active==2
-                    with gate.request("1"),pool.session(targets["1"]):
-                        reject("2")
+                    with gate.request("2"),pool.session(targets["2"]):
+                        reject("3")
                 else:
                     assert pool.active==3
             finally:
@@ -90,7 +91,7 @@ def run(dsn):
         readers = [r for _,r,_,_ in fixtures]
         roles = [conninfo_to_dict(r)["user"] for r in readers]
         groups = {}
-        for n in (1,4,10):
+        for n in (1,4,8,10):
             barrier = manager.Barrier(2)
             futures = [workers.submit(worker,readers[:n],barrier) for _ in range(2)]
             results = dict(f.result(timeout=90) for f in futures)

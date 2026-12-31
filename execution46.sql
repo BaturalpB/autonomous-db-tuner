@@ -159,6 +159,11 @@ BEGIN
   same_object := info IS NOT NULL AND j.owned IS NOT NULL AND
                  (info-'bytes')=(j.owned-'bytes') AND (info->>'table')::oid=rel
                  AND (info->>'valid')::boolean AND j.permit->'spec'->'candidate'=cfg.spec->'candidate';
+  IF op IN ('approve','apply') AND to_regclass('tuner46.guard48') IS NOT NULL THEN
+    live := live AND EXISTS(SELECT FROM tuner46.guard48 WHERE ready
+             AND started BETWEEN clock_timestamp()-interval '900 seconds' AND clock_timestamp()
+             AND (op='apply' OR completed::text=arg->>'run'));
+  END IF;
   IF op='approve' AND j.state='pending' THEN
     IF live IS NOT TRUE OR arg->>'confirm' IS DISTINCT FROM k THEN
       RAISE EXCEPTION 'approval denied';

@@ -128,6 +128,8 @@ class Desk:
                 return invoke(dsn,ident,None,command)
             source = observation(self.pool,self.targets[name],name,ident)
             raw = invoke(dsn,ident,key)
+            if source["period"]=="complete" and raw["measurement"]!=source["run"]:
+                source.update(period="observation_gap",candidates=[],alternatives=[])
             audit = copy_status(self.path,ident,raw["events"] or [])
             with self.pool.lock:
                 health = dict(active=self.pool.active,idle=len(self.pool.idle),limit=self.pool.limit)
@@ -147,6 +149,6 @@ def invoke(dsn,ident,key,command=None):
         command.action,command.generation,command.prior,command.seq)
     with psycopg.connect(dsn,connect_timeout=3,options="-c statement_timeout=5000 -c lock_timeout=500") as db:
         try:
-            return db.execute("SELECT tuner46.console48(%s,%s,%s,%s,%s,%s)",(ident,key,*args)).fetchone()[0]
+            return db.execute("SELECT tuner46.console48(%s,%s,%s,%s,%s,%s,%s)",(ident,key,*args,command.run if command else None)).fetchone()[0]
         except psycopg.errors.RaiseException:
             raise Conflict from None

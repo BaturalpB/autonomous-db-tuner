@@ -1,2 +1,2 @@
-# Optional process telemetry for tools.soak47 only
+# Required for integration tests and endurance telemetry
 psutil==7.2.2

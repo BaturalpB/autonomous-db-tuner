@@ -333,7 +333,10 @@ def test_browser_mirror_conflict(ui):
 
 
 def test_browser_wrong_physical_index(ui):
-    key=m.ready(ui)
+    key=pending(ui)
+    data=report("sales",key)
+    desk_service=api.app.state.desk
+    assert desk_service.run({"sales":"reviewer"},"sales",key,Command(**command(data,"approve")))["state"]=="approved"
     job=act(ui.worker,"apply",key)
     idx=sql.Identifier(job["index"])
     ui.db.execute(sql.SQL("DROP INDEX sales.{}; CREATE INDEX {} ON sales.events(id)").format(idx,idx))
@@ -344,7 +347,10 @@ def test_browser_wrong_physical_index(ui):
 
 
 def test_browser_export_and_undo(ui):
-    key=m.ready(ui)
+    key=pending(ui)
+    data=report("sales",key)
+    desk_service=api.app.state.desk
+    assert desk_service.run({"sales":"reviewer"},"sales",key,Command(**command(data,"approve")))["state"]=="approved"
     job=act(ui.worker,"apply",key)
     act(ui.witness,"observe",key,m.measure(ui.db,job))
     ui.scan()
@@ -360,8 +366,16 @@ def test_browser_export_and_undo(ui):
     for metric in body["job"]["metrics"]:
         row=p.locator('[data-metric="'+metric["key"]+'"]')
         assert row.count()==1
-        if metric["value"] is not None:
-            assert metric["unit"] in row.locator("td").nth(2).inner_text()
+        # Independently parse Turkish grouping and decimal signs from the DOM.
+        for i,field in ((1,"baseline"),(2,"value")):
+            text=row.locator("td").nth(i).inner_text().strip()
+            if metric[field] is None:
+                assert text=="—"
+            else:
+                unit=metric["unit"]
+                assert text.endswith(unit)
+                value=text.removesuffix(unit).strip().replace(".","").replace(",",".")
+                assert float(value)==pytest.approx(metric[field],abs=.000501,rel=0)
     assert body["job"]["state"] in ("verified","review")
     ui.action("undo")
     assert sent(ui)[-1]=="undo_requested"

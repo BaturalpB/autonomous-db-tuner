@@ -155,7 +155,7 @@ def decision(raw,source,profile,ident,role,audit,health):
     reasons = list(dict.fromkeys(blockers+(detail or {}).get("reasons",[])))
     thresholds = {m["key"]:f'{m["label"]} üst sınırı {m["limit"]} {m["unit"]}.'
                   for m in (detail or {}).get("metrics",[]) if m["limit"] is not None}
-    return dict(version="4.8.9",profile=profile,target=ident,role=role,source=source,health=health,
+    return dict(version="4.8.19",profile=profile,target=ident,role=role,source=source,health=health,
                 generation=raw["generation"],seq=raw["seq"],live=raw["live"],stopped=raw["stopped"],
                 heartbeat=raw["beat"],audit=audit,job=detail,actions=actions if role=="reviewer" else [],
                 jobs=[dict(id=safe(j["id"],"[a-f0-9]{64}"),state=state(j["state"])) for j in raw["jobs"] or []],

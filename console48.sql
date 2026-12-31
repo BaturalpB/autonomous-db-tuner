@@ -1,6 +1,7 @@
 -- Installed in the operator database by the NOLOGIN owner. No new table grants.
+DROP FUNCTION IF EXISTS tuner46.console48(text,text,text,bigint,text,bigint);
 CREATE OR REPLACE FUNCTION tuner46.console48(expected text, k text, cmd text, gen bigint,
-                                            prior text, last_seq bigint)
+                                            prior text, last_seq bigint, observed uuid DEFAULT NULL)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp
 SET lock_timeout='500ms' AS $$
 DECLARE
@@ -40,11 +41,11 @@ BEGIN
         WHEN 'cancel' THEN j.state='approved'
         WHEN 'undo' THEN j.state IN ('applied','verified','review') AND matching AND live
       END) THEN RAISE EXCEPTION 'stale'; END IF;
-    response := tuner46.operation(k,cmd,jsonb_build_object('confirm',k));
+    response := tuner46.operation(k,cmd,jsonb_build_object('confirm',k,'run',observed));
     RETURN jsonb_build_object('state',response->>'state');
   END IF;
   RETURN jsonb_build_object('generation',cfg.generation,'seq',current_seq,'live',live,
-    'stopped',cfg.stopped,'beat',cfg.heartbeat,'matching',matching,
+    'stopped',cfg.stopped,'beat',cfg.heartbeat,'measurement',(SELECT completed FROM tuner46.guard48 WHERE ready AND started BETWEEN clock_timestamp()-interval '900 seconds' AND clock_timestamp()),'matching',matching,
     'fresh',COALESCE(j.expires>clock_timestamp() AND
         j.permit=to_jsonb(cfg)-'enabled'-'stopped'-'heartbeat' AND
         j.stamp=tuner46.signature((cfg.spec->>'table_oid')::oid),false),
@@ -57,4 +58,4 @@ BEGIN
          (extract(epoch FROM occurred)*1000000)::bigint AS at_us FROM tuner46.audit47
          ORDER BY seq DESC LIMIT 100) e));
 END $$;
-REVOKE ALL ON FUNCTION tuner46.console48(text,text,text,bigint,text,bigint) FROM PUBLIC;
+REVOKE ALL ON FUNCTION tuner46.console48(text,text,text,bigint,text,bigint,uuid) FROM PUBLIC;
