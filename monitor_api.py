@@ -18,6 +18,7 @@ from admission import AdmissionLimit
 from diagnostics import BusyError
 from monitor import inspect_target
 from monitor_pool import MonitorPool, profiles
+from resilience47 import Isolation
 
 
 def access_rules(env, targets):
@@ -71,6 +72,7 @@ async def lifespan(app):
     app.state.rules = access_rules(os.environ, app.state.targets)
     app.state.viewers = viewer_keys(os.environ,app.state.rules)
     app.state.pool = MonitorPool(int(os.environ.get("TUNER_POOL_SIZE", "3")))
+    app.state.isolation = Isolation(app.state.targets,app.state.pool.limit)
     try:
         yield
     finally:
@@ -135,11 +137,19 @@ def shadow_report(name: str, allowed=Depends(authorize)):
     return execute(name, allowed, shadow, name)
 
 
+@app.get("/profiles/{name}/health")
+def profile_health(name: str, allowed=Depends(authorize)):
+    if name not in allowed:
+        raise HTTPException(404,"Unknown profile")
+    return app.state.isolation.snapshot(name)
+
+
 def execute(name, allowed, operation, *args):
     if name not in allowed:
         raise HTTPException(404, "Unknown profile")
     try:
-        return operation(app.state.pool, app.state.targets[name], *args)
+        with app.state.isolation.request(name):
+            return operation(app.state.pool, app.state.targets[name], *args)
     except BusyError:
         raise HTTPException(503, "Monitor busy", headers={"Retry-After": "1"}) from None
     except HistoryUnavailable:
